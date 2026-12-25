@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function kisi(u) { return /databases/$(db)/documents/kisi/$(u); }
+    function koltuk(b) { return /databases/$(db)/documents/koltuk/$(b); }
+    function blok(y) { return y.split('-')[0]; }
+    function sayi(y) { return int(y.split('-')[1]); }
+    function yerTamam(y) {
+      return y.matches('^d-[1-6]$') || (y.matches('^[0-2][0-5]-[0-9]{1,7}$')
+        && blok(y) == string(sayi(y) / 1000000) + string((sayi(y) % 1000000) / 80000));
+    }
+    function sade(a) { return a.lower().replace('İ', 'i').replace('0', 'o').replace('1', 'i').replace('3', 'e').replace('4', 'a').replace('\u0307', ''); }
+    function adTamam(a) {
+      return a is string && a.size() > 0 && a.size() < 15 && a.trim() == a && a.matches('^[\\p{Latin}\\p{N}][\\p{Latin}\\p{N} ._-]*$')
+        && !sade(a).replace('[ ._-]', '').matches('(?i).*(orosp[uo]|s[iı]kt[iı]r|amc[iı]k|am[iı]nako[yd]|yarrak|yarra[gğ]|dalyara|g[öo]tver|g[öo]tlek|pezeven|kahpe|gavat|kaltak|sürtük|[sş]erefs[iı]z|yav[sş]ak|gerizekal|fuck|nigg|hitler).*|^(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)$')
+        && !sade(a).matches('(?i)^(.*[ ._-])?((s[iı]k[iı][mş]|s[iı]key|s[iı]ker|am[iı]na[skg]|amk|amq|yarak|piç|[iı]bne|pu[sş]t|ta[sş]{1,2}ak|fah[iı][sş]e|kerhane|pkk).*|(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)([ ._-].*)?)$');
+    }
+    function kayit() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['yer', 'ad', 't']) && d.t == request.time && d.yer is string
+        && (d.yer == '' && d.ad == ''
+          || yerTamam(d.yer) && adTamam(d.ad) && getAfter(koltuk(blok(d.yer))).data.k[d.yer] == d.ad);
+    }
+    function eskiBos() {
+      let e = resource.data.yer;
+      return e == '' || e == request.resource.data.yer || !existsAfter(koltuk(blok(e)))
+        || !(e in getAfter(koltuk(blok(e))).data.k);
+    }
+    function koltukTamam(b) {
+      let y = getAfter(kisi(request.auth.uid)).data;
+      let e = exists(kisi(request.auth.uid)) ? get(kisi(request.auth.uid)).data.yer : '';
+      let k = request.resource.data.k;
+      let f = k.diff(resource == null ? {} : resource.data.k);
+      return request.resource.data.keys().hasOnly(['k'])
+        && f.addedKeys().hasOnly([y.yer]) && f.removedKeys().hasOnly([e]) && f.changedKeys().hasOnly([e])
+        && (f.addedKeys().size() == 0 || blok(y.yer) == b && k[y.yer] == y.ad)
+        && (f.changedKeys().size() == 0 || e == y.yer && k[e] == y.ad)
+        && (f.removedKeys().size() == 0 || e != y.yer);
+    }
+    match /kisi/{u} {
+      allow get: if request.auth != null && request.auth.uid == u;
+      allow create: if request.auth != null && request.auth.uid == u && kayit();
+      allow update: if request.auth != null && request.auth.uid == u && kayit() && eskiBos()
+        && request.time > resource.data.t + duration.value(3, 's');
+    }
+    match /koltuk/{b} {
+      allow read: if true;
+      allow create, update: if request.auth != null && koltukTamam(b);
+    }
+  }
+}
