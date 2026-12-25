@@ -1,11 +1,11 @@
-/* Ziyaret sayacı (yalnız yayındaki sitede). Çerez yok, isim yok; sayılar sakaryadangundem.goatcounter.com hesabına gider, "futbol-ustasi" ile süzülür.
+/* Ziyaret sayacı (yalnız yayındaki sitede). Çerez yok, isim yok; sayılar futbol-ustasi.goatcounter.com adresindeki kendi paneline gider (Sıfırdan Sakarya'nınki ayrı: sakaryadangundem.goatcounter.com).
    git: o ziyarette girilen bölüm (GoatCounter aynı kişiyi birkaç saat içinde bir kez sayar). bir: başarım, bir tarayıcıda ömür boyu bir kez sayılır.
-   Sıfırdan Sakarya aynı adreste (github.io) durduğu için cihazdaki kayıtlar "fu-" ile başlar */
+   Sıfırdan Sakarya aynı adreste (github.io) durduğu için cihazdaki kayıtlar "fu2-" ile başlar; "fu-" iki oyunun aynı panelde olduğu ilk saatlerden kalma, kullanılmaz */
 (() => {
-  const YOL = 'futbol-ustasi/', A = 'fu-sayac-', oku = k => { try { return localStorage.getItem(k); } catch { return null; } }, koy = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli sekme: yalnız bu ziyaret */ } }, nesne = s => { try { return JSON.parse(s); } catch { return null; } };
+  const A = 'fu2-sayac-', oku = k => { try { return localStorage.getItem(k); } catch { return null; } }, koy = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli sekme: yalnız bu ziyaret */ } }, nesne = s => { try { return JSON.parse(s); } catch { return null; } };
   const kuyruk = [], sayıldı = new Set();
   /* GoatCounter saniyede birkaç istekten fazlasını geri çevirir: sıradakiler 600 ms arayla gider */
-  setInterval(() => { if (!kuyruk.length || !window.goatcounter?.count) return; const [p, t, tek] = kuyruk.shift(); try { goatcounter.count({ path: YOL + p, title: 'Futbol Ustası, ' + t, event: true }); if (tek) koy(A + p, '1'); } catch { /* sayaç oyunu durdurmaz */ } }, 600);
+  setInterval(() => { if (!kuyruk.length || !window.goatcounter?.count) return; const [p, t, tek] = kuyruk.shift(); try { goatcounter.count({ path: p, title: t, event: true }); if (tek) koy(A + p, '1'); } catch { /* sayaç oyunu durdurmaz */ } }, 600);
   const ekle = (p, t, tek) => { if (sayıldı.has(p) || tek && oku(A + p)) return; sayıldı.add(p); kuyruk.push([p, t, tek]); }, git = (p, t) => ekle(p, t, false);
   const bir = (p, t) => { ekle(p, t, true); };
 
