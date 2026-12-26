@@ -48,7 +48,7 @@ export const STAD = [
   { i: 'dokun', h: 'Etrafına bak', y: 'Parmağını sürükle, stadyumun etrafında dön. İki parmakla yakınlaş. Bir koltuğa dokunursan oradan bakarsın.', s: () => null, tur: 1 },
   { i: 'koltuk', h: 'Koltuk seç', y: 'Bloğunu, sıranı ve koltuk numaranı seç, sahayı tam o koltuktan gör.', s: () => q('#open') },
   { k: 'yer', i: 'tarih', h: 'Tarihçe', y: 'Stadyumun yapımını baştan izlersin. Kaydırdıkça inşaat ilerler, her adımda tarihi, ne yapıldığı ve kaynağı yazar.', s: yer('tarih') },
-  { k: 'yer', i: 'walk', h: 'Maç önü', y: 'Stadyumun dışında yürürsün. Köfte ekmek ye, atkı ve formalara bak, gişeden biletini al, turnikeden geç, tribüne gir.', s: yer('walk') },
+  { k: 'yer', i: 'walk', h: 'Maç önü', y: 'Stadyumun dışında yürürsün. Köfte ekmek ya da tavuk pilav ye, atkı ve formalara bak, gişeden biletini al, turnikeden geç, tribüne gir.', s: yer('walk') },
   { i: 'yer', h: 'Yürürken', y: 'Soldaki yuvarlak yürütür, yana itersen dönersin. Ekranı sürükleyince etrafına bakarsın. Bir yere yaklaşınca altta düğme çıkar, orada ne yapacağın onun üstünde yazar.' },
   { k: 'yer', i: 'drum', h: 'Davul kulesi', y: 'Tribünün önündeki kuleye çıkarsın. TEK ve DÜM tuşlarıyla davulu sen çalarsın.', s: yer('drum') },
   { k: 'yer', i: 'oyn', h: 'Futbolcu ol', y: 'Tünelden sahaya futbolcunun gözünden çıkarsın.', s: yer('oyn') },

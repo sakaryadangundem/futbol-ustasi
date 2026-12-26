@@ -16,7 +16,7 @@
     ilkO: () => git('ogretici', 'Öğreticiyi açan'), ogr: () => git('ogretici', 'Öğreticiyi açan'), ogrB: () => git('ogretici', 'Öğreticiyi açan'),
     bas: () => bir('pankart', 'Stadyum: pankart boyayıp asan'), bal: () => bir('bilet', 'Stadyum: gişeden bilet alan'), hepsi: () => bir('beste', 'Stadyum: beste çalan'),
     /* maç önünün tek düğmesi, yazısı işe göre değişir */
-    yap: b => { if (b.textContent == 'Isır') bir('kofte', 'Stadyum: köfte ekmek yiyen'); if (b.textContent == 'Biletini okut, gir') bir('turnike', 'Stadyum: turnikeden geçen'); },
+    yap: b => { if (b.textContent == 'Isır') bir('kofte', 'Stadyum: köfte ekmek yiyen'); if (b.textContent == 'Kaşıkla') bir('pilav', 'Stadyum: Tatanka pilav yiyen'); if (b.textContent == 'Biletini okut, gir') bir('turnike', 'Stadyum: turnikeden geçen'); },
   };
   const YER = { tarih: ['tarihce', 'Tarihçeyi açan'], walk: ['mac-onu', 'maç önünde yürüyen'], drum: ['davul-kulesi', 'davul kulesine çıkan'], oyn: ['futbolcu', 'futbolcu olup sahaya çıkan'], pen: ['penalti', 'penaltı atmaya inen'] };
   const ŞOV = { gala: ['koreografi', 'koreografi açan'], kart: ['koreografi', 'koreografi açan'], atki: ['atki', 'atkı şovu yapan'], elmesale: ['mesale', 'meşale yakan'], mesale: ['mesale', 'meşale yakan'], telefon: ['telefon-isigi', 'telefon ışıklarını açan'], uclu: ['uclu', '54. dakika üçlüsünü çektiren'], bayrak: ['bayrak', 'bayrak sallayan'] };
@@ -48,7 +48,7 @@
     if (document.querySelector('#trn button:last-child[aria-current]')) bir('tarihce-sonu', 'Stadyum: Tarihçeyi sonuna kadar izleyen');
     kariyer(); const n = BAŞARIM.filter(p => sayıldı.has(p) || oku(A + p)).length; if (n >= 10) bir('10-basarim', '10 başarım açan'); if (n >= 20) bir('20-basarim', '20 başarım açan');
   }
-  const BAŞARIM = ['pankart', 'bilet', 'beste', 'kofte', 'turnike', ...Object.values(YER).map(y => y[0]), ...new Set(Object.values(ŞOV).map(y => y[0])), 'tarihce-sonu', 'koltuk', 'davulcu', 'mac-oynayan', 'ilk-galibiyet', '10-mac', 'transfer', 'kupa', 'sezon', 'yukselen', 'super-lig', 'sampiyon'];
+  const BAŞARIM = ['pankart', 'bilet', 'beste', 'kofte', 'pilav', 'turnike', ...Object.values(YER).map(y => y[0]), ...new Set(Object.values(ŞOV).map(y => y[0])), 'tarihce-sonu', 'koltuk', 'davulcu', 'mac-oynayan', 'ilk-galibiyet', '10-mac', 'transfer', 'kupa', 'sezon', 'yukselen', 'super-lig', 'sampiyon'];
   setInterval(() => { try { bak(); } catch { /* sayaç oyunu durdurmaz */ } }, 5000);
 
   /* ---------- Açılışta ---------- */
