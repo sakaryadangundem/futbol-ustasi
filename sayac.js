@@ -18,10 +18,10 @@
     /* maç önünün tek düğmesi, yazısı işe göre değişir */
     yap: b => { if (b.textContent == 'Isır') bir('kofte', 'Stadyum: köfte ekmek yiyen'); if (b.textContent == 'Kaşıkla') bir('pilav', 'Stadyum: Tatanka pilav yiyen'); if (b.textContent == 'Biletini okut, gir') bir('turnike', 'Stadyum: turnikeden geçen'); },
   };
-  const YER = { tarih: ['tarihce', 'Tarihçeyi açan'], walk: ['mac-onu', 'maç önünde yürüyen'], drum: ['davul-kulesi', 'davul kulesine çıkan'], oyn: ['futbolcu', 'futbolcu olup sahaya çıkan'], pen: ['penalti', 'penaltı atmaya inen'] };
+  const YER = { tarih: ['tarihce', 'Tarihçeyi açan'], walk: ['mac-onu', 'maç önünde yürüyen'], kamp: ['toplanma', 'toplanma yerine giden'], drum: ['davul-kulesi', 'davul kulesine çıkan'], oyn: ['futbolcu', 'futbolcu olup sahaya çıkan'], pen: ['penalti', 'penaltı atmaya inen'] };
   const ŞOV = { gala: ['koreografi', 'koreografi açan'], kart: ['koreografi', 'koreografi açan'], atki: ['atki', 'atkı şovu yapan'], elmesale: ['mesale', 'meşale yakan'], mesale: ['mesale', 'meşale yakan'], telefon: ['telefon-isigi', 'telefon ışıklarını açan'], uclu: ['uclu', '54. dakika üçlüsünü çektiren'], bayrak: ['bayrak', 'bayrak sallayan'] };
   document.addEventListener('click', e => {
-    const b = e.target.closest?.('button'); if (!b || b.disabled) return; DÜĞME[b.id]?.(b); const v = b.dataset.v, y = b.closest('#places') ? YER[v] : b.closest('#show') ? ŞOV[v] : null;
+    const b = e.target.closest?.('button'); if (!b || b.disabled) return; DÜĞME[b.id]?.(b); const v = b.dataset.v || (b.closest('#git') && b.textContent == 'Toplanma yeri' ? 'kamp' : undefined), y = b.closest('#places, #git') ? YER[v] : b.closest('#show') ? ŞOV[v] : null;
     if (y) bir(y[0], 'Stadyum: ' + y[1]); if (b.closest('#beste')) bir('beste', 'Stadyum: beste çalan'); if (v == 'dig' && b.closest('#mode')) git('dijital-tribun', 'Dijital tribüne giren');
   }, true);
 
