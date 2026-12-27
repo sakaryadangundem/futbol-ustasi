@@ -34,7 +34,7 @@ export class Maç {
     this.ist = { şut: [0, 0], isabet: [0, 0], pas: [0, 0], tamam: [0, 0], korner: [0, 0], faul: [0, 0], ofsayt: [0, 0], top: [0, 0] };
     this.goller = []; this.kart = []; this.top = { x: 0, y: R, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, s: null, son: 0, sonP: null, ağ: 0 };
     this.o = [0, 1].map(t => takım[t].oyuncu.map((q, i) => this.oyuncuKur(t, i, q))); this.hep = [...this.o[0], ...this.o[1]];
-    this.aktif = this.o[0][9]; this.alıcı = null; this.yol = []; this.yolT = 0; this.pasA = null; this.ofs = null; this.kuyruk = null; this.elDeğ = 0; this.pen = null; this.gerilim = 0;
+    this.aktif = this.o[0][9]; this.alıcı = null; this.yol = []; this.yolT = 0; this.pasA = null; this.ofs = null; this.kuyruk = null; this.elDeğ = 0; this.pen = null; this.kor = 0; this.gerilim = 0;
     this.başla = this.r() < .5 ? 0 : 1; this.santra(this.başla);
   }
   oyuncuKur(t, i, q) {
@@ -62,6 +62,7 @@ export class Maç {
     else if (this.faz == 'kur') this.kurAdım(dt, g);
     else if (this.faz == 'gol') { this.golT -= dt; this.sevin(dt); this.topFizik(dt); if (this.golT <= 0) { if (this.varS) this.varBaşla(); else this.santra(1 - this.golTk); } }
     else if (this.faz == 'pen') this.penAdım(dt, g);
+    if (this.kor > 0) this.kor = this.faz == 'oyun' && !top.s ? this.kor - dt : 0;
     this.gerilim = this.faz == 'gol' ? 1 : karış(this.gerilim, sınır((Math.abs(top.x) - 22) / 26, 0, 1) * (this.faz == 'oyun' ? .8 : .4), dt * 1.5);
   }
 
@@ -93,7 +94,7 @@ export class Maç {
       p.x = sınır(x, -SX - 1, SX + 1); p.z = sınır(z, -SZ - 1, SZ + 1); const d = uz(p.x, p.z, top.x, top.z) || 1; p.yx = (top.x - p.x) / d; p.yz = (top.z - p.z) / d; }
     if (k) { const h = s.tür == 'korner' ? [Y * (SX - 9) - s.x, -s.z] : s.tür == 'taç' ? [Y * .4, -Math.sign(s.z)] : [Y, 0], l = Math.hypot(...h); k.yx = h[0] / l; k.yz = h[1] / l; }
     if (s.tür == 'santra') { this.top.x = 0; }
-    this.faz = 'kur'; this.aktif = s.t == 0 ? k : this.enYakın(0, s.x, s.z); this.bildir('kuruldu', { tür: s.tür, t: s.t });
+    this.faz = 'kur'; this.aktif = s.t == 0 ? k : s.tür == 'korner' ? this.enYakın(0, Y * (SX - 8), 0) : this.enYakın(0, s.x, s.z); this.bildir('kuruldu', { tür: s.tür, t: s.t });
   }
   /* Alıştırma maçı: topu istenen takıma verip oyunu hemen başlatır.
      kip 1: top bizde, orta saha; 2: top bizde, kaleyle karşı karşıya; 3: top rakipte, kapılmaz; 4: top rakipte, kapılır */
@@ -170,7 +171,7 @@ export class Maç {
       if (biz) this.vur(s, e, yx, yz); else if (this.alıcı && this.alıcı.t == 0 || !s) this.kuyruk = { ...e, x: yx, z: yz, sn: this.kros ? 1.7 : .8 };
     }
   }
-  savunan(hariç) { const top = this.top, Y = this.yön[0], h = top.s || top; let b = this.aktif, m = 1e9; for (const p of this.o[0]) { if (p.dışarı || p.b == 'K' || p == hariç || p.dr == 'd') continue; let d = uz(p.x, p.z, h.x + (h.vx || 0) * .3, h.z + (h.vz || 0) * .3); if (p.x * Y > h.x * Y + 1) d += 4; if (d < m) { m = d; b = p; } } return b; }
+  savunan(hariç) { const top = this.top, Y = this.yön[0], h = this.kros && this.kros.t ? this.kros : top.s || top; let b = this.aktif, m = 1e9; for (const p of this.o[0]) { if (p.dışarı || p.b == 'K' || p == hariç || p.dr == 'd') continue; let d = uz(p.x, p.z, h.x + (h.vx || 0) * .3, h.z + (h.vz || 0) * .3); if (p.x * Y > h.x * Y + 1) d += 4; if (d < m) { m = d; b = p; } } return b; }
   /* x, z: tuş kaydırıldıysa o yöndeki oyuncu; dokunuşta topa en yakın olan. Kaydırma, dokunuşun seçtiğine değil önceki oyuncuya göre sayılır */
   oyuncuSeç(x, z) {
     if (this.top.s && this.top.s.t == 0) return; let e = null;
@@ -203,6 +204,8 @@ export class Maç {
       if (s < m) { m = s; b = q; } }
     return b;
   }
+  /* rakibin korneri ya da kalemize yakın serbest vuruşu: düdükten topu biri alana kadar. Bu sürede Topa kay yerine Uzaklaştır çıkar */
+  korSav() { const s = this.sp, Y = this.yön[1], top = this.top; return this.faz == 'dur' || this.faz == 'kur' ? !!s && s.t == 1 && (s.tür == 'korner' || s.tür == 'serbest' && s.x * Y > 22) : this.faz == 'oyun' && this.kor > 0 && !top.s && top.x * Y > SX - 30; }
   duranTop() { return this.faz == 'kur' && this.sp && this.sp.tür != 'serbest'; }
   /* pas yolunun açıklığı 0-1 */
   kulvar(p, x, z) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1; let m = 1; for (const q of this.o[1 - p.t]) { if (q.dışarı) continue; const t = sınır(((q.x - p.x) * dx + (q.z - p.z) * dz) / (d * d), 0, 1); if (t < (this.insan && !p.t ? .02 : .06)) continue; const u = uz(q.x, q.z, p.x + dx * t, p.z + dz * t); m = Math.min(m, sınır((u - .5) / (1.2 + t * d * .11), 0, 1)); } return m; }
@@ -298,13 +301,17 @@ export class Maç {
   havaTopu(K) {
     const top = this.top, kal = K.T - (this.t - K.t0), q = this.alıcı; if (q && kal < .27 && q.dr == 'n' && uz(q.x, q.z, K.x, K.z) < 1.9) { q.dr = 'h'; q.dt = 0; } if (kal > .02) return false; this.kros = null; if (top.y < 1.15 || top.y > 2.75) return false;
     const L = []; let tp = 0; for (const p of this.hep) { if (p.dışarı || p.cd > 0 || p.dr == 'd' || p.dr == 'k') continue; const kl = p.b == 'K' && this.cezaİçi(p.t, p.x, p.z), d = uz(p.x, p.z, top.x, top.z); if (d > (p == q ? 2 : kl ? 1.9 : 1.15)) continue; const w = (kl ? 1.1 : p == q ? 1.05 + p.be * .5 : .4 + p.be * .45) * (1 - d * .22) * (this.insan ? (p.t ? (p.t == K.t ? 1 : 2 - this.Z.yardım * .75) : this.Z.yardım) : 1); L.push([p, w, kl]); tp += w; }
+    /* rakibin ortasında Uzaklaştır'a basıldıysa önce kullanıcının oyuncusu çıkar: zorluk, iki oyuncunun gücü ve topa uzaklık belirler */
+    const ak = this.aktif, ku = this.insan && K.t == 1 && this.kuyruk?.t == 'uzak' && !ak.dışarı && ak.b != 'K' && ak.cd <= 0 && ak.dr != 'd' && ak.dr != 'k' ? this.kuyruk : null; if (ku) { const d = uz(ak.x, ak.z, top.x, top.z), rk = Math.max(0, ...L.filter(e => e[0].t).map(e => e[0].be)); if (d < 1.9 && this.r() < sınır(.3 + .36 * this.Z.yardım + (ak.be - (rk || ak.be)) * .4 - Math.max(0, d - .7) * .22 - (ku.erken ? .12 : 0), .3, .95)) { this.kafa(ak); return true; } }
     if (!L.length) return false; let x = this.r() * tp, k = L[0]; for (const e of L) if ((x -= e[1]) < 0) { k = e; break; } const p = k[0]; if (k[2]) { if (p.t == K.t) return false; if (this.r() < .62) { this.sahipOl(p); return true; } this.çel(p); return true; } this.kafa(p); return true;
   }
   kafa(p) {
     const top = this.top, Y = this.yön[p.t], D = uz(p.x, p.z, Y * SX, 0), ku = this.insan && p.t == 0 ? this.kuyruk : null; if (p.dr != 'h') { p.dr = 'h'; p.dt = 0; } p.cd = .5; if (this.ofs && this.ofs.has(p) && top.son == p.t) return this.sahipOl(p); if (this.pasA && this.pasA.t == p.t) { p.asist = { p: this.pasA.p, t: this.t }; this.ist.tamam[p.t]++; } else p.asist = null;
     /* kaleye yakınsa kafa şutu; kullanıcı PAS'a bastıysa arkadaşına indirir */
     if (D < 15 && p.x * Y > SX - 14 && (!ku || ku.t == 'şut') && (ku || p.b != 'D' || this.r() < .85)) { this.kuyruk = null; return this.şut(p, ku ? Math.max(.4, ku.güç ?? .6) : .55, ku ? ku.z : 0, !!ku && Math.abs(ku.z) > .25, true); }
-    this.kuyruk = null; if (ku?.t == 'uzak' && p.x * Y < 0) { top.y = Math.max(top.y, 1.7); this.bırak(p, Y * (14 + this.r() * 4), 5.4, Math.sign(p.z || 1) * (3 + this.r() * 4)); this.pasA = null; return; } if (p.x * Y < -20) { top.y = Math.max(top.y, 1.6); this.bırak(p, Y * (9 + this.r() * 5), 4, Math.sign(p.z || 1) * (3 + this.r() * 4)); this.pasA = null; return; }
+    /* kafayla uzaklaştırma: çubukla yön verilebilir. Topu kaybeden yanındaki rakip aynı anda bir daha vuramaz; kullanıcının ortalarında rakip savunma için bu kural yok, denge bozulmasın */
+    const sav = !(this.insan && p.t), boşta = () => { this.pasA = null; if (sav) for (const q of this.o[1 - p.t]) if (q.b != 'K' && uz(q.x, q.z, p.x, p.z) < 2) q.cd = Math.max(q.cd, .45); };
+    this.kuyruk = null; if (ku?.t == 'uzak' && p.x * Y < 0) { const l = Math.hypot(ku.x, ku.z), düz = l > .2 && ku.x * Y > -.3 * l, v = 14 + this.r() * 4; top.y = Math.max(top.y, 1.7); this.bırak(p, düz ? Math.max(ku.x / l * v * Y, 4) * Y : Y * v, 5.4, düz ? ku.z / l * v : Math.sign(p.z || 1) * (3 + this.r() * 4)); boşta(); return; } if (p.x * Y < -20) { top.y = Math.max(top.y, 1.6); this.bırak(p, Y * (9 + this.r() * 5), 4, Math.sign(p.z || 1) * (3 + this.r() * 4)); boşta(); return; }
     const q = this.pasHedef(p, Y, 0, 'pas') || this.enYakın(p.t, p.x, p.z, p); if (q) { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1, v = Math.min(11, 5 + d * .4); this.bırak(p, dx / d * v, 1.5, dz / d * v); this.alıcı = q; this.alT = this.t; q.hx = q.x; q.hz = q.z; this.pasA = { p, q, t: p.t }; }
   }
 
@@ -433,6 +440,8 @@ export class Maç {
     if (s && s.t != 0 && !s.elde) { const d = uz(p.x, p.z, s.x, s.z), k = Math.min(1, d / 6) * .45, hx = s.x + s.vx * k - p.x, hz = s.z + s.vz * k - p.z, h = Math.hypot(hx, hz) || 1, uy = l > .15 ? (hx * g.x + hz * g.z) / h / l : 1; if (d < 1.9) this.topKap(p, dt, uy > -.2 ? .88 : .5);
       if (d < 5.5 && uy > .35) { const v = d > 2.5 ? (g.koş ? p.hız : l > .15 ? mv : p.hız * .9) : Math.max(l > .15 ? 4.8 : 4.2, Math.hypot(s.vx, s.vz) * 1.03); if (l < .15 && d > 3.2) { p.wx = p.wz = 0; } else this.git(p, p.x + hx, p.z + hz, v); return; } }
     to = 1;
+    /* rakibin ortası havada: çubuk boştaysa ya da Uzaklaştır'a basıldıysa oyuncu topun ineceği yere kendisi koşar */
+    const K = this.kros; if (K && K.t != p.t && !s) { const uk = this.kuyruk?.t == 'uzak', d = uz(p.x, p.z, K.x, K.z); if (d < 12 && (uk || l < .2)) { this.git(p, K.x, K.z, p.hız); if (uk && p.dr == 'n' && d < 1.9 && K.T - (this.t - K.t0) < .27) { p.dr = 'h'; p.dt = 0; } return; } }
     if (oto && !s && (l < .2 || p == this.alıcı)) { const v = this.varış(p, .05, p == this.alıcı && this.pasA?.hv ? 1.1 : 1.9); if (this.kros && p == this.alıcı) this.git(p, this.kros.x, this.kros.z, p.hız); else if (l > .2 && p == this.alıcı) { /* alıcı topa gider, çubuk hafif yön verir; top yaklaşınca karışmaz */ this.git(p, v[1], v[2], p.hız); if (uz(p.x, p.z, this.top.x, this.top.z) > 5) { p.wx += g.x * 1.1; p.wz += g.z * 1.1; } } else this.git(p, v[1], v[2], p.hız); return; }
     if (!s && oto && l >= .2) { const v = this.varış(p), dx = v[1] - p.x, dz = v[2] - p.z, d = Math.hypot(dx, dz) || 1; if ((dx * g.x + dz * g.z) / d / l > .5) { this.git(p, v[1], v[2], mv); return; } }
     const k = p == s ? (g.koş ? .93 : .96) : 1; if (l < .15) { p.wx = p.wz = 0; } else { p.wx = g.x / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); p.wz = g.z / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); }
@@ -488,6 +497,7 @@ export class Maç {
   kurAdım(dt, g) {
     const s = this.sp, p = s.p, top = this.top; s.sn += dt; const taç = s.tür == 'taç'; if (taç) { p.dr = 'o'; p.dt = 0; Object.assign(top, { x: p.x + p.yx * .12, z: p.z + p.yz * .12, y: 2.12 }); }
     for (const q of this.hep) if (q != p && !q.dışarı && s.tür != 'santra' && s.sn > .5) { if (q.kş-- < 0) { q.kş = 60 + this.r() * 120 | 0; q.jx = (this.r() - .5) * 3; q.jz = (this.r() - .5) * 3; q.bx ??= q.x; q.bz ??= q.z; } if (q.bx != null) this.git(q, q.bx + q.jx, q.bz + q.jz, 1.8); this.yürü(q, dt); }
+    if (this.insan && this.korSav() && (g.olay || []).some(q => q.t == 'uzak')) s.uzak = 1; /* vuruştan önce basılan Uzaklaştır da sayılır, yalnız biraz daha zor */
     const ben = this.insan && s.t == 0, O_ = q => q && !q.dışarı ? q : this.enYakın(s.t, p.x, p.z, p); let e = null, x = g.x || 0, z = g.z || 0; if (s.e) { [x, z] = s.yn; } const l = Math.hypot(x, z);
     if (s.e) { if ((s.wt -= dt) > 0) return; e = s.e; } else if (ben) { if (l > .25 && s.sn > .3) { const c = Math.atan2(p.yz, p.yx); let f = Math.atan2(z, x) - c; f = Math.atan2(Math.sin(f), Math.cos(f)); const y = c + sınır(f, -dt * 5, dt * 5); p.yx = Math.cos(y); p.yz = Math.sin(y); if (!taç) { p.x = top.x - p.yx * .7; p.z = top.z - p.yz * .7; } } if (s.sn > .25) e = (g.olay || []).find(q => ['pas', 'ara', 'orta', 'hara', 'şut', 'uzak'].includes(q.t)); if (e?.t == 'uzak' && s.tür != 'aut' && s.tür != 'serbest') e = { ...e, t: 'orta' }; if (!e && s.sn > (s.tür == 'santra' ? 5 : s.tür == 'aut' ? 5 : 9)) e = { t: 'pas' }; } else if (s.sn > (s.tür == 'santra' ? .9 : 1.1)) e = this.kurZekâ(s, p);
     if (!e) return; if (!s.e && !taç) { s.e = e; s.yn = [x, z]; s.wt = .16; const q = e.q, d = q ? uz(q.x, q.z, p.x, p.z) || 1 : 1; this.hazırla(p, .2, e.t == 'pas' || e.t == 'ara' ? 'p' : 'ş', q ? (q.x - p.x) / d : p.yx, q ? (q.z - p.z) / d : p.yz, null); return; }
@@ -495,7 +505,8 @@ export class Maç {
     if (s.tür == 'santra') { const h = this.o[s.t].filter(q => q != p && !q.dışarı && q.b == 'O').sort((a, b) => uz(a.x, a.z, 0, 0) - uz(b.x, b.z, 0, 0))[0]; this.pasVer(p, O_(h), 'pas'); }
     else if (taç) { const q = e.q || this.pasHedef(p, p.yx, p.yz, 'pas') || this.enYakın(s.t, p.x, p.z, p); const d = uz(p.x, p.z, q.x, q.z), T = .45 + Math.min(d, 22) * .035, k = Math.min(1, 22 / d); this.ist.pas[s.t]++; this.bırak(p, (q.x - p.x) * k / T, (G * T * T / 2 - 1.7) / T, (q.z - p.z) * k / T); this.alıcı = q; this.alT = this.t; q.hx = q.x; q.hz = q.z; this.pasA = { p, q, t: p.t }; }
     else if (e.t == 'uzak') this.uzaklaştır(p, p.yx, p.yz); else if (e.t == 'şut') this.şut(p, e.güç ?? .55, l > .2 ? z : e.z || 0, l > .2, false, e.tür); else if (e.q) this.pasVer(p, O_(e.q), e.t); else { const hz = p.dr; p.dr = 'n'; const tk = s.tür == 'aut' && l < .2 ? [0, 0] : [p.yx, p.yz]; this.vur(p, s.tür == 'korner' ? { t: e.t == 'ara' ? 'pas' : 'orta' } : e, ...tk); if (p.dr == 'w' && p.wf) { const f = p.wf; p.wf = null; f(); } else p.dr = hz; }
-    if (top.s == null && top.vx == 0 && top.vz == 0) this.boşaVur(p, p.yx, p.yz, 16, false); this.faz = 'oyun'; this.ilkVur = this.t; this.bildir('başladı', { tür: s.tür });
+    if (top.s == null && top.vx == 0 && top.vz == 0) this.boşaVur(p, p.yx, p.yz, 16, false); const ks = this.insan && this.korSav(); this.faz = 'oyun'; this.ilkVur = this.t; this.bildir('başladı', { tür: s.tür });
+    if (ks && (this.kros || s.tür == 'korner')) { this.kor = 5; if (this.kros) this.aktif = this.savunan(); if (s.uzak) this.kuyruk = { t: 'uzak', x: g.x || 0, z: g.z || 0, sn: 2.2, erken: 1 }; }
   }
   kurZekâ(s, p) {
     const Y = this.yön[s.t], D = uz(s.x, s.z, Y * SX, 0), O = this.o[s.t].filter(q => q != p && !q.dışarı && q.b != 'K'); if (s.tür == 'korner') { const L = O.filter(q => q.x * Y > 38); return { t: 'orta', q: L[this.r() * L.length | 0] || O[0] }; }
