@@ -29,7 +29,7 @@ export const yabancıSerbest = d => d.lig == '1' || d.lig == 's';
 const BÖL = ['KL', 'SĞB', 'STP', 'STP', 'SLB', 'DOS', 'OS', 'OS', 'OOS', 'SĞK', 'SLK', 'SF', 'SF'];
 export const HAVUZ = 130, YENİLE = 5;
 export function havuzKur(d) {
-  const r = zarla(d), or = { s: 79.5, 1: 71.5 }[d.lig] || 63.5, gz = () => (r() + r() + r() + r() - 2) * 1.75, var_ = new Set(d.kadro.map(o => o.ad)), T = Object.values(d.takım).filter(t => t.ad != BİZ && t.ad != 'Kocaelispor'), ser = yabancıSerbest(d);
+  const r = zarla(d), or = { s: 79.5, 1: 71.5 }[d.lig] || 63.5, gz = () => (r() + r() + r() + r() - 2) * 1.75, var_ = new Set(d.kadro.map(o => o.ad)), T = Object.values(d.takım).filter(t => t.ad != BİZ && t.ad != 'Kocaeli Yeşil'), ser = yabancıSerbest(d);
   const göz = (d.havuz || []).filter(p => p.göz && (ser || !p.ü)); for (const p of göz) var_.add(p.ad);
   d.havuz = göz.concat(Array.from({ length: HAVUZ - göz.length }, (_, i) => {
     const m = BÖL[i % BÖL.length], yaş = Math.round(sınır(17 + r() * 9 + r() * 10, 17, 37)), g = Math.round(sınır(or + gz() * 4.2 + (yaş < 21 ? -4 : 0), 45, 93)), pot = Math.round(sınır(yaş < 20 ? g + 5 + r() * 15 : yaş < 24 ? g + 2 + r() * 11 : yaş < 28 ? g + r() * 5 : g + r() * 1.5, g, 95)), ü = ser && r() < .38 ? seçR(r, Object.keys(DIŞ)) : null, [ad, kısa] = kişiAdı(r, ü, var_);
@@ -57,8 +57,8 @@ export function kapat(d, p) { p.kapalı = (d.gün || 0) + 2; delete p.karşı; d
 export const kapalıMı = (d, p) => (p.kapalı || 0) > (d.gün || 0);
 /* oyuncu gelir: para bütçeden düşer */
 export function getir(d, p, tür, x) {
-  if (d.kasa < x) return 'para'; if (d.kadro.length >= EN_ÇOK) return 'yer'; işlem(d, `${p.ad} (${tür == 'kira' ? 'kiralık' : 'bonservis'})`, -x); const aynı = d.kadro.some(o => o.kısa == p.kısa);
-  d.kadro.push({ id: p.id, ad: p.ad, kısa: aynı ? `${p.ad[0]}. ${p.kısa}` : p.kısa, no: boşNo(d), m: p.m, g: p.g, pot: p.pot, yaş: p.yaş, gel: 0, sez: 0, mrl: 80, en: 95, gol: 0, asist: 0, sarı: 0, ceza: 0, gd: d.gün || 0, et: p.t, ...(p.ü ? { ü: p.ü } : {}), ...(tür == 'kira' ? { kira: p.t } : {}) }); d.havuz = d.havuz.filter(q => q.id != p.id); return null;
+  if (d.kasa < x) return 'para'; if (d.kadro.length >= EN_ÇOK) return 'yer'; işlem(d, `${p.ad} (${tür == 'kira' ? 'kiralık' : 'bonservis'})`, -x);
+  d.kadro.push({ id: p.id, ad: p.kısa, kısa: p.kısa, /* bizim oyuncular yalnız soyadıyla geçer */ no: boşNo(d), m: p.m, g: p.g, pot: p.pot, yaş: p.yaş, gel: 0, sez: 0, mrl: 80, en: 95, gol: 0, asist: 0, sarı: 0, ceza: 0, gd: d.gün || 0, et: p.t, ...(p.ü ? { ü: p.ü } : {}), ...(tür == 'kira' ? { kira: p.t } : {}) }); d.havuz = d.havuz.filter(q => q.id != p.id); return null;
 }
 /* oyuncu gider: on birdeki yeri uygun yedekle dolar */
 export function gönder(d, id) {
@@ -69,7 +69,7 @@ export const satılır = (d, o) => (o.kira ? 'Kiralık oyuncu satılamaz' : d.ka
 
 /* ---------- Bize gelen teklifler ---------- */
 export function teklifGel(d, o, r = zarla(d), kira = 0) {
-  if (!o || satılır(d, o) || d.gelen.some(t => t.id == o.id)) return null; const T = Object.values(d.takım).filter(t => t.ad != BİZ && t.ad != 'Kocaelispor' && Math.abs(t.güç - o.g - (kira ? 2 : 0)) < 9 + r() * 5 && !d.gelen.some(q => q.t == t.ad)); if (!T.length) return null;
+  if (!o || satılır(d, o) || d.gelen.some(t => t.id == o.id)) return null; const T = Object.values(d.takım).filter(t => t.ad != BİZ && t.ad != 'Kocaeli Yeşil' && Math.abs(t.güç - o.g - (kira ? 2 : 0)) < 9 + r() * 5 && !d.gelen.some(q => q.t == t.ad)); if (!T.length) return null;
   const v = kira ? kiraDeğer(o) : değer(o), k = o.satış ? .76 + r() * .32 : .88 + r() * .42, t = seçR(r, T); const g = { id: o.id, t: t.ad, x: yuv(v * k), en: yuv(v * k * (1.04 + r() * .2)), h: (d.gün || 0) + 3, ...(kira ? { k: 1 } : {}) }; d.gelen.push(g); return g;
 }
 /* geri çevirdiğimiz kulüp ertesi hafta bir kez daha, biraz fazlasıyla gelebilir */
@@ -91,10 +91,10 @@ export function haftaPara(d, m, G) {
   const Kİ = d.kadro.filter(o => o.satış == 2 && r() < .55), az = d.kadro.filter((o, i) => o.yaş <= 23 && !o.satış && !o.kira && !o.sk && !d.onbir.includes(i) && o.pot - o.g > 4); if (!Kİ.length && !yeni && az.length && r() < .07) Kİ.push(seçR(r, az)); for (const o of Kİ) yeni = teklifGel(d, o, r, 1) || yeni; if (!yeni && r() < .15) { const L = [...d.kadro].sort((a, b) => b.g + (b.pot - b.g) * .4 - a.g - (a.pot - a.g) * .4).slice(0, 12); yeni = teklifGel(d, seçR(r, L), r); }
   return { para: d.kasa - önce, teklif: yeni, geçti, havuz: havuzTaze(d) };
 }
-/* sezon bitince: yükselme parası (sezonun bütçesini yönetim toplantıda verir, kulup.js); 2. Lig'e düşersek yabancılar gider */
+/* sezon bitince: yükselme parası (sezonun bütçesini yönetim toplantıda verir, kulup.js); Anadolu Ligi'ne düşersek yabancılar gider */
 export function sezonPara(d, son, kiralık) {
   const n = []; if (son == 'çıktı') { const x = d.lig == 's' ? 170e6 : d.lig == '1' ? 48e6 : 5e6; işlem(d, 'Yükselme ödülü', x); n.push(`Yükselme ödülü: ${para(x)}`); }
   if (son == 'şampiyon') işlem(d, 'Şampiyonluk ödülü', 90e6); if (kiralık.length) n.push(`Kiralıklar kulübüne döndü: ${kiralık.join(', ')}`);
-  if (!yabancıSerbest(d)) { const Y = d.kadro.filter(o => o.ü); if (Y.length) { let t = 0; for (const o of Y) { t += değer(o) * .6; d.kadro = d.kadro.filter(q => q != o); } işlem(d, 'Yabancı oyuncular satıldı', t); altyapı(d); d.onbir = onBir(d.kadro, d.diz); n.push(`2. Lig'de yabancı oynatmak yasak: ${Y.map(o => o.kısa).join(', ')} satıldı.`); } }
+  if (!yabancıSerbest(d)) { const Y = d.kadro.filter(o => o.ü); if (Y.length) { let t = 0; for (const o of Y) { t += değer(o) * .6; d.kadro = d.kadro.filter(q => q != o); } işlem(d, 'Yabancı oyuncular satıldı', t); altyapı(d); d.onbir = onBir(d.kadro, d.diz); n.push(`Anadolu Ligi'nde yabancı oynatmak yasak: ${Y.map(o => o.kısa).join(', ')} satıldı.`); } }
   d.gelen = []; d.havuz = []; d.havuzH = -1; havuzTaze(d); return n;
 }

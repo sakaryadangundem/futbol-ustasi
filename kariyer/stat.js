@@ -89,11 +89,7 @@ const LT={S:`11.12 9.16 7.7+18.7 7.6+19.6 6.6 6.10 7.14 8.15 11.13 16.8 4.6+17.7
  1:`15.4 13.6 12.7 10.9 7.12 7.12 7.4+13.6 13.6 13.6 13.6 13.6 13.6 13.6 13.6 13.6`,9:`10.8 8.12 7.14 6.6+17.5 6.6+17.5 6.6+17.5 6.6+17.5 7.15 7.15 8.7+17.5 17.5 7.6+17.5 7.7+17.5 8.13 11.7`,6:`11.6 10.8 9.11 8.6+16.5 7.5+16.5 6.6 6.6+14.7 6.16 6.16 6.6+17.5 6.5+17.5 7.5+17.5 8.6+16.6 9.13 11.10`,5:`8.13 8.13 8.13 8.4 8.4 8.4 8.4+13.6 8.12 8.13 14.8 17.5 17.6 7.4+17.6 8.6+15.7 10.11`};
 const bmp=Object.fromEntries(Object.entries(LT).map(([k,v])=>[k,v.split(' ').map(r=>{const o=new Uint8Array(30);for(const p of r.split('+')){const[a,n]=p.split('.').map(Number);o.fill(1,a,a+n)}return o})]));
 const WORD={9:['S',17],10:['A',17],11:['K',17],12:['A',17],13:['R',17],14:['Y',17],15:['B',17],19:['1',18],20:['9',18],21:['6',18],22:['5',18]};
-/* Baklava amblem: orta merdivenden dışa doğru sütunlar. Kuzey tribünü, 19. sıradan 1. sıraya; w beyaz, k siyah, . yeşil */
-const DI=[[`k`,`wkk`,`wwwkk`,`ww.wwkk`,`ww...wwkk`,`ww....wwkk`,`ww......wwkk`,`ww...ww...wwkk`,`wwwwwwwww...wwkk`,`ww............wwkk`,`ww............wwkk`,`ww..wwwwwwwwwwkk`,`ww..ww....wwkk`,`ww......wwkk`,`ww.....wwkk`,`ww...wwkk`,`ww.wwkk`,`wwwkk`,`wkk`],
- [`k`,`wkk`,`wwwkk`,`wwkwwkk`,`wwkkkwwkk`,`wwkkkkkwwkk`,`wwkkkkkkkwwkk`,`wwkkwwwkkkwwkk`,`wwkkwwwwwwwwwwkk`,`wwkkkkkkkkkkkkwwkk`,`wwkkkkkkkkkkkwwwkk`,`wwwwwwwwkkkwwwkk`,`wwkkkwkkkwwwkk`,`wwkkkkkwwwkk`,`wwkkkkwwwkk`,`wwkkwwwkk`,`wwkwwkk`,`wwwkk`,`wkk`]];
-function seatColor(q){const u=rnd();if(q.t==0){const W=WORD[q.k];if(W){const y=W[1]-q.r,f=(q.i+.5)/q.m*30;if(y>=0&&y<15&&bmp[W[0]][y][Math.min(29,f|0)])return cK}
-  if(q.k==3||q.k==4){const c=q.k==3?q.m-1-q.i:q.i,h=(DI[q.k-3][19-q.r]||'')[c];if(h=='w')return cW;if(h=='k')return cK}}
+function seatColor(q){const u=rnd();if(q.t==0){const W=WORD[q.k];if(W){const y=W[1]-q.r,f=(q.i+.5)/q.m*30;if(y>=0&&y<15&&bmp[W[0]][y][Math.min(29,f|0)])return cK}}
  if(q.t==1){const x=wx(q.s);if(Math.abs(x)<8)return q.r?cN:cK;if(Math.abs(x)<34.5&&x>-24)return cD}
  return u<.985?cG:col('#2fae62')}
 const EA=136,EB=118,EN=4000,EL=new Float64Array(EN+1);for(let i=1;i<=EN;i++){const a=(i-1)/EN*TAU,b=i/EN*TAU;EL[i]=EL[i-1]+Math.hypot(EA*(Math.cos(b)-Math.cos(a)),EB*(Math.sin(b)-Math.sin(a)))}

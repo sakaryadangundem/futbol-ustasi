@@ -76,22 +76,22 @@ export const ekipBırak = (d, k) => { delete d.ekip[k]; };
 
 /* ---------- Yönetim ----------
    d.güven 0-100, ekrandaki "Yönetim" barı; sıfırda hocanın görevi biter (d.kovuldu).
-   d.hedef = { y: ligdeki sıra, çık: yükselmek şart mı, söz, kupa: Türkiye Kupası'nda varılacak tur (KUPA sırası, 6: kupayı almak), kSöz } */
+   d.hedef = { y: ligdeki sıra, çık: yükselmek şart mı, söz, kupa: Memleket Kupası'nda varılacak tur (KUPA sırası, 6: kupayı almak), kSöz } */
 const ORTA = 60, DEVAM = .55; /* DEVAM: ilk sezondan sonraki bütçelerin payı, kasada kalan para zaten durur */
-/* yönetimin sezon başında masaya koyduğu hedefler, büyükten küçüğe: [hedef, bütçe (milyon ₺, 2. Lig ölçüsüyle)]; ö: kadronun gücüne göre istedikleri */
+/* yönetimin sezon başında masaya koyduğu hedefler, büyükten küçüğe: [hedef, bütçe (milyon ₺, Anadolu Ligi ölçüsüyle)]; ö: kadronun gücüne göre istedikleri */
 export function hedefler(d) {
   const G = ligdekiGüç(d), biz = d.kadro.length ? d.onbir.reduce((a, i) => a + (d.kadro[i]?.g || 0), 0) / 11 : 60, yer = 1 + G.filter(g => g > biz + .5).length, n = G.length + 1, k = LİG[d.lig], kal = { y: n - düşenSayı(d.lig, n), söz: `${k.kısa}'de kal` };
-  const L = d.lig == 's' ? [[{ y: 1, söz: 'Süper Lig\'de şampiyon ol' }, 30], [{ y: 4, söz: 'İlk 4\'e gir, Avrupa\'ya git' }, 23], [{ y: 10, söz: 'İlk 10\'da bitir' }, 16], [kal, 11]] : [[{ y: 1, çık: 1, söz: `${k.üstAd}'e yüksel` }, 26], [{ y: k.po[1], söz: 'Play-off\'a kal' }, 18], [kal, 11]];
+  const L = d.lig == 's' ? [[{ y: 1, söz: 'Zirve Ligi\'nde şampiyon ol' }, 30], [{ y: 4, söz: 'İlk 4\'e gir, Avrupa\'ya git' }, 23], [{ y: 10, söz: 'İlk 10\'da bitir' }, 16], [kal, 11]] : [[{ y: 1, çık: 1, söz: `${k.üstAd}'e yüksel` }, 26], [{ y: k.po[1], söz: 'Play-off\'a kal' }, 18], [kal, 11]];
   return { L, ö: d.lig == 's' ? (yer <= 2 ? 0 : yer <= 6 ? 1 : yer <= 11 ? 2 : 3) : yer <= 3 ? 0 : yer <= 8 ? 1 : 2 };
 }
 const ligdekiGüç = d => Object.values(d.takım).filter(t => t.lig == d.lig && t.ad != BİZ).map(t => t.güç);
-/* Türkiye Kupası hedefleri: [tur, söz, bütçe] */
+/* Memleket Kupası hedefleri: [tur, söz, bütçe] */
 export const kupaHedef = d => ({ 2: [[3, 'Çeyrek finale çık', 4], [2, 'Son 16\'ya kal', 2], [0, 'Kupa öncelik değil', 0]], 1: [[4, 'Yarı finale çık', 5], [3, 'Çeyrek finale çık', 2.5], [0, 'Kupa öncelik değil', 0]], s: [[6, 'Kupayı kazan', 6], [4, 'Yarı finale çık', 3], [3, 'Çeyrek finale çık', 1]] })[ligK(d)];
 export const hedefBütçe = (d, m) => yuv(m * M * ÖLÇÜ(d) * (d.geçmiş.length ? DEVAM * (.76 + (d.güven ?? ORTA) / 250) : 1));
 export const toplantıVar = d => d.toplandı != d.yıl && d.aşama == 'lig' && !d.hafta && !d.kupa?.geçmiş.length;
 /* toplantı bitti. i, j: seçilen lig ve kupa hedefi. İstenenden azına razı olan güven kaybeder, fazlasını üstlenen kazanır */
 export function hedefSeç(d, i, j) {
-  const { L, ö } = hedefler(d), [h, m] = L[i], [kupa, kSöz, km] = kupaHedef(d)[j]; d.hedef = { ...h, kupa, kSöz }; işlem(d, `Sezon bütçesi (${h.söz})`, hedefBütçe(d, m)); if (km) işlem(d, `Türkiye Kupası bütçesi (${kSöz})`, hedefBütçe(d, km)); güvenEkle(d, sınır((ö - i) * 5, -9, 6)); d.toplandı = d.yıl;
+  const { L, ö } = hedefler(d), [h, m] = L[i], [kupa, kSöz, km] = kupaHedef(d)[j]; d.hedef = { ...h, kupa, kSöz }; işlem(d, `Sezon bütçesi (${h.söz})`, hedefBütçe(d, m)); if (km) işlem(d, `Memleket Kupası bütçesi (${kSöz})`, hedefBütçe(d, km)); güvenEkle(d, sınır((ö - i) * 5, -9, 6)); d.toplandı = d.yıl;
 }
 /* toplantı yapılmadan geçilen sezon: yönetimin kendi isteği geçerli olur */
 export function hedefKoy(d) { const { L, ö } = hedefler(d), [kupa, kSöz] = kupaHedef(d)[1]; d.hedef = { ...L[ö][0], kupa, kSöz }; }
@@ -123,7 +123,7 @@ export function iste(d, k) {
 }
 
 /* ---------- Kupa odası ve itibar ----------  kupalar geçmiş sezonlardan okunur */
-export const KUPALAR = { '2. Lig': ['2. Lig şampiyonluğu', 'yeşil', 3], '1. Lig': ['1. Lig şampiyonluğu', 'gümüş', 6], 'Süper Lig': ['Süper Lig şampiyonluğu', 'altın', 14], tk: ['Türkiye Kupası', 'altın', 8], kl: ['Konferans Ligi', 'gümüş', 14], al: ['Avrupa Ligi', 'altın', 18], şl: ['Şampiyonlar Ligi', 'altın', 26] };
+export const KUPALAR = { 'Anadolu Ligi': ['Anadolu Ligi şampiyonluğu', 'yeşil', 3], 'Yükseliş Ligi': ['Yükseliş Ligi şampiyonluğu', 'gümüş', 6], 'Zirve Ligi': ['Zirve Ligi şampiyonluğu', 'altın', 14], tk: ['Memleket Kupası', 'altın', 8], kl: ['Keşif Ligi', 'gümüş', 14], al: ['Kıta Ligi', 'altın', 18], şl: ['Devler Ligi', 'altın', 26] };
 export function kupalar(d) { const L = []; for (const g of d.geçmiş) { if (g.yer == 1) L.push({ k: g.lig, yıl: g.yıl }); if (g.tk) L.push({ k: 'tk', yıl: g.yıl }); if (g.av) L.push({ k: g.av, yıl: g.yıl }); } if (d.kupa?.bitti == 'kazandı') L.push({ k: 'tk', yıl: d.yıl }); if (d.avr?.bitti == 'kazandı') L.push({ k: d.avr.k, yıl: d.yıl }); if (d.aşama == 'bitti' && d.yer == 1) L.push({ k: LİG[d.lig].kısa, yıl: d.yıl }); return L; }
 export const itibar = d => sınır(({ 2: 16, 1: 36, s: 56 })[ligK(d)] + kupalar(d).reduce((a, q) => a + KUPALAR[q.k][2], 0) * .6 + ((d.güven ?? 60) - 50) / 12, 5, 100);
 export const itibarAd = x => (x < 26 ? 'Bölgesel' : x < 46 ? 'Tanınan' : x < 66 ? 'Ülkece bilinen' : x < 84 ? 'Güçlü' : 'Avrupa çapında');
@@ -144,7 +144,7 @@ export function kiradanDön(d, r) { const L = []; for (const { o } of d.kirada |
 const GMEV = ['KL', 'STP', 'STP', 'SĞB', 'SLB', 'DOS', 'OS', 'OS', 'OOS', 'SĞK', 'SLK', 'SF', 'SF'];
 export function gençÇıkar(d, r) {
   const s = seviye(d, 'altyapı'), or = { 2: 51, 1: 58, s: 65 }[ligK(d)], L = [], var_ = new Set(d.kadro.map(o => o.ad)); for (let i = 0; i < genSayı(s) && d.kadro.length < EN_ÇOK; i++) {
-    const [ad, kısa] = uydurAd(r, var_), g = Math.round(or + s * 1.3 + r() * 5), pot = Math.round(sınır(g + 6 + s * 2.6 + r() * 11, g + 3, 95)), yaş = 16 + (r() * 3 | 0), aynı = d.kadro.some(o => o.kısa == kısa), o = { id: 'a' + ++d.kimlik, ad, kısa: aynı ? `${ad[0]}. ${kısa}` : kısa, no: boşNo(d), m: seçR(r, GMEV), g, pot, yaş, gel: 0, sez: 0, mrl: 88, en: 100, gol: 0, asist: 0, sarı: 0, ceza: 0, gd: d.gün || 0, öz: 1 };
+    const [, kısa] = uydurAd(r, var_), g = Math.round(or + s * 1.3 + r() * 5), pot = Math.round(sınır(g + 6 + s * 2.6 + r() * 11, g + 3, 95)), yaş = 16 + (r() * 3 | 0), o = { id: 'a' + ++d.kimlik, ad: kısa, kısa, no: boşNo(d), m: seçR(r, GMEV), g, pot, yaş, gel: 0, sez: 0, mrl: 88, en: 100, gol: 0, asist: 0, sarı: 0, ceza: 0, gd: d.gün || 0, öz: 1 };
     d.kadro.push(o); L.push(o);
   } if (L.length) d.gençS = { yıl: d.yıl, L: L.map(o => o.id) }; return L;
 }

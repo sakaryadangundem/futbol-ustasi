@@ -259,7 +259,7 @@ export class Maç {
   ofsBak(p) { const Y = this.yön[p.t], ç = this.ofsÇizgi(p.t); this.ofs = this.ofsK = null; if (this.sp && this.faz != 'oyun' && this.sp.tür != 'serbest') return; const S = [], K = []; for (const q of this.o[p.t]) { if (q == p || q.dışarı) continue; const f = q.x * Y - ç; if (f > .35) S.push(q); else if (f > -1.6 && q.x * Y > top_x(this, Y) + 1) K.push(q); if (f > -1.6) q.ofsF = f; } if (S.length) this.ofs = new Set(S); if (K.length) this.ofsK = new Set(K); }
 
   /* ---------- Hakem ve VAR ----------
-     Hakem arada yanılır. VAR olan ligde (1. Lig ve üstü) ekrana gidip kararı düzeltir; 2. Lig'de VAR yok, yanlış karar kalır.
+     Hakem arada yanılır. VAR olan ligde (Yükseliş Ligi ve üstü) ekrana gidip kararı düzeltir; Anadolu Ligi'nde VAR yok, yanlış karar kalır.
      varS: {konu, ilk, son, değişti, f}  f: inceleme bitince uygulanacak karar */
   varBaşla() { const V = this.varS; this.faz = 'var'; this.varT = V.değişti ? 6.4 : 4.6; this.varD = 0; this.top.s = null; for (const p of this.hep) { p.dr = 'n'; p.dt = 0; p.dal = p.wf = p.ha = p.bz = null; p.elde = 0; p.sev = p.üz = 0; } this.top.vx = this.top.vz = 0; this.bildir('var', { konu: V.konu, ilk: V.ilk, t: V.t }); }
   varAdım(dt) { this.varT -= dt; this.serbestDolaş(dt); const V = this.varS; if (!this.varD && this.varT < 2.3) { this.varD = 1; this.bildir('varSonuç', { konu: V.konu, son: V.son, değişti: V.değişti, t: V.t }); } if (this.varT > 0) return; this.varS = null; V.f(); }

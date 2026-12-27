@@ -47,6 +47,6 @@ export function sezonAkış(d) {
   /* kiradakiler döner, sözleşmesi biten gider, sonra lig yenilenir */
   yazTatili(d); const dön = kiradanDön(d, zarla(d)), git = sözleşmeBitti(d), son = sezonKapat(d), g = d.geçmiş.at(-1); if (tk) g.tk = 1; if (av) g.av = av; if (v) g.avr = [v.k, v.bitti ? v.faz : 'lig'];
   const L = [tuttu ? 'Yönetimin hedefi tuttu, sana güvenleri arttı.' : 'Yönetimin hedefi tutmadı.', ...sezonPara(d, son, kr)]; d.geri = []; yeniSezonKulüp(d, lig); avrKur(d, H);
-  if (d.avr) { const P = AVR[d.avr.k]; haberVer(d, 'avrupa'); if (d.avr.faz == 'lig') { işlem(d, `${P.ad}, katılım payı`, P.kat * 1e6); L.push(`${P.ad} lig aşamasındasın. Katılım payı: ${para(yuv(P.kat * 1e6))}`); } else { haberVer(d, 'avrupaKura', { t: d.avr.rk }); L.push(`${P.ad} ön elemesindesin. Rakip: ${d.avr.rk}`); } } if (sl && H.kupa != BİZ) L.push(`Türkiye Kupası'nı ${H.kupa} kazandı.`);
+  if (d.avr) { const P = AVR[d.avr.k]; haberVer(d, 'avrupa'); if (d.avr.faz == 'lig') { işlem(d, `${P.ad}, katılım payı`, P.kat * 1e6); L.push(`${P.ad} lig aşamasındasın. Katılım payı: ${para(yuv(P.kat * 1e6))}`); } else { haberVer(d, 'avrupaKura', { t: d.avr.rk }); L.push(`${P.ad} ön elemesindesin. Rakip: ${d.avr.rk}`); } } if (sl && H.kupa != BİZ) L.push(`Memleket Kupası'nı ${H.kupa} kazandı.`);
   if (dön.length) L.push(`Kiradan dönenler: ${dön.join(', ')}`); if (git.length) L.push(`Sözleşmesi bitip ayrılanlar: ${git.join(', ')}`); haberVer(d, 'sezonBasi'); haberVer(d, 'hafta'); return L;
 }
