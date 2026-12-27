@@ -1,5 +1,5 @@
 /* Canlı maç tahtası, motor: "Hızlı geç" denince maç burada oynanır. Ekranı tahtaekran.js çizer, bu dosya Node'da da çalışır.
-   Takım 0 biz, 1 rakip. Saha: X -52.5..52.5 (ekranda sağa), Z -34..34 (ekranda yukarı). Goller lig.js hızlıMaç ile aynı ortalamadan gelir */
+   Takım 0 biz, 1 rakip. Saha: X -52.5..52.5 (ekranda sağa), Z -34..34 (ekranda yukarı). Goller lig.js hızlıMaç gibi güç farkından gelir, ortalaması biraz daha düşüktür */
 import { DİZİLİŞ, bölge, uyum, zar } from './lig.js';
 import { SÖZ, sözSeç } from './tahtasoz.js';
 
@@ -13,6 +13,7 @@ export const TALİMAT = {
   tut: { ad: 'Topu tut', söz: 'Top bizde kalır, iki takım da az pozisyon bulur.', a: .84, y: .77, top: .09, yor: .85, şut: .85 },
   uzak: { ad: 'Uzaktan dene', söz: 'Çok şut atarız ama şutlar kolay gol olmaz.', a: 1.02, y: 1.02, top: 0, yor: 1, şut: 1.5 },
 };
+/* eşit iki takımın maç başına gol beklentisi */ const GOL_ = 1.08;
 const DAK = 1.35, HAK = 5; /* bir saniyede geçen dakika (1x), değişiklik hakkı */
 const GOLA = { K: 0, D: .5, O: 1.6, H: 3.6 }, ASA = { K: .05, D: .8, O: 2, H: 1.8 }, YOR = { K: .12, D: .85, O: 1.12, H: 1.05 }, SARI = { K: .15, D: 1.7, O: 1.3, H: .7 };
 const BİTİŞ = [45, 90, 105, 120], BAŞ = [0, 45, 90, 105];
@@ -35,8 +36,9 @@ export class Tahta {
   güç(t) { const L = this.o[t].filter(p => !p.dışarı); let g; if (!t) g = this.o[0].reduce((a, p) => a + (p.dışarı ? 34 : p.g * (1 - .08 * (1 - p.en0 / 100) - .2 * (p.en0 - p.en) / 100)), 0) / 11 + .6 + this.etki; else g = this.A.rak.güç * (1 - .2 * L.reduce((a, p) => a + p.en0 - p.en, 0) / L.length / 100) - (11 - L.length) * 3; return g; }
   /* dakika başına gol beklentisinin 90 dakikalık karşılığı */
   beklenen() {
-    const f = (this.güç(0) - this.güç(1)) / 14, ev = this.A.ev == null ? 0 : this.A.ev ? -.13 : .13, o = OYUN_[this.oyun], q = TALİMAT[this.talimat], fark = this.skor[1] - this.skor[0], geç = this.dk > 68, R = geç && fark < 0 ? OYUN_.hücum : geç && fark > 0 && this.dk > 78 ? OYUN_.savunma : OYUN_.dengeli;
-    return [1.21 * Math.exp(f + ev) * o.a * q.a * R.y, 1.21 * Math.exp(-f - ev) * o.y * q.y * R.a];
+    /* güçlü takım maçı daha çok kazanır ama her maçı ezip geçmez: fark büyüdükçe katkısı azalır */
+    const f0 = (this.güç(0) - this.güç(1)) / 14, f = f0 > 0 ? .6 * Math.tanh(f0 / .6) : f0, ev = this.A.ev == null ? 0 : this.A.ev ? -.13 : .13, o = OYUN_[this.oyun], q = TALİMAT[this.talimat], fark = this.skor[1] - this.skor[0], geç = this.dk > 68, R = geç && fark < 0 ? OYUN_.hücum : geç && fark > 0 && this.dk > 78 ? OYUN_.savunma : OYUN_.dengeli;
+    return [GOL_ * Math.exp(f + ev) * o.a * q.a * R.y, GOL_ * Math.exp(-f - ev) * o.y * q.y * R.a];
   }
   topPay() { return sın(.5 + (this.güç(0) - this.güç(1)) * .012 + TALİMAT[this.talimat].top + (this.oyun == 'savunma' ? -.05 : this.oyun == 'hücum' ? .02 : 0), .27, .73); }
 
@@ -61,7 +63,7 @@ export class Tahta {
     for (const p of this.o[1]) if (!p.dışarı) p.en = Math.max(8, p.en - (.36 + r() * .1) * YOR[p.b]);
     { const p = this.topPay(), x = sın(p + (r() - .5) * .34, .1, .9); this.topS[0] += x; this.topS[1] += 1 - x; const y = Math.round(100 * this.topS[0] / (this.topS[0] + this.topS[1])); this.ist.top = [y, 100 - y]; }
     this.susma++; if (this.sakat && !this.sakat.oldu && m >= this.sakat.dk && this.sakatOl()) return;
-    const t = r() < L[0] / (L[0] + L[1]) ? 0 : 1; for (const k of [t, 1 - t]) { const q = k ? 1 : TALİMAT[this.talimat].şut, n = (4 + 5.2 * L[k]) * q; if (r() < n * ağır / 90) { this.şutOl(k, L[k] / n); return; } }
+    const t = r() < L[0] / (L[0] + L[1]) ? 0 : 1; for (const k of [t, 1 - t]) { const q = k ? 1 : TALİMAT[this.talimat].şut, n = (2.8 + 3.8 * L[k]) * q; if (r() < n * ağır / 90) { this.şutOl(k, L[k] / n); return; } }
     for (const k of [0, 1]) { if (r() < 1.62 / 90) return this.faulOl(k); if (r() < .034 / 90) return this.faulOl(k, 1); this.ist.faul[k] += r() < .1 ? 1 : 0; }
     if (r() < .15 / 90) return this.iptalOl(r() < .5 ? 0 : 1); if (r() < 1.6 / 90) { const k = r() < .5 ? 0 : 1, p = this.seç(k, GOLA); if (p) this.yaz('bayrak', this.söz(k ? SÖZ.ofsaytR : SÖZ.ofsaytB, { o: p })); }
     this.değişiklikler(m); if (m == 54 && this.A.ev === 0) { this.yaz('tribün', '54. dakika, tribünde üçlü başladı.'); this.susma = 0; }

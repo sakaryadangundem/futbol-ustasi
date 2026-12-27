@@ -270,7 +270,7 @@ const gu = (s, t) => (t != BİZ && s.güçR ? s.güçR : güçOku(d, t));
 /* "Hızlı geç": maç canlı tahtada akar (tahtaekran.js). Y: yarıda kalan maç, tahtadan (Y.t) ya da 3D'den (Y.m) */
 /* gol sevinçleri karışık sırayla gelir, hepsi bitmeden aynısı tekrarlanmaz. Sıra kayıtta durur */
 const sevinçAl = () => { if (!d.sevS?.length) d.sevS = SEVİNÇ.map((_, i) => i).sort(() => Math.random() - .5); return d.sevS.pop(); };
-const TAHTAZ = { çaylak: -3, amatör: -1.5, yıldız: .8, dünya: 1.6, efsane: 2.5, usta: 3.5 }; /* tahtada zorluk, rakibin gücüne eklenir */
+const TAHTAZ = { çaylak: -3, amatör: -1.4, pro: .4, yıldız: 1.4, dünya: 2.4, efsane: 3.4, usta: 4.4 }; /* tahtada zorluk, rakibin gücüne eklenir */
 let tahtaP = null; const tahtaYükle = () => (tahtaP ??= import('./tahtaekran.js').catch(e => { tahtaP = null; throw e; }));
 async function hızlıGeç(s, Y = null) {
   /* ses motoru dokunuşun içinde açılır (iPhone kuralı) */ const sesli = d.ses !== false && !geçici; if (sesli) katAç();
