@@ -80,8 +80,8 @@ export const ekipBırak = (d, k) => { delete d.ekip[k]; };
 const ORTA = 60, DEVAM = .55; /* DEVAM: ilk sezondan sonraki bütçelerin payı, kasada kalan para zaten durur */
 /* yönetimin sezon başında masaya koyduğu hedefler, büyükten küçüğe: [hedef, bütçe (milyon ₺, Anadolu Ligi ölçüsüyle)]; ö: kadronun gücüne göre istedikleri */
 export function hedefler(d) {
-  const G = ligdekiGüç(d), biz = d.kadro.length ? d.onbir.reduce((a, i) => a + (d.kadro[i]?.g || 0), 0) / 11 : 60, yer = 1 + G.filter(g => g > biz + .5).length, n = G.length + 1, k = LİG[d.lig], kal = { y: n - düşenSayı(d.lig, n), söz: `${k.kısa}'de kal` };
-  const L = d.lig == 's' ? [[{ y: 1, söz: 'Zirve Ligi\'nde şampiyon ol' }, 30], [{ y: 4, söz: 'İlk 4\'e gir, Avrupa\'ya git' }, 23], [{ y: 10, söz: 'İlk 10\'da bitir' }, 16], [kal, 11]] : [[{ y: 1, çık: 1, söz: `${k.üstAd}'e yüksel` }, 26], [{ y: k.po[1], söz: 'Play-off\'a kal' }, 18], [kal, 11]];
+  const G = ligdekiGüç(d), biz = d.kadro.length ? d.onbir.reduce((a, i) => a + (d.kadro[i]?.g || 0), 0) / 11 : 60, yer = 1 + G.filter(g => g > biz + .5).length, n = G.length + 1, k = LİG[d.lig], kal = { y: n - düşenSayı(d.lig, n), söz: `${k.kısa}'nde kal` };
+  const L = d.lig == 's' ? [[{ y: 1, söz: 'Zirve Ligi\'nde şampiyon ol' }, 30], [{ y: 4, söz: 'İlk 4\'e gir, Avrupa\'ya git' }, 23], [{ y: 10, söz: 'İlk 10\'da bitir' }, 16], [kal, 11]] : [[{ y: 1, çık: 1, söz: `${k.üstAd}'ne yüksel` }, 26], [{ y: k.po[1], söz: 'Play-off\'a kal' }, 18], [kal, 11]];
   return { L, ö: d.lig == 's' ? (yer <= 2 ? 0 : yer <= 6 ? 1 : yer <= 11 ? 2 : 3) : yer <= 3 ? 0 : yer <= 8 ? 1 : 2 };
 }
 const ligdekiGüç = d => Object.values(d.takım).filter(t => t.lig == d.lig && t.ad != BİZ).map(t => t.güç);
