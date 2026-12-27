@@ -68,7 +68,7 @@ const oyuncuM = (at, num, durT) => new T.ShaderMaterial({ side: T.DoubleSide, un
 void main(){vec3 p=position,n=normal;govde(p,n);P=position;N=n;W=p;gl=gunes(vec3(iA.x,1.,iA.z),gun);kU=uv;kd=aK.x;kol=aK.z/255.;ao=aK.y/255.;c1=iC;c2=iD;c3=iE;f=iF;float gH=floor(fract(iE.w*7.3)*2.99);if(kd>.5&&kd<1.5)kU.x=uv.x+gH*${(340 / 2048).toFixed(6)};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader: ISIK + `uniform sampler2D at,num;varying vec3 P,N,W;varying vec2 kU;varying float kd,kol,ao,gl;varying vec4 c1,c2,c3,f;
 vec2 rakam(float d,vec2 q){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||d<0.)return vec2(0.);return texture2D(num,vec2((d+q.x)*.1,q.y)).rg;}
-vec2 numara(float n,vec2 q){/* q: ortası 0, boyu 1 */q.y+=.5;if(n<9.5)return rakam(n,vec2(q.x/.62+.5,q.y));return max(rakam(floor(n/10.+.001),vec2((q.x+.29)/.62+.5,q.y)),rakam(mod(n,10.),vec2((q.x-.29)/.62+.5,q.y)));}
+vec2 numara(float n,vec2 q){/* q: ortası 0, boyu 1. Sayı yuvarlanır: 9,9999 gelirse 10'un sıfırı bozuluyordu */n=floor(n+.5);q.y+=.5;if(n<9.5)return rakam(n,vec2(q.x/.62+.5,q.y));return max(rakam(floor(n/10.+.001),vec2((q.x+.29)/.62+.5,q.y)),rakam(mod(n,10.),vec2((q.x-.29)/.62+.5,q.y)));}
 void main(){vec3 n=normalize(N),c;float r=fract(c3.w),sk=floor(c3.w),ru=.8;vec3 SK=sk<.5?vec3(.86,.78,.72):sk<1.5?vec3(.76,.65,.56):sk<2.5?vec3(.97,.92,.87):vec3(.46,.35,.28);
 if(!gl_FrontFacing&&kd<19.)n=-n;
 if(kd<.5){float x=P.x,y=P.y,ax=abs(x),kl=smoothstep(.2,.206,ax),k=0.;float d=c2.w;
