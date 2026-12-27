@@ -28,7 +28,7 @@
   /* ---------- Kariyer: kayıttan okunur, kayıt değişmedikçe bakılmaz ---------- */
   const BİZ = 'Sakaryaspor'; let ham = null;
   function kariyer() {
-    if (oku('sakaryaspor-mac')) bir('mac-oynayan', 'Kariyer: maçı kendi oynayan');
+    const y = nesne(oku('sakaryaspor-mac')); if (y && !y.t) /* t: maç tahtasından izlenen */ bir('mac-oynayan', 'Kariyer: maçı kendi oynayan');
     const s = oku('sakaryaspor-kariyer'); if (!s || s === ham) return; ham = s; const d = nesne(s); if (!d?.kadro?.length) return;
     bir('kariyer-kuran', 'Kariyer: kariyer kuran'); const G = d.geçmiş || [], K = d.kupa?.geçmiş || [];
     const lig = (d.haftalar || []).flatMap((h, i) => { const j = h.findIndex(m => m.includes(BİZ)), r = d.sonuç?.[i]?.[j]; return r ? [h[j][0] == BİZ ? r[0] - r[1] : r[1] - r[0]] : []; });

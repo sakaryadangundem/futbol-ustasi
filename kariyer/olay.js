@@ -1,5 +1,5 @@
 /* Sakaryaspor Kariyer: takımdan haberler (moral) ve maç sonu röportajı. Olayların hepsi oyunun uydurmasıdır. */
-import { BİZ, zarla, moral, moralEkle, durum } from './lig.js';
+import { BİZ, zarla, moral, moralEkle, geliştir, durum } from './lig.js';
 import { işlem, ÖLÇÜ, para, yuv } from './pazar.js';
 
 const seçR = (r, L) => L[(r() * L.length) | 0];
@@ -29,27 +29,21 @@ const OLAY = [
   { k: 'tartışma', iki: 1, ik: 'yüz1', b: 'Antrenmanda tartışma', m: (o, p) => `${o} ile ${p} çift kalede "kornerdi, değildi" diye tartıştı. Hâlâ konuşmuyorlar.`, seç: [['İkisini barıştır', { o: 3, i: 3, t: 1 }, 'El sıkıştılar. Kornerdi.'], ['İkisine de tur attır', { o: -9, i: -9, t: 1 }, 'On tur attılar, yine konuşmuyorlar.']], boş: 1 },
   { k: 'yedek', ağ: 1.8, ik: 'yüz1', b: 'Forma istiyor', kim: (o, i, d) => !d.onbir.includes(i) && o.g >= 62 && !o.ceza, m: o => `${o} odana geldi: "Hocam, ben ne zaman oynayacağım?"`, seç: [['"Sıradaki maçta varsın"', { o: 12, söz: 1 }, 'Sevinerek çıktı. Oynatmazsan çok bozulur.'], ['"Çalış, sıra gelir"', { o: -3 }, 'Başını sallayıp çıktı.'], ['"Karar benim"', { o: -13, t: -1 }, 'Kapıyı biraz sert kapattı.']], boş: 1 },
   { k: 'baklava', kazandı: 1, ik: 'yüz3', b: 'Taraftardan baklava', m: 'Galibiyetten sonra taraftarlar tesislere baklava getirdi. Diyetisyen görmeden bitti.', et: { t: 5 } },
-  { k: 'suskun', kayıp: 1, ağ: 1.6, ik: 'yüz1', b: 'Suskun soyunma odası', m: 'Son mağlubiyetten beri kimse konuşmuyor.', seç: [['Takımı topla, konuş', { t: 5 }, 'Konuşma işe yaradı.'], ['Bir gün izin ver', { t: 3, enT: 8 }, 'Dinlenip geldiler.'], ['Çift antrenman yaptır', { t: -5, puan: 2 }, 'Takım yoruldu ama iki antrenman puanı kazandın.']], boş: 2 },
+  { k: 'suskun', kayıp: 1, ağ: 1.6, ik: 'yüz1', b: 'Suskun soyunma odası', m: 'Son mağlubiyetten beri kimse konuşmuyor.', seç: [['Takımı topla, konuş', { t: 5 }, 'Konuşma işe yaradı.'], ['Bir gün izin ver', { t: 3, enT: 8 }, 'Dinlenip geldiler.'], ['Çift antrenman yaptır', { t: -5, gel: 2 }, 'Takım yoruldu ama gençler çok çalıştı.']], boş: 2 },
 ];
-/* yeni haftanın olayı; her hafta olmaz */
-export function olayÇek(d, fark = null) {
-  const r = zarla(d); if (d.olay) olayBitir(d, OLAY.find(e => e.k == d.olay.k)?.boş ?? 0); if (r() > .5) return null;
-  const son = d.sonOlay || (d.sonOlay = []), L = OLAY.filter(e => !son.includes(e.k) && (!e.kazandı || fark > 0) && (!e.kayıp || fark < 0) && !(e.k == 'maaş' && (d.gün || 0) < 3)), top = L.reduce((a, e) => a + (e.ağ || 1), 0); let x = r() * top, e = L.find(q => (x -= q.ağ || 1) < 0) || L[0];
-  const K = d.kadro.map((o, i) => [o, i]).filter(([o, i]) => (e.kim ? e.kim(o, i, d) : 1) && !/^Altyapıdan/.test(o.ad)), kişi = typeof e.m == 'function'; if (kişi && K.length < 2) return null;
-  const a = kişi ? seçR(r, K)[0] : null, b = e.iki ? seçR(r, K.filter(([o]) => o != a))[0] : null; son.push(e.k); if (son.length > 11) son.shift();
-  const q = { k: e.k, b: e.b, ik: e.ik, m: kişi ? e.m(a.ad, b?.ad) : e.m, o: a?.id, i: b?.id }; d.olay = q; if (!e.seç) { q.son = uygula(d, q, e.et); q.bitti = 1; } else q.seç = e.seç.map(([ad, et]) => ({ ad: ad + (et.p < 0 ? ` (${para(-et.p * 1e6 * ÖLÇÜ(d))})` : ''), yok: et.p < 0 && d.kasa < -et.p * 1e6 * ÖLÇÜ(d) })); return q;
-}
-export function olayBitir(d, n) { const q = d.olay, e = OLAY.find(x => x.k == q?.k); if (!q || q.bitti || !e?.seç) { d.olay = null; return; } const [, et, söz] = e.seç[n]; q.son = uygula(d, q, et); q.söz = söz; q.bitti = 1; delete q.seç; return q; }
+/* aynı olaylar mesaj kutusuna düşer (kutu.js): {o} ve {o2} oyuncuların adı */
+const KİM_ = { maaş: 'yonetim', eksik: 'yardimci', lastik: 'yardimci', alarm: 'yardimci', boşkale: 'yardimci', tartışma: 'yardimci', yedek: 'yardimci', suskun: 'yardimci', esnaf: 'yonetim', baklava: 'taraftar', çarşı: 'taraftar' };
+export const OLAYLAR = OLAY.map(e => ({ id: 'ol-' + e.k, kim: KİM_[e.k] || 'kulup', an: 'gun', uz: 1, ağ: (e.ağ || 1) * 1.4, b: e.b, m: typeof e.m == 'function' ? e.m('{o}', '{o2}') : e.m, ...(typeof e.m == 'function' ? { kişi: [e.k == 'yedek' ? 'yedek' : 'herkes'] } : {}), ...(/^(maaş|eksik)$/.test(e.k) ? { ko: ['kasaAz'] } : e.kazandı ? { ko: ['kazandik'] } : e.kayıp ? { ko: ['kaybettik'] } : {}), ...(e.et ? { et: e.et } : {}), ...(e.seç ? { seç: e.seç, boş: e.boş } : {}) }));
 const işaret = x => (x > 0 ? '+' : '−') + Math.abs(Math.round(x));
 /* etkiyi uygular, ekranda gösterilecek kısa özetleri döndürür: [yazı, iyi mi] */
 export function uygula(d, q, et) {
   const L = [], kişi = id => d.kadro.find(o => o.id == id), tek = (id, x) => { const o = kişi(id); if (o && x) { moralEkle(o, x); L.push([`${o.kısa} moral ${işaret(x)}`, x > 0]); } }; tek(q.o, et.o); tek(q.i, et.i);
   if (et.t) { for (const o of d.kadro) if (o.id != q.o || !et.o) moralEkle(o, et.t); L.push([`Takım moral ${işaret(et.t)}`, et.t > 0]); }
   if (et.p) { const x = yuv(et.p * 1e6 * ÖLÇÜ(d)); işlem(d, q.b || 'Kulüp gideri', x); L.push([`Bütçe ${x > 0 ? '+' : '−'}${para(Math.abs(x))}`, x > 0]); }
-  if (et.en) { const o = kişi(q.o); if (o) { o.en = Math.max(30, o.en + et.en); L.push([`${o.kısa} enerji ${işaret(et.en)}`, et.en > 0]); } } if (et.enT) for (const o of d.kadro) o.en = Math.min(100, o.en + et.enT); if (et.puan) { d.puan += et.puan; L.push([`Antrenman +${et.puan}`, true]); } if (et.söz) d.söz = { id: q.o }; return L;
+  if (et.en) { const o = kişi(q.o); if (o) { o.en = Math.max(30, o.en + et.en); L.push([`${o.kısa} enerji ${işaret(et.en)}`, et.en > 0]); } } if (et.enT) for (const o of d.kadro) o.en = Math.min(100, o.en + et.enT); if (et.gel) { const o = kişi(q.o); for (const g of o ? [o] : d.kadro.filter(g => g.yaş <= 23)) geliştir(g, et.gel * (o ? .05 : .02)); L.push([o ? `${o.kısa} gelişim +%${et.gel * 5}` : `Gençler gelişim +%${et.gel * 2}`, true]); } if (et.söz && q.o) (d.sözL ||= []).push(q.o); return L;
 }
 /* "sıradaki maçta varsın" sözü: tutulmazsa oyuncu bozulur */
-export function sözBak(d, oynayan) { const s = d.söz; if (!s) return null; delete d.söz; const o = d.kadro.find(q => q.id == s.id); if (!o) return null; const oy = oynayan.some(i => d.kadro[i] == o); moralEkle(o, oy ? 6 : -18); return oy ? `${o.kısa} sözünü tuttuğun için mutlu.` : `${o.kısa} oynatmadığın için çok bozuldu.`; }
+export function sözBak(d, oynayan) { const L = [...new Set([...(d.sözL || []), ...(d.söz ? [d.söz.id] : [])])], N = []; delete d.söz; delete d.sözL; delete d.sözT; for (const id of L) { const o = d.kadro.find(q => q.id == id); if (!o || o.sk || o.ceza) continue; const oy = oynayan.some(i => d.kadro[i] == o); moralEkle(o, oy ? 6 : -18); if (!oy) d.sözT = id; N.push(oy ? `${o.kısa} sözünü tuttuğun için mutlu.` : `${o.kısa} oynatmadığın için çok bozuldu.`); } return N.length ? N.join(' ') : null; }
 
 /* ---------- Röportaj ----------
    Cevapları kullanıcı teknik direktör olarak verir. et: t = takım, o = sorulan oyuncu; g = gazete başlığı */

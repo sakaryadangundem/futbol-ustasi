@@ -1,5 +1,8 @@
 /* Sakaryaspor Kariyer: takımlar, fikstür, puan durumu, play-off ve sezon geçişi. Ekrana hiçbir şey çizmez. */
 
+import { YABANCI } from './avtakim.js';
+import { avrMaç } from './avrupa.js';
+
 /* [ad, kısa ad, renk 1, renk 2, desen, güç]
    desen: 0 düz, 1 çubuklu, 2 yarım, 3 enine, 4 göğüs kuşağı, 5 çapraz.
    Güç, 2026-27 sezonunun Aralık ayındaki puan ortalamasından tahmin edildi. Renklerin bir kısmı da tahmin. */
@@ -59,6 +62,8 @@ const TABAN = { 3: 57, '2k': 65, '2b': 65, 1: 74, s: 81 };
 const yap = (l, lig) => l.map(([ad, kısa, r1, r2, desen, güç]) => ({ ad, kısa, r1, r2, desen, güç: reyting(güç, lig), lig }));
 
 export const BİZ = 'Sakaryaspor';
+/* ligdeki takım ya da Avrupa'daki yabancı */
+export const takımOku = (d, ad) => d.takım[ad] || YABANCI[ad];
 
 /* Kurallar TFF'nin 2026-27 statülerinden: direkt çıkan, play-off'a giren, düşen */
 export const LİG = {
@@ -80,12 +85,20 @@ export const DİZİLİŞ = {
   '4-4-2': [['KL', .03, 0], ['SĞB', .25, .78], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .25, -.78], ['OS', .44, .24], ['OS', .44, -.24], ['SĞK', .54, .8], ['SLK', .54, -.8], ['SF', .75, .22], ['SF', .72, -.24]],
   '4-2-3-1': [['KL', .03, 0], ['SĞB', .25, .78], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .25, -.78], ['DOS', .4, .26], ['DOS', .4, -.26], ['OOS', .6, 0], ['SĞK', .63, .74], ['SF', .78, 0], ['SLK', .63, -.74]],
   '3-5-2': [['KL', .03, 0], ['STP', .19, .42], ['STP', .17, 0], ['STP', .19, -.42], ['SĞB', .46, .86], ['DOS', .4, 0], ['OS', .5, .34], ['OS', .5, -.34], ['SLB', .46, -.86], ['SF', .75, .22], ['SF', .74, -.24]],
+  '4-1-4-1': [['KL', .03, 0], ['SĞB', .25, .78], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .25, -.78], ['DOS', .36, 0], ['OS', .54, .27], ['OS', .54, -.27], ['SĞK', .58, .78], ['SLK', .58, -.78], ['SF', .78, 0]],
+  '4-3-1-2': [['KL', .03, 0], ['SĞB', .26, .8], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .26, -.8], ['DOS', .39, 0], ['OS', .46, .46], ['OS', .46, -.46], ['OOS', .61, 0], ['SF', .77, .26], ['SF', .76, -.26]],
+  '4-4-1-1': [['KL', .03, 0], ['SĞB', .25, .78], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .25, -.78], ['OS', .43, .24], ['OS', .43, -.24], ['SĞK', .52, .8], ['SLK', .52, -.8], ['OOS', .64, .08], ['SF', .78, -.05]],
+  '4-2-2-2': [['KL', .03, 0], ['SĞB', .27, .8], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .27, -.8], ['DOS', .4, .26], ['DOS', .4, -.26], ['OOS', .6, .54], ['OOS', .6, -.54], ['SF', .77, .2], ['SF', .76, -.2]],
+  '3-4-3': [['KL', .03, 0], ['STP', .19, .42], ['STP', .17, 0], ['STP', .19, -.42], ['SĞB', .46, .84], ['OS', .44, .25], ['OS', .44, -.25], ['SLB', .46, -.84], ['SĞK', .69, .66], ['SF', .77, 0], ['SLK', .69, -.66]],
+  '5-3-2': [['KL', .03, 0], ['SĞB', .29, .84], ['STP', .19, .42], ['STP', .17, 0], ['STP', .19, -.42], ['SLB', .29, -.84], ['DOS', .4, 0], ['OS', .49, .42], ['OS', .49, -.42], ['SF', .75, .22], ['SF', .73, -.24]],
+  '5-4-1': [['KL', .03, 0], ['SĞB', .27, .84], ['STP', .19, .42], ['STP', .17, 0], ['STP', .19, -.42], ['SLB', .27, -.84], ['OS', .43, .24], ['OS', .43, -.24], ['SĞK', .54, .72], ['SLK', .54, -.72], ['SF', .76, 0]],
+  '4-2-4': [['KL', .03, 0], ['SĞB', .27, .8], ['STP', .19, .27], ['STP', .19, -.27], ['SLB', .27, -.8], ['OS', .44, .26], ['OS', .44, -.26], ['SĞK', .69, .78], ['SF', .78, .22], ['SF', .77, -.22], ['SLK', .69, -.78]],
 };
 
 /* ---------- Rastgele: tohumlu, kayıttan aynı devam eder ---------- */
 export const zar = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const sınır = (x, a, b) => Math.min(b, Math.max(a, x));
-const karıştır = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const karıştır = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- Sakaryaspor kadrosu: Maçkolik, 24 Aralık 2026. İlk 11 bu sezon en çok ilk 11 çıkanlar.
    [ad, kısa ad, mevki, forma no, yaş, reyting, potansiyel]. Reytingler ve potansiyeller oyunun kendi tahmini. ---------- */
@@ -106,7 +119,7 @@ export function kadroKur(güç, r) {
 /* Mevkiye uygun en iyi on bir */
 const UYUM = { SĞB: ['SLB', 'STP'], SLB: ['SĞB', 'STP'], STP: ['DOS', 'SĞB', 'SLB'], DOS: ['OS', 'STP', 'OOS'], OS: ['DOS', 'OOS'], OOS: ['OS', 'SF', 'SĞK', 'SLK'], SĞK: ['SLK', 'OOS', 'SF'], SLK: ['SĞK', 'OOS', 'SF'], SF: ['OOS', 'SĞK', 'SLK'], KL: [] };
 export const uyum = (o, m) => (o.m == m ? 1 : UYUM[m].includes(o.m) ? .93 : (o.m == 'KL') != (m == 'KL') ? .45 : .82);
-export const hazır = o => !o.ceza;
+export const hazır = o => !o.ceza && !o.sk;
 export function onBir(kadro, diz) {
   const boş = new Set(kadro.map((_, i) => i).filter(i => hazır(kadro[i])));
   const puan = (i, m) => kadro[i].g * uyum(kadro[i], m) ** 2.5 * (.8 + .2 * kadro[i].en / 100); /* önce asıl mevkisi */
@@ -117,15 +130,17 @@ export function kadroGüç(kadro, onbir, diz) {
 }
 
 /* ---------- Fikstür: çift devre, çember yöntemi. Tek sayıda takımda her hafta biri dinlenir ---------- */
-export function fikstür(takımlar, r) {
-  const a = karıştır([...takımlar], r); if (a.length % 2) a.push(null);
+export function fikstür(takımlar, r) { const ilk = çember(karıştır([...takımlar], r)); return [...ilk, ...ilk.map(h => h.map(([e, d]) => [d, e]))]; }
+/* tek devre; ilk takım 1. hafta listenin sonuncusuyla, 2. hafta sondan ikincisiyle oynar */
+export function çember(takımlar) {
+  const a = [...takımlar]; if (a.length % 2) a.push(null);
   const n = a.length, ilk = [];
   for (let h = 0; h < n - 1; h++) {
     const m = [];
     for (let i = 0; i < n / 2; i++) { let e = a[i], d = a[n - 1 - i]; if (i == 0 ? h % 2 : i % 2) [e, d] = [d, e]; if (e != null && d != null) m.push([e, d]); }
     ilk.push(m); a.splice(1, 0, a.pop());
   }
-  return [...ilk, ...ilk.map(h => h.map(([e, d]) => [d, e]))];
+  return ilk;
 }
 
 /* ---------- Maç sonucu tahmini ---------- */
@@ -158,13 +173,14 @@ export function tablo(takımlar, haftalar, sonuç) {
 
 /* ---------- Dünya ve sezon ---------- */
 export function yeniKariyer(tohum = Date.now() & 0x7fffffff) {
-  const d = { v: 3, tohum, sayaç: 0, yıl: 2026, takım: {}, kadro: [], diz: '4-2-3-1', oyun: 'dengeli', onbir: [], puan: 6, geçmiş: [], zorluk: 'normal', devre: 2 };
+  const d = { v: 3, tohum, sayaç: 0, yıl: 2026, takım: {}, kadro: [], diz: '4-2-3-1', oyun: 'dengeli', onbir: [], geçmiş: [], zorluk: 'pro', devre: 2 };
   takımlar(d); d.kadro = bizimKadro(); d.onbir = onBir(d.kadro, d.diz); paraKur(d); sezonBaşlat(d); return d;
 }
 const takımlar = d => { for (const [l, k] of [[KIRMIZI, '2k'], [BEYAZ, '2b'], [BİRİNCİ, '1'], [SÜPER, 's'], [ÜÇÜNCÜ, '3']]) for (const t of yap(l, k)) d.takım[t.ad] = t; };
 const paraKur = d => Object.assign(d, { kasa: 20e6, işlem: [], gelen: [], olay: null, haber: [], havuz: [], havuzH: -1, kimlik: 100 });
 /* eski kayıtlar. 1: isimsiz kadro. 2: 74-88 arası reytingler; sezon, puan durumu ve gelişim kalır, ölçü değişir */
 export function kayıtYenile(d) {
+  d.zorluk = { kolay: 'amatör', normal: 'pro', zor: 'dünya' }[d.zorluk] || d.zorluk; delete d.puan; /* 1.1'den önce üç zorluk ve antrenman puanı vardı */
   if (d.v >= 3) { const k = d.kupa; if (k && !k.bitti && k.rakip == KUPADA_YOK) { const h = k.hafta; kupaÇek(d); if (h >= d.hafta) k.hafta = h; } return d; } const eski = d.kadro, ek = {}; for (const o of eski) (ek[o.m] ??= []).push(o); const ESKİ = { 'Göktuğ Baytekin': 82, 'Yalçın Kılınç': 84, 'Hakkı Türker': 85, 'İlhan Depe': 86, 'Kerim Frei': 86, 'Berk İsmail Ünsal': 88 };
   const yeni = {}; takımlar({ takım: yeni }); for (const t of Object.values(d.takım)) { const y = yeni[t.ad]; if (y) t.güç = t.lig == y.lig ? y.güç : TABAN[t.lig] + (y.güç - TABAN[y.lig]) * .6; }
   d.kadro = bizimKadro().map(o => { const e = d.v == 1 ? ek[o.m]?.shift() : eski.find(q => q.ad == o.ad); if (!e) return o; const art = d.v == 2 && ESKİ[o.ad] ? sınır(e.g - ESKİ[o.ad], 0, 8) : Math.min(4, d.geçmiş.length * 2); return { ...o, yaş: Math.max(o.yaş, e.yaş || 0), gol: e.gol, asist: e.asist, sarı: e.sarı, ceza: e.ceza || 0, en: e.en, g: o.g + art, pot: Math.max(o.pot, o.g + art) }; });
@@ -176,45 +192,64 @@ export const ligdekiler = (d, l) => Object.values(d.takım).filter(t => t.lig ==
 export function sezonBaşlat(d) {
   const lig = d.takım[BİZ].lig, tk = ligdekiler(d, lig);
   d.lig = lig; d.liste = tk; d.haftalar = fikstür(tk, zarla(d)); d.sonuç = []; d.hafta = 0; d.po = null; d.aşama = 'lig';
-  for (const o of d.kadro) Object.assign(o, { gol: 0, asist: 0, sarı: 0, ceza: 0, en: 100, sez: 0 });
+  for (const o of d.kadro) Object.assign(o, { gol: 0, asist: 0, sarı: 0, ceza: 0, en: 100, sez: 0, nt: [0, 0] });
   kupaKur(d); d.havuzH = -1; d.gelir = d.gider = 0;
 }
 export const durum = d => tablo(d.liste, d.haftalar, d.sonuç);
 export const bizimMaç = (d, h = d.hafta) => { const H = d.haftalar[h]; return H ? H.findIndex(m => m.includes(BİZ)) : -1; };
-export const güçOku = (d, ad) => (ad == BİZ ? kadroGüç(d.kadro, d.onbir, d.diz) : d.takım[ad].güç);
+export const güçOku = (d, ad) => (ad == BİZ ? kadroGüç(d.kadro, d.onbir, d.diz) : takımOku(d, ad).güç);
 
-/* sıradaki maç: {tür, ev, dep, bay, tarafsız, ilk, eleme} */
+const avrVar = d => d.avr && !d.avr.bitti && d.avr.hafta === d.hafta;
+/* sıradaki maç: {ev, dep, ad, bay, tarafsız, ilk, eleme, kupa: Türkiye Kupası, avr: Avrupa} */
 export function sıradaki(d) {
-  if (d.aşama == 'lig') { if (d.kupa?.hafta === d.hafta) return kupaMaç(d); const i = bizimMaç(d); if (i < 0) return { bay: true }; const [ev, dep] = d.haftalar[d.hafta][i]; return { ev, dep, ad: `${d.hafta + 1}. hafta` }; }
+  if (d.aşama == 'lig') { if (d.kupa?.hafta === d.hafta) return kupaMaç(d); if (avrVar(d)) return avrMaç(d); const i = bizimMaç(d); if (i < 0) return { bay: true }; const [ev, dep] = d.haftalar[d.hafta][i]; return { ev, dep, ad: `${d.hafta + 1}. hafta` }; }
   if (d.aşama == 'po') { const m = d.po.maç; return m ? { ...m } : null; }
   return null;
 }
+/* maçın tarihi: ligler ağustos sonunda başlar, mayıs ortasında biter; aralık sonunda üç hafta ara */
+export function tarih(d, h = d.hafta) { const n = Math.max(2, d.haftalar.length), g = (d.aşama == 'po' ? 1.03 : Math.min(h, n - 1) / (n - 1)) * 245, t = new Date(d.yıl, 7, 23); t.setDate(t.getDate() + Math.round(g > 120 ? g + 21 : g)); return t; }
+/* kupa ve Avrupa maçları hafta arasında oynanır */
+export const maçTarihi = (d, s) => { const t = tarih(d); t.setDate(t.getDate() - (s.avr ? 4 : s.kupa ? 3 : 0)); return t; };
+export const kışMı = (d, h) => [11, 0, 1].includes(tarih(d, h).getMonth());
+/* kar yalnız aralık, ocak ve şubatta yağar; aynı maçta hep aynı hava. yağ: yağış, ört: başta yerdeki kar, dur: oyunun temizlik için durduğu dakika */
+export function karMı(d, s) { if (s.kar) return s.kar; if (d.aşama == 'po' || !kışMı(d)) return null; const r = zar(d.yıl * 971 + d.hafta * 57 + (s.kupa ? 13 : s.avr ? 29 : 0) + [...s.ev + s.dep].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); r(); if (r() > .45) return null; const a = r(); return a < .4 ? { yağ: 1, ört: .3, dur: 16 + (r() * 50 | 0) } : { yağ: .3 + a * .35, ört: .08 + r() * .12, dur: 0 }; }
+/* VAR 1. Lig'de, Süper Lig'de ve kupada çeyrek finalden sonra var; 2. Lig'de yok */
+export const VARmı = (d, s) => s.vr ?? (s.avr ? true : s.kupa ? d.kupa.tur >= 3 : d.lig[0] != '2');
+
 /* haftayı bitir: bizim skor verilir, ötekiler hesaplanır */
-export function haftaBitir(d, skor) {
+export function haftaBitir(d, skor, öteki = null) { /* öteki: tahtada canlı izlenen maçların skorları, haftanın sırasıyla */
   const r = zarla(d), H = d.haftalar[d.hafta];
-  d.sonuç[d.hafta] = H.map(([e, k]) => ((e == BİZ || k == BİZ) && skor ? skor : hızlıMaç(güçOku(d, e), güçOku(d, k), r)));
+  d.sonuç[d.hafta] = H.map(([e, k], j) => ((e == BİZ || k == BİZ) && skor ? skor : öteki?.[j] || hızlıMaç(güçOku(d, e), güçOku(d, k), r)));
   d.hafta++;
   if (d.hafta >= d.haftalar.length) ligBitti(d);
 }
 /* ---------- Gelişim ----------
-   Maç oynayan yavaş yavaş gelişir: genç ve potansiyelli hızlı, yaşlı çok yavaş. Kendin oynadığın maç, hızlı geçilenin iki katını verir. Bir sezonda en çok 6. */
+   Oyuncu maçta gelişir: sahada kaldığı süre, maçtaki notu, yaşı ve potansiyeli belirler. o.gel, sıradaki güce giden yolun ne kadarı dolu (0-1). Bir sezonda en çok 6. */
 export const SEZON_EN = 6;
-const YAŞ_HIZ = y => (y <= 19 ? .21 : y <= 21 ? .18 : y <= 23 ? .14 : y <= 25 ? .1 : y <= 27 ? .07 : y <= 29 ? .05 : y <= 31 ? .03 : y <= 33 ? .015 : .006);
+const YAŞ_HIZ = y => (y <= 19 ? .19 : y <= 21 ? .165 : y <= 23 ? .135 : y <= 25 ? .105 : y <= 27 ? .075 : y <= 29 ? .05 : y <= 31 ? .03 : y <= 33 ? .014 : .005);
+/* tecrübe: potansiyeline varmış oyuncu da oynadıkça az az gelişir, iyi bir sezonda 1 güce yakın */
+const TECRÜBE = o => (o.yaş <= 29 ? .024 : o.yaş <= 33 ? .018 : .011) * (o.g >= (o.pot || o.g) ? .7 : 1);
+/* maç notu, 4 ile 10 arası: gol, asist, sonuç, kalesini gole kapatmak, kartlar */
+function maçNotu(o, { gol, asist, sarı, kırmızı, fark, yenen }, r) {
+  const b = bölge(o.m); let n = 6.3 + sınır(fark, -3, 3) * .17 + (r() + r() - 1) * .9 + Math.min(gol, 3) * .95 + asist * .6 - (sarı ? .3 : 0) - (kırmızı ? 1.6 : 0); if (yenen != null && (b == 'K' || b == 'D')) n += yenen ? -Math.max(0, yenen - 1) * .25 : .7;
+  return Math.round(sınır(n, 4, 10) * 10) / 10;
+}
 export function geliştir(o, x) { if (o.g >= 97) return 0; x = Math.min(x, SEZON_EN - (o.sez || 0)); if (x <= 0) return 0; o.sez = (o.sez || 0) + x; o.gel = (o.gel || 0) + x; let n = 0; while (o.gel >= 1 - 1e-9) { o.gel = Math.max(0, o.gel - 1); o.g++; n++; } return n; }
 export const moral = d => Math.round(d.kadro.reduce((a, o) => a + (o.mrl ?? 70), 0) / d.kadro.length);
 export const moralEkle = (o, x) => (o.mrl = Math.round(sınır((o.mrl ?? 70) + x, 5, 100)));
 /* morali yüksek oyuncu kendi gücünün biraz üstünde, düşük olan altında oynar: en çok 2 puan */
 export const formda = o => o.g + sınır(((o.mrl ?? 70) - 65) / 17, -2, 2);
-/* Maçtan sonra yorgunluk, cezalar, moral ve gelişim. oynandı: maçı kullanıcı kendisi oynadı. Dönen: reytingi artanlar */
-export function maçSonrası(d, { oynayan = d.onbir, gol = [], asist = [], sarı = [], kırmızı = [], fark = 0, oynandı = false, büyük = 0 } = {}) {
-  const r = zarla(d), art = [], n = (L, i) => L.filter(x => x == i).length; d.kadro.forEach((o, i) => { const oy = oynayan.includes(i); if (o.ceza) o.ceza--; o.en = Math.round(sınır(oy ? o.en - (15 + r() * 9) + (100 - o.en + 18) * .5 : o.en + 25, 35, 100));
+/* Maçtan sonra yorgunluk, cezalar, moral, maç notu ve gelişim. yenen: yediğimiz gol; oynandı: maçı kullanıcı kendisi oynadı. Dönen: gücü artanlar */
+export function maçSonrası(d, { oynayan = d.onbir, gol = [], asist = [], sarı = [], kırmızı = [], fark = 0, yenen = null, oynandı = false, büyük = 0, pay = null, gel = 1 } = {}) {
+  const r = zarla(d), art = [], n = (L, i) => L.filter(x => x == i).length; d.kadro.forEach((o, i) => { const oy = oynayan.includes(i), p = pay?.[i] ?? 1; if (o.ceza) o.ceza--; /* pay: maçın ne kadarını oynadı */ o.en = Math.round(sınır(oy ? o.en - (15 + r() * 9) * p + (100 - o.en + 18) * (.8 - .3 * p) : o.en + 25, 35, 100));
     moralEkle(o, (fark > 0 ? 3 : fark < 0 ? -3 : 0) * (büyük ? 1.7 : 1) + (oy ? 1 : -.8 - (o.g > 66 ? .7 : 0)) + n(gol, i) * 3 + n(asist, i) * 1.5 + (o.mrl < 60 ? 1 : o.mrl > 82 ? -1 : 0));
-    const x = YAŞ_HIZ(o.yaş) * sınır(((o.pot || o.g) - o.g) / 7, .1, 1.35) * (oy ? 1 : o.yaş < 22 ? .12 : 0) * (1 + n(gol, i) * .25 + n(asist, i) * .15 + Math.sign(fark) * .1) * (.8 + (o.mrl ?? 70) / 350) * (oynandı ? 1 : .5); if (geliştir(o, x)) art.push({ kısa: o.kısa, g: o.g }); });
+    delete o.not; delete o.sür; if (!oy) return; o.sür = Math.max(1, Math.round(90 * p)); o.not = maçNotu(o, { gol: n(gol, i), asist: n(asist, i), sarı: n(sarı, i), kırmızı: n(kırmızı, i), fark, yenen }, r); o.nt ||= [0, 0]; o.nt[0] += o.not; o.nt[1]++;
+    const x = (YAŞ_HIZ(o.yaş) * sınır(((o.pot || o.g) - o.g) / 7, 0, 1.35) + TECRÜBE(o)) * p * sınır(.5 + (o.not - 6) * .33, .15, 1.6) * (.85 + (o.mrl ?? 70) / 470) * (oynandı ? 1.15 : 1) * gel; if (geliştir(o, x)) art.push({ kısa: o.kısa, g: o.g }); });
   for (const i of gol) if (d.kadro[i]) d.kadro[i].gol++; for (const i of asist) if (d.kadro[i]) d.kadro[i].asist++;
   for (const i of sarı) { const o = d.kadro[i]; if (o && ++o.sarı % 4 == 0) o.ceza = 1; } for (const i of kırmızı) if (d.kadro[i]) d.kadro[i].ceza = 2;
-  d.puan += fark > 0 ? 3 : fark == 0 ? 1 : 0; onarOnBir(d); return art;
+  onarOnBir(d); return art;
 }
-/* cezalı oyuncunun yerine uygun yedek */
+/* cezalı ya da sakat oyuncunun yerine uygun yedek */
 export function onarOnBir(d) {
   DİZİLİŞ[d.diz].forEach(([m], i) => { const o = d.kadro[d.onbir[i]]; if (o && hazır(o)) return; let b = -1, p = -1; d.kadro.forEach((q, k) => { if (!hazır(q) || d.onbir.includes(k)) return; const s = q.g * uyum(q, m); if (s > p) { p = s; b = k; } }); if (b >= 0) d.onbir[i] = b; });
 }
@@ -318,6 +353,7 @@ export function büyükMaç(d, s) {
   if (!s || s.bay) return null; const rk = s.ev == BİZ ? s.dep : s.ev;
   if (s.kupa && d.kupa.tur >= 4 || d.aşama == 'po' && /final/.test(s.ad) && !/yarı/.test(s.ad)) return { tür: 'final', ad: s.kupa ? 'Kupa ' + KUPA[d.kupa.tur][0] : 'Play-off finali', söz: 'Sezonun en büyük maçlarından biri.', olay: .2 };
   if (d.aşama == 'po') return { tür: 'final', ad: 'Play-off maçı', söz: 'Kaybeden elenebilir. Tribün erkenden doldu.', olay: .2 };
+  if (s.avr) { const f = d.avr.faz; return f == 'f' ? { tür: 'final', ad: s.ad, söz: 'Avrupa\'nın en büyük gecelerinden biri.', olay: .1 } : f == 'lig' ? (d.avr.n < 2 ? { tür: 'avrupa', ad: 'Avrupa gecesi', söz: 'Şehir bu geceyi yıllarca bekledi.', olay: .1 } : null) : f == 'ön' ? null : { tür: 'final', ad: 'Avrupa gecesi', söz: s.ilk ? 'Turu bu maç belirleyecek.' : 'İki maçlık eşleşmenin ilki.', olay: .1 }; }
   if (d.aşama == 'lig' && d.hafta >= 4 && !s.kupa) {
     const L = durum(d), a = L.findIndex(x => x.t == BİZ), b = L.findIndex(x => x.t == rk), f = Math.abs(L[a].p - L[b].p), k = LİG[d.lig], p = i => L[i - 1].p, ara = f ? `arada ${f} puan var` : 'puanlar eşit', söz = `${Math.min(a, b) + 1}. ile ${Math.max(a, b) + 1}. karşı karşıya, ${ara}.`;
     if (Math.min(a, b) == 0 && Math.max(a, b) <= 3 && f <= 4) return { tür: 'lider', ad: 'Liderlik maçı', söz, olay: .25 }; if (Math.max(a, b) <= 3 && f <= 3) return { tür: 'zirve', ad: 'Zirve maçı', söz, olay: .2 };

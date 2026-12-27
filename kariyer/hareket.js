@@ -2,11 +2,13 @@
    Pozlar işlemcide karıştırılır: yürüyüş, koşu ve depar hıza göre iç içe geçer; hareket değişince eski pozla fark yavaşça erir, kesinti olmaz. */
 import { SAT, JN, pozAl } from './insan.js';
 import { BLOK, DEĞ, SÜRE } from './mac.js';
+import { SEVİNÇ } from './sevinc.js';
+import { sevinçPoz } from './sevincpoz.js';
 
-export const N_ = 23, ALAN = 19, TAU = Math.PI * 2;
-const DR = 'nwvkcdagbthoq', sınır = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, yum = (x, a, b) => { x = sınır((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, açıF = a => a - TAU * Math.round(a / TAU);
+export const N_ = 23, ALAN = 20, TAU = Math.PI * 2;
+const DR = 'nwvkcdagbthoqrixys', sınır = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, yum = (x, a, b) => { x = sınır((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, açıF = a => a - TAU * Math.round(a / TAU);
 /* W alanları */
-const X = 0, Z = 1, YX = 2, YZ = 3, VX = 4, VZ = 5, AD = 6, DU = 7, DT = 8, DS = 9, DTT = 10, DY = 11, KNA = 12, BİT = 13, BL = 14, VT = 15, VA = 16, WS = 17, KAL_ = 18;
+const X = 0, Z = 1, YX = 2, YZ = 3, VX = 4, VZ = 5, AD = 6, DU = 7, DT = 8, DS = 9, DTT = 10, DY = 11, KNA = 12, BİT = 13, BL = 14, VT = 15, VA = 16, WS = 17, KAL_ = 18, SVN = 19;
 const ELDE = 1, SEV = 2, ÜZ = 4, DIŞ = 8, HAZ = 16, TOPLU = 32;
 
 /* bir oyuncunun kaydı; ara: iki motor adımının neresindeyiz (0-1), adım: motor adımı (sn) */
@@ -14,7 +16,7 @@ function oku(W, o, p, mac, ara, adım, kl) {
   const at = p.px == null || Math.abs(p.x - p.px) + Math.abs(p.z - p.pz) > 1.2, k = at ? 1 : ara, geri = (1 - k) * adım, dr = p.dr || 'n', st = mac.top.s == p; let x = p.x, z = p.z, yx = p.yx, yz = p.yz, ad = p.ad; if (k < 1) { x = lerp(p.px, x, k); z = lerp(p.pz, z, k); yx = lerp(p.pyx, yx, k); yz = lerp(p.pyz, yz, k); ad = p.pad + (ad - p.pad - Math.round(ad - p.pad)) * k; }
   let du = DR.indexOf(dr), dt = Math.max(0, (p.dt || 0) - geri); if (dr == 'n' && st && p.kon && mac.t - p.sahT < .4) { du = 12; dt = Math.max(0, mac.t - p.sahT - geri); }
   const D = p.dal; W[o] = x; W[o + 1] = z; W[o + 2] = yx; W[o + 3] = yz; W[o + 4] = p.vx; W[o + 5] = p.vz; W[o + 6] = ad; W[o + 7] = du; W[o + 8] = dt; W[o + 9] = D ? D.s : 0; W[o + 10] = D ? D.T : .4; W[o + 11] = D ? D.y : 0; W[o + 12] = p.kon || 0;
-  W[o + 13] = (p.elde ? ELDE : 0) | (p.sev ? SEV : 0) | (p.üz ? ÜZ : 0) | (p.dışarı ? DIŞ : 0) | (kl && Math.abs(mac.top.x - x) < 34 ? HAZ : 0) | (st ? TOPLU : 0); W[o + 14] = p.bl == 'O' ? 1 : p.bl == 'Y' ? 2 : 0; W[o + 15] = p.vt == 'ş' ? 0 : p.vt == 'e' ? 2 : 1; W[o + 16] = p.va || 1; W[o + 17] = p.ws || .1; W[o + 18] = kl ? 1 : 0;
+  W[o + 13] = (p.elde ? ELDE : 0) | (p.sev ? SEV : 0) | (p.üz ? ÜZ : 0) | (p.dışarı ? DIŞ : 0) | (kl && Math.abs(mac.top.x - x) < 34 ? HAZ : 0) | (st ? TOPLU : 0); W[o + 14] = p.bl == 'O' ? 1 : p.bl == 'Y' ? 2 : 0; W[o + 15] = p.vt == 'ş' ? 0 : p.vt == 'e' ? 2 : 1; W[o + 16] = p.va || 1; W[o + 17] = p.ws || .1; W[o + 18] = kl ? 1 : 0; W[o + 19] = dr == 's' ? SEVİNÇ.indexOf(p.svn) : 0;
 }
 
 export class Hareket {
@@ -50,6 +52,8 @@ export class Hareket {
     if (d == 'b') { const n = 'AOY'[W[o + BL]], y = n == 'Y' ? yum(t, .1, .28) * (1 - yum(t, .34, .52)) * .16 : 0; pozAl(q, 'blok' + n, t / BLOK[n]); this.zıp = y; this.sü = .1; return 'blok'; }
     if (d == 'h') { const f = t / SÜRE.h; pozAl(q, 'kafa', f); this.zıp = Math.sin(Math.PI * f) * .42; this.sü = .1; return 'kafa'; }
     if (d == 'o') { pozAl(q, 'taç', t / SÜRE.o); return 'taç'; }
+    if (d == 's') { const r = sevinçPoz(q, SEVİNÇ[W[o + SVN]] || SEVİNÇ[0], t, W[o + AD], v); this.zıp = r.y; this.sü = .24; return 'sev' + r.i; }
+    /* hakem ve saha ekibi */ if (d == 'r') { pozAl(q, 'kartG', t * .3); this.sü = .3; return 'kartG'; } if (d == 'i') { pozAl(q, 'izle', t * .25); return 'izle'; } if (d == 'x') { pozAl(q, 'ekran', Math.min(t * .75, .99)); this.sü = .25; return 'ekran'; } if (d == 'y') { pozAl(q, 'kürek', W[o + AD]); return 'kürek'; }
     return this.yürüyüş(q, a, W, o, 1, 1);
   }
   /* bütün oyuncuları pozla; top: [x,y,z] topun yeri. Kalecinin elindeki top avucun içine taşınır */
@@ -79,6 +83,7 @@ export class Hareket {
 const _j = [0, 0, 0], _k = [0, 0, 0];
 function kemNokta(P, s, b, p, r) { const k = s + b * 12; for (let c = 0; c < 3; c++) r[c] = P[k + c * 4] * p.x + P[k + c * 4 + 1] * p.y + P[k + c * 4 + 2] * p.z + P[k + c * 4 + 3]; return r; }
 function döndür(P, s, b, aç) { kemNokta(P, s, b, JN[b], _j); const c = Math.cos(aç), n = Math.sin(aç), k = s + b * 12; for (let q = 0; q < 4; q++) { const x = P[k + q] - (q == 3 ? _j[0] : 0), z = P[k + 8 + q] - (q == 3 ? _j[2] : 0); P[k + q] = x * c + z * n + (q == 3 ? _j[0] : 0); P[k + 8 + q] = -x * n + z * c + (q == 3 ? _j[2] : 0); } }
+export const elYeri = (P, s) => kemNokta(P, s, 15, AVS[1], [0, 0, 0]);
 const AVS = [8, 15].map(b => JN[b].clone().lerp(JN[b + 1], .75)), avuçS = (P, s) => { kemNokta(P, s, 8, AVS[0], _j); kemNokta(P, s, 15, AVS[1], _k); return [(_j[0] + _k[0]) / 2, (_j[1] + _k[1]) / 2, (_j[2] + _k[2]) / 2]; }, elNokta = (P, s) => [...kemNokta(P, s, 15, AVS[1], _k)];
 
 /* Gol tekrarı için kayıt: halka biçiminde tek bellek, oyun sırasında yeni nesne üretmez */

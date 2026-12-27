@@ -1,0 +1,42 @@
+/* Canlı maç tahtasının anlatımı. {o} vuran, {a} pası veren, {k} kaleci, {d} savunmacı: bizde ad, rakipte "9 numara" gelir.
+   Ada ek gelmez (kesme işareti gerekmesin diye). Dizilerde [bizim atağımız, rakibin atağı] */
+export const sözSeç = (L, r) => L[r() * L.length | 0];
+export const SÖZ = {
+  başlaE: ['Hakem düdüğü çaldı, kendi evimizde maç başladı.', 'Tribünler dolu, maç başladı.', 'Top santrada, maç başladı.'],
+  başlaD: ['Deplasmandayız, maç başladı.', 'Hakem düdüğü çaldı, maç başladı.', 'Ev sahibi başlıyor, haydi bakalım.'],
+  başlaT: ['Tarafsız sahada maç başladı.', 'Büyük maç başladı.'],
+  hazırlık: {
+    kanat: [['{a} çizgiye indi, ortalıyor.', '{a} rakibini geçti, içeriye bakıyor.', '{a} kanattan hızlandı.', '{a} topu çizgide kurtardı, ortayı kesecek.'], ['{a} kanattan iniyor, ortalayacak.', 'Rakip kanattan geliyor, {a} çizgiye indi.', '{a} kenarda boş kaldı.']],
+    ara: [['{a} savunmanın arasına bıraktı, {o} koşuyor.', '{a} ile {o} verkaç yaptı.', '{a} uzun oynadı, {o} savunmanın arkasında.', '{a} topuğuyla aldı, {o} kaleye dönüyor.'], ['{a} ara pasını attı, {o} koşuyor.', '{o} savunmamızın arkasına sarkıyor.', 'Rakip hızlı paslaştı, {o} boşta.']],
+    uzak: [['{o} topu önünde buldu, kaleye bakıyor.', '{o} ceza sahası önünde boş kaldı.', '{a} geriye çıkardı, {o} geliyor.'], ['{o} ceza sahası önünde topla buluştu.', '{o} vuracak yer arıyor.']],
+    korner: [['Köşe vuruşu bizim, {a} topun başında.', 'Korneri {a} kullanıyor.', '{a} köşeden ortalıyor, herkes içeride.'], ['Korner rakibin, {a} topun başında.', 'Köşe vuruşu geliyor, savunma yerini aldı.']],
+    frikik: [['Ceza sahasının önünde serbest vuruş, {o} topun başında.', 'Güzel yerden faul aldık, {o} baraja bakıyor.'], ['Tehlikeli yerden serbest vuruş, {o} topun başında.', 'Rakip frikik kullanacak, {k} barajı kuruyor.']],
+    kontra: [['Topu kaptık, {a} hızlı çıktı.', 'Kontra atak! {a} önünü boş buldu.', '{a} orta sahayı geçti, {o} yanında koşuyor.'], ['Topu kaptırdık, {a} hızlı çıkıyor.', 'Rakip kontra atakta, {a} sürüyor.']],
+    pen: [['Penaltı! {o} topun başında.', 'Hakem beyaz noktayı gösterdi. {o} vuracak.'], ['Penaltı rakibin. {o} topun başında.', 'Hakem beyaz noktayı gösterdi. {k} çizgide bekliyor.']],
+  },
+  gol: {
+    kanat: [['{a} ortaladı, {o} kafayla köşeye gönderdi.', '{a} kesti, {o} tek vuruşta bitirdi.', 'Ortaya herkesten önce {o} yetişti.'], ['Ortada {o} boş kaldı, kafayla attı.', '{a} ortaladı, {o} tamamladı.']],
+    ara: [['{a} pas attı, {o} köşeye bıraktı.', '{o} kaleciyi geçti, boş kaleye yuvarladı.', '{o} kaleciyle karşı karşıya kaldı, affetmedi.', '{a} önüne attı, {o} yerden köşeyi buldu.'], ['{o} savunmamızın arkasına kaçtı, köşeye bıraktı.', '{o} karşı karşıya kaldı, {k} yetişemedi.']],
+    uzak: [['{o} uzaktan vurdu, top köşeye gitti.', '{o} öyle bir vurdu ki kaleci yerinden kıpırdayamadı.', '{o} plase bıraktı, direğin dibinden içeri.'], ['{o} uzaktan vurdu, {k} yetişemedi.', '{o} köşeyi buldu, yapacak bir şey yok.']],
+    korner: [['Kornerden gelen topa {o} kafayı vurdu.', '{a} ortaladı, kalabalıktan {o} yükseldi.', 'Köşe vuruşunda top sekti, {o} dokundu.'], ['Kornerde {o} kafayı vurdu.', 'Köşe vuruşunda topu çıkaramadık, {o} dokundu.']],
+    frikik: [['{o} barajın üstünden köşeye astı.', '{o} frikikten attı, kaleci baktı kaldı.'], ['{o} barajın üstünden köşeye attı.', '{o} frikikten vurdu, {k} parmaklarına değdirdi ama yetmedi.']],
+    kontra: [['{a} taşıdı, {o} tamamladı.', 'Üç pasta kaleye indik, {o} bitirdi.', '{a} çekti savunmayı, {o} boş kaleye vurdu.'], ['Kontrada yakalandık, {o} tamamladı.', '{a} taşıdı, {o} boş kaleye vurdu.']],
+    pen: [['{o} kaleciyi ters köşeye yatırdı.', '{o} ortaya sert vurdu, top ağlarda.'], ['{o} penaltıyı gole çevirdi.', '{k} köşeyi bildi ama yetişemedi.']],
+  },
+  kurtar: [['{o} vurdu, kaleci kornere çeldi.', 'Kaleci açıyı kapattı, {o} geçemedi.', '{o} köşeyi aradı, kaleci uzandı.', '{o} sert vurdu, kaleci iki hamlede aldı.', 'Rakip kaleci bir topu daha çıkardı, vuran {o}.'], ['{k} köşeye giden topu çıkardı.', '{k} iki hamlede topu aldı.', '{k} ayağıyla kurtardı!', '{o} vurdu, {k} yerinde.', '{k} öne çıktı, açıyı kapattı.']],
+  dış: [['{o} vurdu, az farkla dışarıda.', '{o} üstten auta gönderdi.', '{o} dengesini bulamadı, top dışarıda.', 'Kafayı {o} vurdu, top yandan çıktı.', '{o} yandan auta attı.'], ['{o} vurdu, top dışarıda.', '{o} üstten auta gönderdi.', 'Rakip bu kez kaçırdı, {o} auta vurdu.', '{o} köşeyi aradı, az farkla dışarıda.']],
+  blok: [['{o} vurdu, top savunmadan döndü.', 'Savunma araya girdi, {o} sonuç alamadı.', '{o} vurdu ama önü kapalıydı.'], ['{d} araya girdi, tehlike geçti.', '{o} vurdu, {d} topun önüne yattı.', '{d} son anda ayağını koydu.']],
+  direk: [['Direk! {o} vurdu, top direkten döndü.', '{o} üst direğe nişanladı, yazık oldu.'], ['Direkten döndü! {o} vurmuştu, ucuz atlattık.', '{o} direğe vurdu, şansımız yanımızda.']],
+  iptal: [['{o} topu ağlara gönderdi ama bayrak havada. Ofsayt.', 'Gol diye sevindik, yan hakem ofsayt dedi.'], ['Rakip attı ama bayrak havada. Ofsayt.', '{o} ağları buldu, gol ofsayttan sayılmadı.']],
+  iptalVar: [['{o} attı, VAR inceledi: ofsayt. Gol sayılmadı.', 'Hakem ekrana gitti, golümüzü iptal etti.'], ['Rakip attı, VAR inceledi: ofsayt. Gol sayılmadı.', 'Hakem ekrana gitti, rakibin golünü iptal etti.']],
+  sarıB: ['{o} rakibini durdurdu, sarı kart gördü.', '{o} geç kaldı, hakem sarı kartını çıkardı.', '{o} formadan çekti, sarı kart.'], sarıR: ['Rakipte {o} sarı kart gördü.', '{o} sert girdi, sarı kart.', 'Hakem {o} için sarı kartını çıkardı.'],
+  ikinciB: ['{o} ikinci sarıdan atıldı! On kişi kaldık.'], ikinciR: ['Rakipte {o} ikinci sarıdan atıldı, bir kişi fazlayız.'],
+  kırmızıB: ['{o} direkt kırmızı kart gördü! Eksik kaldık.', 'Hakem kırmızı kartını çıkardı, {o} oyun dışında.'], kırmızıR: ['Rakipte {o} kırmızı kart gördü!', '{o} atıldı, rakip eksik kaldı.'],
+  ofsaytB: ['{o} ofsaytta kaldı.', 'Pas güzeldi ama {o} bir adım öndeydi.'], ofsaytR: ['Rakip ofsayta düştü.', 'Savunma çizgiyi iyi tuttu, {o} ofsaytta.'],
+  lafBiz: ['Top bizde, sabırlı paslaşıyoruz.', 'Rakibi kendi yarı sahasına yığdık.', 'Orta sahada üstünlük bizde.', 'Topu bir kanattan ötekine çeviriyoruz.', 'Rakip çıkamıyor, top hep bizde.'],
+  lafRakip: ['Rakip topu bırakmıyor, geride bekliyoruz.', 'Biraz geri yaslandık.', 'Rakip baskıyı arttırdı.', 'Topu çıkarmakta zorlanıyoruz.', 'Orta saha rakibe geçti.'],
+  laf: ['Orta sahada mücadele var, pozisyon yok.', 'İki takım da birbirini tartıyor.', 'Oyun biraz sertleşti.', 'Tempo düştü.', 'Top bir o yanda bir bu yanda.', 'Uzun paslar sonuç vermiyor.'],
+  lafTribün: ['Tribün susmuyor.', 'Maraton ayakta, herkes söylüyor.', 'Atkılar havada, tribün coştu.', 'Tribünden öyle bir ses geliyor ki rakip birbirini duymuyor.'],
+  penGol: [['{o} attı.', '{o} köşeye bıraktı, gol.', '{o} kaleciyi yanılttı.'], ['{o} attı.', '{o} gole çevirdi.']], penKaç: [['{o} kaçırdı!', '{o} vurdu, kaleci çıkardı.'], ['{k} kurtardı!', '{o} dışarı attı!']],
+  sonG: ['Üç puan bizim!', 'Kazandık!', 'Hak ettiğimizi aldık.'], sonB: ['Puanları paylaştık.', 'Yenişemedik.'], sonM: ['Bu akşam olmadı.', 'Kaybettik, önümüze bakacağız.'],
+};

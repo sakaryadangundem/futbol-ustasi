@@ -9,7 +9,8 @@ export const bodyG=k=>{const g=new T.InstancedBufferGeometry;for(const n in İA.
 
 /* DUR[ad] = {s: ilk satır, n: kare sayısı, u: 1 ise döngü değil}. PZ: her satırda 27 kemiğin 3x4 dizeyi (324 sayı).
    Pozlar işlemcide karıştırılır (sahne.js), ekran kartına yalnız o anki 23 poz gider: geçişler kesintisiz, köşe başına iş az */
-export const KEM=27,SAT=KEM*12,DUR={},JN=İNV.j.map(q=>V(...q));export const PZ=(()=>{
+/* KIT: duruş çözücü ve hazır parçalar (sevincpoz.js kullanır) */
+export const KEM=27,SAT=KEM*12,DUR={},KIT={},JN=İNV.j.map(q=>V(...q));export const PZ=(()=>{
  const D2=Math.PI/180,sin=x=>Math.sin(x*TAU),cos=x=>Math.cos(x*TAU),v=(a)=>V(a[0],a[1],a[2]),PA=[-1,0,1,2,3,2,5,6,7,8,9,8,2,12,13,14,15,16,15,0,19,20,21,0,23,24,25],
   eu=(a=[0,0,0])=>new T.Matrix4().makeRotationFromEuler(new T.Euler(a[0]*D2,a[1]*D2,a[2]*D2,'YXZ')),cer=(u,n)=>new T.Matrix4().makeBasis(u,n,u.clone().cross(n)),
   sub=(a,b)=>a.clone().sub(b),dik=(p,u)=>p.clone().addScaledVector(u,-p.dot(u)).normalize(),yon=(M,p)=>p.clone().transformDirection(M);
@@ -109,6 +110,12 @@ export const KEM=27,SAT=KEM*12,DUR={},JN=İNV.j.map(q=>V(...q));export const PZ=
   ['sevK',32,t=>({...koş(t),baş:[-4,0,0],gög:[-2,8*cos(t),0],el:cift({h:[.68,1.58+.03*sin(2*t),.02],d:[.3,-.9,-.3],y:[.8,.5,.1],a:[0,-.4,1],k:10})})],
   ['sevZ',24,t=>{const z=zıp(t,ÜST(0));return{...z,el:[{h:[.24,1.88,.12],d:[.8,.1,-.4],y:[0,1,.1],a:[-.3,0,1],k:74,k2:92,b:52},{h:[-.24,1.84,.12],d:[-.8,.1,-.4],y:[0,1,.1],a:[.3,0,1],k:74,k2:92,b:52}]}}],
   ['üz',16,t=>({...nef(t),bel:[8,0,0],gög:[12,0,0],boy:[14,0,0],baş:[16+2*sin(t),3*sin(t),0],el:cift({h:[.235,1.03,.03],d:[1,.1,-.5],y:[-.7,-.5,.3],a:[-.4,0,-.9],k:24})})]];
+ /* hakem: kart gösterir, ekrana bakar, elleriyle ekran çizer. Saha ekibi kürek iter */
+ L.push(['kartG',16,t=>({...rahat(t),el:[SAR[0],{h:[-.26,2.02+.008*sin(t),.2],d:[-.8,.1,-.4],y:[0,1,.1],a:[.3,0,1],k:62,k2:78,b:44}]})],
+  ['izle',16,t=>({...nef(t,.6),kök:[0,-.05,0],kökR:[9,0,0],bel:[7,0,0],gög:[8,0,0],boy:[4,0,0],baş:[2,2*sin(t),0],ay:AY(.05),el:[{h:[.235,1.0,.03],d:[1,.1,-.5],y:[-.7,-.5,.3],a:[-.4,0,-.9],k:24},{h:[-.1,1.5,.2],d:[-.5,-.8,.1],y:[.25,.9,.2],a:[.2,-.1,-1],k:40}]})],
+  ['ekran',24,t=>{const u=t<.5?t*2:2-t*2,x=.12+.3*yum(u,0,.5),y=1.86-.42*yum(u,.5,1);return{...rahat(t),el:cift({h:[x,y,.34],d:[.7,-.6,-.3],y:[0,.95,.3],a:[0,0,1],k:16})}}],
+  ['kürek',32,t=>({...yür(t),bel:[12,0,0],gög:[10,0,0],el:[{h:[.1,1.04,.42],d:[.8,-.4,-.6],y:[-.4,-.1,.9],a:[-.3,.8,-.4],k:60,k2:70},{h:[-.12,.9,.5],d:[-.8,-.4,-.6],y:[.4,-.2,.9],a:[.3,-.8,-.4],k:60,k2:70}]})]);
+ Object.assign(KIT,{çöz,nef,rahat,koş,yür,zıp,cift,ay,anah,yum,karış,AY,SAR,BAĞ,ALK,ÜST,şutP});
  let n=0;for(const l of L)n+=l[1]+1;const a=new Float32Array(n*SAT);let r=0;
  for(const[ad,N,f,uç_]of L){DUR[ad]={s:r,n:N,u:uç_?1:0};for(let i=0;i<=N;i++,r++)çöz(f(uç_?i/N:(i%N)/N)).forEach((m,b)=>{const e=m.elements;for(let c=0;c<3;c++)for(let q=0;q<4;q++)a[r*SAT+b*12+c*4+q]=e[q*4+c]})}
  return a})();
