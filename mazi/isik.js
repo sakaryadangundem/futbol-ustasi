@@ -6,7 +6,7 @@ import {V,PH,TAU,scene,cam,uT,lerp} from './temel.js';
 export const GÜN={tS:{value:null},sM:{value:new T.Matrix4},sD:{value:V(0,1,0)},sR:{value:new T.Color(0,0,0)}};
 export const günGL=`uniform sampler2D tS;uniform mat4 sM;uniform vec3 sD;
 float gunVar(vec3 w,float e){vec4 q=sM*vec4(w,1.);vec3 p=q.xyz/q.w;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;return step(p.z-e,unpackRGBAToDepth(texture2D(tS,p.xy)));}
-float gunYum(vec3 w){vec4 q=sM*vec4(w,1.);vec3 p=q.xyz/q.w;vec2 x=vec2(1./float(textureSize(tS,0).x));float s=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i-(i/3)*3),float(i/3))-1.;s+=step(p.z-.0003,unpackRGBAToDepth(texture2D(tS,p.xy+o*x*1.2)));}return s/9.;}`;
+float gunYum(vec3 w){vec4 q=sM*vec4(w,1.);vec3 p=q.xyz/q.w;float n=float(textureSize(tS,0).x);vec2 t=p.xy*n-.5,f=fract(t),b=floor(t)+.5;float s=0.;for(int i=0;i<16;i++){vec2 o=vec2(float(i-(i/4)*4),float(i/4))-1.,k=mix(vec2(1.),1.-f,step(o,vec2(-.5)))*mix(vec2(1.),f,step(vec2(1.5),o));s+=k.x*k.y*step(p.z-.0003,unpackRGBAToDepth(texture2D(tS,(b+o)/n)));}return s/9.;}`;
 const LN=14,DÜZ='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 /* çıkış: r gün, g uzaklık, b sokak lambası, a ışık direği */
 const adımM=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tD:{value:null},iP:{value:new T.Matrix4},cW:{value:new T.Matrix4},o:{value:V(0,0,0)},...GÜN,kG:{value:1},kD:{value:0},kL:{value:0},dr:{value:[V(0,0,0),V(0,0,0),V(0,0,0),V(0,0,0)]},lm:{value:Array.from({length:LN},()=>V(0,-99,0))}},vertexShader:DÜZ,
