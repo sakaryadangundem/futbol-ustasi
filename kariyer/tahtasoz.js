@@ -15,10 +15,10 @@ export const SÖZ = {
     pen: [['Penaltı! {o} topun başında.', 'Hakem beyaz noktayı gösterdi. {o} vuracak.'], ['Penaltı rakibin. {o} topun başında.', 'Hakem beyaz noktayı gösterdi. {k} çizgide bekliyor.']],
   },
   gol: {
-    kanat: [['{a} ortaladı, {o} kafayla köşeye gönderdi.', '{a} kesti, {o} tek vuruşta bitirdi.', 'Ortaya herkesten önce {o} yetişti.'], ['Ortada {o} boş kaldı, kafayla attı.', '{a} ortaladı, {o} tamamladı.']],
-    ara: [['{a} pas attı, {o} köşeye bıraktı.', '{o} kaleciyi geçti, boş kaleye yuvarladı.', '{o} kaleciyle karşı karşıya kaldı, affetmedi.', '{a} önüne attı, {o} yerden köşeyi buldu.'], ['{o} savunmamızın arkasına kaçtı, köşeye bıraktı.', '{o} karşı karşıya kaldı, {k} yetişemedi.']],
+    kanat: [['{a} ortaladı, {o} kafayla köşeye gönderdi.', '{a} kesti, {o} tek vuruşta bitirdi.', 'Ortaya herkesten önce {o} yetişti.', '{a} ortaladı, {o} röveşatayla attı!', '{a} kesti, {o} gelişine vole vurdu, top ağlarda.', '{o} uçarak kafayı vurdu, kaleci yetişemedi.'], ['Ortada {o} boş kaldı, kafayla attı.', '{a} ortaladı, {o} tamamladı.']],
+    ara: [['{a} pas attı, {o} köşeye bıraktı.', '{o} kaleciyi geçti, boş kaleye yuvarladı.', '{o} kaleciyle karşı karşıya kaldı, affetmedi.', '{a} önüne attı, {o} yerden köşeyi buldu.', '{o} arkası dönükken topukla dokundu, top içeride.'], ['{o} savunmamızın arkasına kaçtı, köşeye bıraktı.', '{o} karşı karşıya kaldı, {k} yetişemedi.']],
     uzak: [['{o} uzaktan vurdu, top köşeye gitti.', '{o} öyle bir vurdu ki kaleci yerinden kıpırdayamadı.', '{o} plase bıraktı, direğin dibinden içeri.'], ['{o} uzaktan vurdu, {k} yetişemedi.', '{o} köşeyi buldu, yapacak bir şey yok.']],
-    korner: [['Kornerden gelen topa {o} kafayı vurdu.', '{a} ortaladı, kalabalıktan {o} yükseldi.', 'Köşe vuruşunda top sekti, {o} dokundu.'], ['Kornerde {o} kafayı vurdu.', 'Köşe vuruşunda topu çıkaramadık, {o} dokundu.']],
+    korner: [['Kornerden gelen topa {o} kafayı vurdu.', '{a} ortaladı, kalabalıktan {o} yükseldi.', 'Köşe vuruşunda top sekti, {o} dokundu.', '{a} köşeden ortaladı, {o} röveşatayla bitirdi.'], ['Kornerde {o} kafayı vurdu.', 'Köşe vuruşunda topu çıkaramadık, {o} dokundu.']],
     frikik: [['{o} barajın üstünden köşeye astı.', '{o} frikikten attı, kaleci baktı kaldı.'], ['{o} barajın üstünden köşeye attı.', '{o} frikikten vurdu, {k} parmaklarına değdirdi ama yetmedi.']],
     kontra: [['{a} taşıdı, {o} tamamladı.', 'Üç pasta kaleye indik, {o} bitirdi.', '{a} çekti savunmayı, {o} boş kaleye vurdu.'], ['Kontrada yakalandık, {o} tamamladı.', '{a} taşıdı, {o} boş kaleye vurdu.']],
     pen: [['{o} kaleciyi ters köşeye yatırdı.', '{o} ortaya sert vurdu, top ağlarda.'], ['{o} penaltıyı gole çevirdi.', '{k} köşeyi bildi ama yetişemedi.']],

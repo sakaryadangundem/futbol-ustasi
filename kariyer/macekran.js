@@ -12,7 +12,9 @@ let sahne = null; /* grafik ekranı bir kez kurulur, maçlar arasında saklanır
 /* ilk ekrana dönerken grafik belleği hemen bırakılır */
 window.KAPAT = () => { if (!sahne) return; const s = sahne; sahne = null; s.R.dispose(); s.R.forceContextLoss(); s.tuval.width = s.tuval.height = 1; };
 const ADI = { taç: 'Taç', korner: 'Korner', aut: 'Aut', serbest: 'Serbest vuruş', santra: 'Santra' };
-const İPUCU = { taç: 'Yön ver, Pas ile kullan', korner: 'Pas ortalar, top havadayken Şut\'a bas: kafa', aut: 'Pas kısa, Uzaklaştır uzun', serbest: 'Yön ver, Pas ya da Şut ile kullan', santra: 'Pas\'a bas, maç başlasın' };
+const İPUCU = { taç: 'Yön ver, Pas ile kullan', korner: 'Pas ortalar. Top havadayken Şut\'a bas, yukarı kaydırırsan röveşata', aut: 'Pas kısa, Uzaklaştır uzun', serbest: 'Yön ver, Pas ya da Şut ile kullan', santra: 'Pas\'a bas, maç başlasın' };
+/* golün nasıl atıldığı: özel vuruşlar, kafa ve uzaktan gol */
+const VURUŞ = { röveşata: 'Röveşata', vole: 'Vole', topuk: 'Topuk', uçan: 'Uçan kafa', kafa: 'Kafa' }, nasılYaz = e => (e.kk || e.pen ? '' : e.D >= 20 ? `${e.D} metreden${e.nasıl == 'vole' ? ' vole' : ''}` : VURUŞ[e.nasıl] ? VURUŞ[e.nasıl] + ' golü' : '');
 /* dört tuş, dört durum. [iş, yazı, kaydırılabilen yönler (ü: yukarı, s: sağ, a: aşağı, l: sol)]
    s: top rakipte, k: rakip korner ya da yakın serbest vuruş kullanıyor, ö: top bizde ve kendi yarı sahamızdayız, h: top bizde ve rakip sahadayız */
 const PAS_ = ['pas', 'Pas', 'üs'], ARA_ = ['ara', 'Ara pası', 'üs'], UZAK_ = ['uzak', 'Uzaklaştır', ''], SAV_ = [['değiş', 'Değiştir', 'üsal'], ['takip', 'Yakından takip et', ''], ['depar', 'Depar ve baskı', '']], TUŞ = { h: [['şut', 'Şut', 'üsa'], PAS_, ARA_, ['depar', 'Depar', '']], ö: [UZAK_, PAS_, ARA_, ['depar', 'Depar', '']], s: [['kay', 'Topa kay', ''], ...SAV_], k: [UZAK_, ...SAV_] };
@@ -24,7 +26,7 @@ const üçS = { t: 0, h: -1 }, üçAk = (h, dt) => { üçS.t += dt; if (h != ü�
 const üçZıp = t => (t > 12.387 && t < 30.93 ? (t - 12.387) / .4415 % 1 : -1);
 export const HIZ = .85; const KAYDIR = 20;
 /* tuş kaydırma: yön → vuruş. Kaydırılan yön en az KAYDIR piksel olmalı */
-const YÖNÜ = (dx, dy) => (Math.hypot(dx, dy) < KAYDIR ? '' : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'sağ' : 'sol') : dy < 0 ? 'üst' : 'alt'), ŞUTT = { sağ: 'sert', alt: 'plase', üst: 'aşırt' }, ŞUTY = { sert: 'Sert', plase: 'Plase', aşırt: 'Aşırt' };
+const YÖNÜ = (dx, dy) => (Math.hypot(dx, dy) < KAYDIR ? '' : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'sağ' : 'sol') : dy < 0 ? 'üst' : 'alt'), ŞUTT = { sağ: 'sert', alt: 'plase', üst: 'aşırt' }, ŞUTY = { sert: 'Sert', plase: 'Plase', aşırt: 'Aşırt' }, ŞUTH = { sert: 'Vole', plase: 'Kafa', aşırt: 'Röveşata' }; /* bizim ortamız havadayken */
 
 /* o: {ayar: Maç ayarı, stat: Sahne.statKur ayarı, forma, kısa: [biz, rakip], renk: [[r1,r2],[r1,r2]], adı: k=>{ad,kısa}, yan: yan ekran mı, ses, sesEl, beste: n=>ad, yedek: ()=>liste, bitti: sonuç=>} */
 export async function maçEkranı(o) {
@@ -62,7 +64,7 @@ export async function maçEkranı(o) {
   const HAVA = { pas: 'orta', ara: 'hara' }; const basılı = {}; let depar = false, takip = false, deparT = 0;
   const başlat = iş => { if (iş == 'şut') { şarj.a = true; şarj.t = 0; şarj.tür = ''; } else if (iş == 'depar') { depar = true; cb.className = 'koş'; } else if (iş == 'takip') takip = true; else olay.push({ t: iş }); };
   const bitir = iş => { if (iş == 'şut') { if (şarj.a) olay.push({ t: 'şut', güç: şarj.t, tür: şarj.tür }); şarj.a = false; şutYaz(''); } else if (iş == 'depar') { depar = false; deparT = .3; cb.className = ''; } else if (iş == 'takip') takip = false; };
-  const şutYaz = t => { şarj.tür = t; T_[0].classList.toggle('hava', !!t); gç.classList.toggle('sert', t == 'sert'); const y = T_[0].querySelector('span'); if (y && hâlS == 'h' && y.textContent != (t ? ŞUTY[t] : 'Şut')) y.textContent = t ? ŞUTY[t] : 'Şut'; };
+  const şutYaz = t => { şarj.tür = t; T_[0].classList.toggle('hava', !!t); gç.classList.toggle('sert', t == 'sert'); const y = T_[0].querySelector('span'); const yz = t ? (m.kros && !m.kros.t ? ŞUTH : ŞUTY)[t] : 'Şut'; if (y && hâlS == 'h' && y.textContent != yz) y.textContent = yz; };
   const tuşBas = (i, k) => { if (basılı[i] || dur) return; const h = hâl(), iş = TUŞ[h][i][0]; if (T_[i].hidden) return; T_[i].classList.add('bas'); /* top el değiştirir değiştirmez basılan sağ üst tuş eski iş içindi: yanlışlıkla kayıp faul yapılmasın, top uzağa vurulmasın */ if (!i && hâlT < .3 && m.faz == 'oyun' && (h == 's') != (hâlÖ == 's')) { basılı[i] = { iş: null, k, dok: !!k }; return; } const pas = k && HAVA[iş]; basılı[i] = { iş, k, bekle: !!pas, dok: !!k }; if (!pas) başlat(iş); };
   /* PAS ve ARA PAS: yukarı havadan, sağa sert. ŞUT: basılıyken sağa sert, aşağı plase, yukarı aşırtma; geri getirilirse düz şut */
   const tuşKay = (i, k) => { const b = basılı[i]; if (!b?.k) return; const y = YÖNÜ(k[0] - b.k[0], k[1] - b.k[1]); if (b.iş == 'şut') { if (şarj.a && (ŞUTT[y] || '') != şarj.tür) şutYaz(ŞUTT[y] || ''); return; } if (b.iş == 'değiş') { if (y && y != b.y) { b.y = y; const l = Math.hypot(k[0] - b.k[0], k[1] - b.k[1]) || 1, Y = S.yönler(m), X_ = (k[0] - b.k[0]) / l, Y_ = (k[1] - b.k[1]) / l; olay.push({ t: 'değiş', x: Y.yu[0] * -Y_ + Y.sa[0] * X_, z: Y.yu[1] * -Y_ + Y.sa[1] * X_ }); } return; } if (!b.bekle || y != 'üst' && y != 'sağ') return; const iş = b.iş; b.bekle = false; b.iş = null; olay.push(y == 'üst' ? { t: HAVA[iş] } : { t: iş, sert: true }); T_[i].classList.add('hava'); };
@@ -126,7 +128,8 @@ export async function maçEkranı(o) {
   /* ---------- Olaylar ---------- */
   const oku = e => {
     switch (e.ad) {
-      case 'gol': golBeste(e.t); golY = 0; ip.hidden = ds.hidden = true; gl.replaceChildren(el('b', {}, e.t == 0 ? 'GOOOL!' : 'Gol yedik'), el('span', {}, `${e.kk ? `${e.no} numara, kendi kalesine` : e.t == 0 ? `${e.no} ${kim(e, 1)}` : `${o.kısa[1]} ${e.no} numara`}, ${e.dk}. dakika`)); gl.hidden = false; tekrarB = 0; break;
+      case 'gol': golBeste(e.t); golY = 0; ip.hidden = ds.hidden = true; gl.replaceChildren(el('b', {}, e.t == 0 ? 'GOOOL!' : 'Gol yedik'), el('span', {}, `${e.kk ? `${e.no} numara, kendi kalesine` : e.t == 0 ? `${e.no} ${kim(e, 1)}` : `${o.kısa[1]} ${e.no} numara`}, ${e.dk}. dakika`)); { const n = nasılYaz(e); if (n) gl.insertBefore(el('em', {}, n), gl.lastChild); } gl.hidden = false; tekrarB = 0; break;
+      case 'şut': if (e.t == 0 && VURUŞ[e.tür]) duyur(VURUŞ[e.tür] + '!', .9); break;
       case 'kurtarış': duyur(e.t == 0 ? 'Kalecimiz çıkardı!' : 'Kaleci çıkardı!', 1.2); break; case 'direk': duyur('Direkten döndü!', 1.4); break; case 'ofsayt': K_.ofsayt(e); break;
       case 'faul': if (e.kart) K_.kart(e); else if (e.pen) K_.penaltı(e); else duyur('Faul', 1.4); break; case 'var': K_.var(e); break; case 'varSonuç': K_.sonuç(e); break; case 'hakemHatası': K_.hata(e); break; case 'golİptal': sonG = 0; golSus(.8); if (besteS) besteDeğiş(1600); break;
       case 'korner': case 'aut': duyur(ADI[e.ad], 1); break; case 'sonatak': duyur('Son atak', 1.6); break;
