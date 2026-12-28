@@ -1,6 +1,6 @@
 /* Eski stat: tribünler, çatı, dış cephe, saha, kuzey açık tribün, ışık direkleri */
 import * as T from 'three';
-import {TAU,V,lerp,clamp,PH,HAFİF,FONT,DAR,rnd,tohum,Geo,col,sh,K_,std,grain,mat,canvasTex,tekrar,leke,benek,noiseT,scene,add} from './temel.js';
+import {TAU,V,lerp,clamp,PH,HAFİF,MAÇ,FONT,DAR,rnd,tohum,Geo,col,sh,K_,std,grain,mat,canvasTex,tekrar,leke,benek,noiseT,scene,add} from './temel.js';
 import {L,Z0,LS,KI,KD,RT,RC,RF,N,YB,YS,YT,RI,CI,CD,KN,KB,KDER,KY,KYS,KT,KDU,KTY,GI,GD,V0,V1,TZ,UST,rDuvar,rTaban,rİç,dep,rSıra,ySıra,kz,kb,uz,konum,KAP,kapY,MER,KMER,S1,S2,SS,sU,uS,GEC,GY,DY,BACA,İKİ,BN,BAS} from './olcu.js';
 import {pankartKur} from './pankart.js';
 tohum(54);
@@ -42,9 +42,9 @@ float ln=hat(gW.xz,f)*(.8-.3*n*(1.-smoothstep(.55,1.05,d1.g)))*(.72+.5*texture2D
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.78,.73),k*(.55+.5*kn));}`)};
  const s=add(new T.PlaneGeometry(SW,SH).rotateX(-Math.PI/2),m,{receiveShadow:true});s.position.y=.02}
 /* kaleler, bayrak direkleri, köşe bayrakları */
-{const b=col('#e9eae4');for(const s of[-1,1]){const z=s*52.5;for(const x of[-3.7,3.7]){P.demir.boru(V(x,0,z),V(x,2.5,z),.06,b,8);P.demir.boru(V(x,0,z+s*2),V(x,1.75,z+s*1.7),.03,b,5);P.demir.boru(V(x,2.44,z),V(x,1.75,z+s*1.7),.03,b,5)}P.demir.boru(V(-3.7,2.5,z),V(3.7,2.5,z),.06,b,8);P.demir.boru(V(-3.7,1.75,z+s*1.7),V(3.7,1.75,z+s*1.7),.03,b,5);for(const x of[-34,34])P.demir.boru(V(x,0,z),V(x,1.5,z),.018,b,5)}
+{const b=col('#e9eae4');for(const s of[-1,1]){const z=s*52.5;if(!MAÇ){for(const x of[-3.7,3.7]){P.demir.boru(V(x,0,z),V(x,2.5,z),.06,b,8);P.demir.boru(V(x,0,z+s*2),V(x,1.75,z+s*1.7),.03,b,5);P.demir.boru(V(x,2.44,z),V(x,1.75,z+s*1.7),.03,b,5)}P.demir.boru(V(-3.7,2.5,z),V(3.7,2.5,z),.06,b,8);P.demir.boru(V(-3.7,1.75,z+s*1.7),V(3.7,1.75,z+s*1.7),.03,b,5)}for(const x of[-34,34])P.demir.boru(V(x,0,z),V(x,1.5,z),.018,b,5)}
  for(const x of[-10.6,-9,-7.4])P.demir.boru(V(x,0,62),V(x,8,62),.05,bey,7);
- const a=new T.MeshBasicMaterial({color:0xdde3df,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false,map:canvasTex(64,64,c=>{c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(0,0,64,64)},tekrar)}),g=new Geo;for(const s of[-1,1]){const z=s*52.5,q=(A,B,C,D,u,v)=>g.quad(A,B,C,D,col('#fff'),u,v);q(V(-3.7,.02,z+s*2),V(3.7,.02,z+s*2),V(3.7,1.75,z+s*1.7),V(-3.7,1.75,z+s*1.7),54,13);q(V(-3.7,1.75,z+s*1.7),V(3.7,1.75,z+s*1.7),V(3.7,2.46,z),V(-3.7,2.46,z),54,13);for(const x of[-3.7,3.7])q(V(x,.02,z),V(x,.02,z+s*2),V(x,1.75,z+s*1.7),V(x,2.46,z),14,16)}add(g,a).renderOrder=2}
+ if(!MAÇ){const a=new T.MeshBasicMaterial({color:0xdde3df,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false,map:canvasTex(64,64,c=>{c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(0,0,64,64)},tekrar)}),g=new Geo;for(const s of[-1,1]){const z=s*52.5,q=(A,B,C,D,u,v)=>g.quad(A,B,C,D,col('#fff'),u,v);q(V(-3.7,.02,z+s*2),V(3.7,.02,z+s*2),V(3.7,1.75,z+s*1.7),V(-3.7,1.75,z+s*1.7),54,13);q(V(-3.7,1.75,z+s*1.7),V(3.7,1.75,z+s*1.7),V(3.7,2.46,z),V(-3.7,2.46,z),54,13);for(const x of[-3.7,3.7])q(V(x,.02,z),V(x,.02,z+s*2),V(x,1.75,z+s*1.7),V(x,2.46,z),14,16)}add(g,a).renderOrder=2}}
 /* ---------- Tribün basamakları ---------- */
 for(let i=0;i<N;i++){const kes=KAP.filter(k=>i<V1&&(k.t||i>=V0)).map(k=>{const h=kapY(k,53);return[k.u-h,k.u+h]});for(const[a,b]of parça(kes)){const us=böl(a,b,2,5);const k=i<3?cAk:cB;süpür(P.basamak,us,[[u=>rSıra(u,i),i?ySıra(i):.04],[u=>rSıra(u,i),ySıra(i+1)]],sh(k,.88),{gk:1});süpür(P.basamak,us,[[u=>rSıra(u,i),ySıra(i+1)],[u=>rSıra(u,i+1),ySıra(i+1)]],k,{gk:1})}}
 /* üstte gezinti ve parapet */{const us=böl(0,UST,2,6);süpür(P.beton,us,[[RT,YT],[RC-.2,YT],[RC-.2,YT+.95],[RC-.02,YT+.95],[RC-.02,YT]],cB,{gk:1})}

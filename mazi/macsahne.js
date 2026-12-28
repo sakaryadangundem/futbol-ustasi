@@ -1,0 +1,40 @@
+/* Efsane maçının 3D sahnesi: oyuncular, top, kamera ve kurallar kariyer motorundan (kariyer/sahne.js), stat Mazi'den. İkisi tek çizicide aynı resme üst üste çizilir, telefonda ikinci bir grafik ekranı açılmaz.
+   Maç motorunda x sahanın boyu, z eni; Mazi'de tersi: (x, y, z) → (z, y, -x) */
+import * as T from 'three';
+import {Pass} from 'three/addons/postprocessing/Pass.js';
+import {Sahne} from '../kariyer/sahne.js';
+import {R,cam,uT,PH,HAFİF,store,belBoşalt} from './temel.js';
+import {setTime,gölgeVer} from './gun.js';
+import {PS,post} from './son.js';
+import {HÜZ} from './isik.js';
+import {cepheKur} from './cephe.js';
+import {elPankart} from './pankart.js';
+import {seyirciKur,seyirciIşık} from './seyirci.js';
+import {koreoKur} from './koreo.js';
+cepheKur();const elP=elPankart();
+const DÖN=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2),ÇİM=.02,FİLM=.62;
+/* güneş maçta batıdan gelir: maraton ve oyuncular aydınlık kalır. kat: oyunculara vuran [güneş, gök, yer] ışığının çarpanı */
+const VAKİT={gündüz:{k:'day',yön:[-.62,.62,.42],kat:[1,1,1]},akşam:{k:'dusk',huz:.55,yön:[-.8,.36,.5],poz:1.15,kat:[1,.9,.9]},gece:{k:'night',huz:.34,kat:[1,1,1]}};
+class OyuncuGeçiş extends Pass{constructor(S){super();this.S=S;this.needsSwap=false}render(R_,yaz,oku){const a=R_.autoClear;R_.autoClear=false;R_.setRenderTarget(oku);R_.render(this.S.s,this.S.cam);R_.autoClear=a}}
+export class MaziSahne extends Sahne{
+ constructor(){super(R.domElement,R);this.cam.far=2600;PS.ara=new OyuncuGeçiş(this);PS.film=FİLM;PS.gölge=!PH;PS.huzme=!HAFİF;if(HAFİF)this.zor=1}
+ async yükle(){await super.yükle();this.panT=null;this.gök.visible=this.saha.visible=false;const s=seyirciKur(this.tarT,this.A.U.zaman);this.tarM=s.mat;
+  /* bayrak ve meşale: maç motorunun kurduğu, yerleri eski tribünden */const G=this.yapı=new T.Group,L=s.L.map(([x,y,z,a,b,r,u])=>[{x:-z,y,z:x,nx:-b,nz:a,t:0,r},1,null,1,u>=2&&u<3?'Batı':'']);this.s.add(G);this.bayrakKur(G,L);this.meşaleKur(G,L);belBoşalt()}
+ statKur({vakit='gündüz',koreo=null}){this.biz=true;this.ko??=koreo!=null?koreoKur(koreo):null;this.kart=null;this.konf=null;this.şovT=0;this.şovD={};this.koreoA=this.kartT=0;this.vakitKur(vakit);this.cisim.topla();if(!PS.comp)this.etki()}
+ vakitKur(ad){super.vakitKur(ad);const v=VAKİT[ad],U=this.A.U;this.mv=v;U.sisG.value=0;U.karY.value=0;U.cati.value=v.yön?2:0;if(v.yön)U.gun.value.set(-v.yön[2],v.yön[1],v.yön[0]).normalize();['gunR','ust','alt'].forEach((n,i)=>U[n].value.multiplyScalar(v.kat[i]));seyirciIşık(v.k);this.ışık()}
+ /* maç kamerası kariyerdekinden alçakta ve geride: karşı tribün, çatıdaki pankartlar ve arkadaki ağaçlar da görünür. Koreografili maçın girişinde önce bütün maraton, sonra ortadaki arma, sonra saha */
+ kamera(mac,dt,kip){const K=this.kam,e0=K.yeni;super.kamera(mac,dt,kip);if(kip=='oyun'&&!this.dik){const e=e0||K.mz!=1?1:1-Math.exp(-dt*14),k=K.oz*.82,L=(a,b)=>a+(b-a)*e,q=this.mk??={y:0,z:0,by:0,bz:0};q.y=L(q.y,17.6);q.z=L(q.z,-57.5+k);q.by=L(q.by,.9);q.bz=L(q.bz,12+k);K.y=q.y;K.z=q.z;K.by=q.by;K.bz=q.bz;K.fov=2*Math.atan(.236*Math.sqrt(2.16/Math.min(2.16,Math.max(1.2,this.cam.aspect))))*57.2958;const D=K.bz-K.z,H=K.y-K.by,B=Math.hypot(D,H);K.yakın=Math.max(.3,((-37.6-K.z)*D+K.y*H)/B);K.mz=1;this.kamYaz(K);return}K.mz=0;
+  if(kip=='giriş'&&this.ko){const g=this.girişT,a=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},y=a((g-2.6)/2.4),b=a((g-6.4)/2.2),d=this.dik,L=(p,q,r)=>p+(q-p)*y+(r-q)*b;K.x=L(-3+g*.5,.9,-9);K.y=L(6.4,4.9,8.6);K.z=L(-34,d?6:14,-34);K.bx=L(-.6,-.6,-1);K.by=L(d?6:5.2,4.6,4.6);K.bz=47;K.fov=L(d?62:29,d?36:27,d?64:36);this.kamYaz(K)}}
+ süsle(mac,dt,kip,golB){super.süsle(mac,dt,kip,golB);if(!this.ko)return;const ist=kip=='giriş'||mac.t<7&&mac.faz!='gol',k=this.ko;k.kare(dt,this.A.U.zaman.value,ist,{day:1.15,dusk:.8,night:.9}[this.mv.k],R.domElement.height);elP.visible=k.a<.02}
+ ışık(){const v=this.mv;setTime(v.k,{yön:v.yön,poz:v.poz,toz:false});/* projektör huzmeleri oyuncuların önünde tül gibi durmasın */const h=v.huz||1;HÜZ.kD.value*=h;HÜZ.kL.value*=h}
+ /* parlama, köşe gölgesi, huzme: telefon zorlanırsa sırayla kapanır */
+ etki(){post(!this.sadeE);this.ışık()}
+ boy(){super.boy();this.etB()}
+ etB(w,h){if(!PS.comp)return;const v=R.getSize(new T.Vector2);PS.comp.setPixelRatio(w?1:R.getPixelRatio());PS.comp.setSize(w||v.x,h||v.y)}
+ uyu(){super.uyu();this.etB(64,64)}
+ hafifle(){super.hafifle();if(PS.gölge||PS.huzme){PS.gölge=PS.huzme=false;this.sadeE=1;this.etki()}}
+ hızAyar(dt,oyn){const n=this.kareS;super.hızAyar(dt,oyn);if(n&&!this.kareS&&this.kareO>.0225&&(PS.gölge||PS.huzme)){this.istek=0;this.etA=1}if(this.etA&&(!oyn||this.kareO>.036)){this.etA=0;PS.gölge=PS.huzme=false;this.etki()}}
+ bas(){const c=this.cam,p=c.position,z=this.A.U.zaman.value;cam.position.set(p.z,p.y+ÇİM,-p.x);cam.quaternion.multiplyQuaternions(DÖN,c.quaternion);cam.projectionMatrix.copy(c.projectionMatrix);cam.projectionMatrixInverse.copy(c.projectionMatrixInverse);uT.value=z;gölgeVer();const U=PS.fin.uniforms;U.t.value=(U.t.value+.37)%6.28;/* gren saniyede 12 kez değişir */U.nt.value=Math.floor(z*12)%61*1.7;PS.comp.render()}
+ /* grafik ekranı koparsa eski stat yerinde kurulamaz (resimleri telefonda bırakılıyor): sayfa yenilenir, maç kaldığı dakikadan sürer. Kısa sürede ikinci kez koparsa kullanıcıya sorulur */
+ yenile(){const s=store.get('stad54-yenile')||0;if(Date.now()-s<3e4)return false;store.set('stad54-yenile',Date.now());if(PH)store.set('stad54-hafif',1);window.KORU?.yaz();location.reload();return true}
+}

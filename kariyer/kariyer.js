@@ -15,19 +15,14 @@ import { kulüpEkran } from './kulupekran.js';
 import { toplantıKur } from './toplanti.js';
 import { gelişimKur, gelişimÖnce, gelişimSonra, ortNot } from './gelisim.js';
 import { el, oyunAdı } from './el.js';
+import { forma, BF, rakipForma, uzak, parlak, çizgiler, yeri, miniSaha } from './forma.js';
+import { BESTE, HARAM, sonraki, üçlü, araSıfır } from './beste.js';
 import { ik } from './ikon.js';
 import { hocaKur } from './hocayap.js';
 import { SEVİNÇ } from './sevinc.js';
 import { besteKutusu, katAç, arkaSes, DÜZEY } from './ses.js';
 
-/* besteler: kullanıcının gönderdiği tribün kayıtları, [ses/ içindeki dosya numarası, adı]. 14 numara (küfürlü) kullanıcının isteğiyle kaldırıldı; deprem bestesinin ilk 23 saniyesi var */
-const BESTE = [[1, 'Bizim için ölümüne saldır Sakarya'], [2, 'Her maçında bu taraftarınla'], [3, 'Tek sevdamız var onun adı Sakarya'], [4, 'Aklımızda bir tek sen'], [5, 'Deprem bestesi'], [6, 'Ne Cimbom Fener'], [7, 'Büyüksün kupalar yakışır sana'], [8, 'Dayanamaz bu yürek'], [9, 'Haram mı bize mutluluklar?'], [10, 'Şampiyon olsun Sakaryamız'], [11, 'Koskoca bir şehir seninle yaşıyor'], [12, 'Her zaman her yerde en büyük sen değil misin?'], [13, 'Uğruna çekildi bunca acı'], [15, 'Sevdik seni vazgeçmedik'], [16, 'Burası Adapazar!'],
-  [18, 'Hayatımın en son noktası'], [19, 'Burası Sakarya'], [20, 'Tatangalar oley'], [21, 'Senin sevginle geldik'], [22, 'Bu kentte olsa da büyük depremler'], [23, 'Haydi bastır şanlı Sakarya'], [24, 'Haydi bastır şanlı Sakarya (kısa)'], [25, 'Hep pres tam pres 90 dakika'], [26, '54. dakika üçlüsü'],
-  [27, 'Ben bilmezdim sevmeyi'], [28, 'Ne paraya ne de manitaya'], [29, 'Uğruna'], [30, 'İnanıyoruz Vazgeçmiyoruz'], [31, 'Tek Sevdamız Var']];
-/* "Haram mı bize mutluluklar" yalnız maçta geriye düşünce çalar: geriye düşülünce hemen, sonra her üç bestede bir. Öteki zamanlarda listede yoktur */
-/* üçlü sıraya girmez, her maçın 54. dakikasında söylenir */
-const HARAM = 8, ÜÇLÜ = BESTE.findIndex(b => b[0] == 26); let sıra = [], sesEl = null, ara = 0;
-const sonraki = (a, geride = false) => { if (geride && ara <= 0) { a.no = HARAM; ara = 2; } else { ara--; if (!sıra.length) sıra = BESTE.map((_, i) => i).filter(i => i != HARAM && i != ÜÇLÜ).sort(() => Math.random() - .5); a.no = sıra.pop(); } a.koy(BESTE[a.no][0], sıra.length ? BESTE[sıra.at(-1)][0] : 0); };
+let sesEl = null;
 /* maçta beste, davul ve ıslık arkada kalır: kullanıcının isteğiyle %10 */
 const düzey = () => d?.sesD || DÜZEY, SESL = [[0, 'Kapalı'], [.05, '%5'], [.1, '%10'], [.25, '%25'], [.5, '%50']];
 
@@ -44,21 +39,7 @@ let d = oku(), sekme = 'maç', kayıtYok = false; if (d) havuzTaze(d); /* deneme
 let geçici = false; const kaydet = () => { if (geçici) return; try { localStorage.setItem(ANAHTAR, JSON.stringify(d)); } catch { kayıtYok = true; } };
 const büyük = s => s.toLocaleUpperCase('tr'), T = ad => takımOku(d, ad), sezonAdı = y => `${y}-${String(y + 1).slice(2)}`;
 
-/* ---------- Formalar: logo yok, yalnız renk ve desen ---------- */
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), uzak = (a, b) => { const A = rgb(a), B = rgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }, parlak = h => { const [r, g, b] = rgb(h); return .3 * r + .59 * g + .11 * b; };
-let fNo = 0; const FP = 'M21 5.5C24.5 9.8 39.5 9.8 43 5.5L49.5 8C52 9 53.6 10.6 54.6 12.8L61 27 51.6 31.6 48.6 26.6V58.5C48.6 60 47.6 61 46 61H18C16.4 61 15.4 60 15.4 58.5V26.600L12.400 31.600 3 27 9.400 12.800C10.400 10.600 12 9 14.500 8Z';
-/* desen: 0 düz, 1 dikey çizgili, 2 yarı yarıya, 3 yatay çizgili, 4 göğsünde kuşak, 5 çapraz kuşak */
-function forma(r1, r2, desen, no = '') {
-  const i = 'f' + ++fNo, D = ['', [15.4, 28.6, 41.8].map(x => `<rect x="${x}" width="6.8" height="64"/>`).join(''), '<rect x="32" width="40" height="64"/>', [16, 30, 44].map(y => `<rect y="${y}" width="64" height="7"/>`).join(''), '<rect y="24" width="64" height="11"/>', '<path d="M8 12 18 3 58 51 48 60Z"/>'][desen];
-  return `<svg class="f" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${i}"><path d="${FP}"/></clipPath><g clip-path="url(#${i})"><rect width="64" height="64" fill="${r1}"/><g fill="${r2}">${D}</g><path d="M15.4 26.6L11 10L3 27l9.4 4.600zM48.600 26.600L53 10l8 17-9.400 4.600z" fill="#000" opacity=".16"/><path d="M15 61C24 50 22 34 17 24L15 26zM49 61C42 52 43 36 48 24z" fill="#000" opacity=".12"/><path d="M21 5.500C24.500 9.800 39.500 9.800 43 5.500" stroke="${desen ? '#000' : r2}" stroke-opacity="${desen ? .28 : .85}" stroke-width="3.400" fill="none"/></g>${no !== '' ? `<text x="32" y="41" text-anchor="middle" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="24" fill="${parlak(r1) < 150 ? '#fff' : '#0b1f12'}" stroke="${parlak(r1) < 150 ? '#0009' : '#fff9'}" stroke-width="1.600" paint-order="stroke" stroke-linejoin="round">${no}</text>` : ''}</svg>`;
-}
-const BF = no => forma('#0c9a4c', '#0c1310', 1, no), takımForma = (ad, no) => { const t = T(ad); return forma(t.r1, t.r2, t.desen, no); }, maçForma = ad => { if (ad == BİZ) return takımForma(ad); const f = rakipForma(T(ad)); return forma(f.r1, f.r2, f.desen); };
-/* yeşil siyaha benzeyen rakip deplasman formasını giyer */
-function rakipForma(t) {
-  const yeşil = h => { const [r, g, b] = rgb(h); return g > r * 1.25 && g > b * 1.1; }, kötü = h => yeşil(h) || parlak(h) < 62; let { r1, r2, desen } = t;
-  if (kötü(r1)) { if (!kötü(r2)) { [r1, r2] = [r2, r1]; } else { r2 = r1; r1 = '#ffffff'; } desen = 0; } else if (desen && desen != 5 && kötü(r2) && parlak(r1) < 110) { r2 = '#ffffff'; }
-  const sarı = uzak(r1, '#f2d020') < 110; return { r1, r2, desen, şort: desen ? (parlak(r2) < 60 ? r2 : r1) : r2, çorap: r1, kaleci: sarı ? '#38a7e8' : '#e8d21f', sarı };
-}
+const takımForma = (ad, no) => { const t = T(ad); return forma(t.r1, t.r2, t.desen, no); }, maçForma = ad => { if (ad == BİZ) return takımForma(ad); const f = rakipForma(T(ad)); return forma(f.r1, f.r2, f.desen); };
 
 /* ---------- Parçalar ---------- */
 const kr = el('div', { id: 'kr' }), üst = el('header'), ana = el('main'), alt = el('nav', { 'aria-label': 'Kariyer bölümleri' }); kr.append(üst, ana, alt); document.body.append(kr);
@@ -187,10 +168,6 @@ function takas(a, b) { /* a, b: kadro sıraları; en az biri ilk on birde */
 }
 /* o mevkiye yatkınlık sırası: güç, mevki uyumu ve enerji */
 const yatkın = (m, i) => { const o = d.kadro[i]; return formda(o) * uyum(o, m) * (.86 + .14 * o.en / 100); };
-const çizgiler = '<svg viewBox="0 0 358 468" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff" opacity=".035">' + [0, 2, 4, 6].map(i => `<rect y="${i * 58.5}" width="358" height="58.5"/>`).join('') + '</g><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"><path d="M0 234h358"/><circle cx="179" cy="234" r="50"/><path d="M89 0v64h180V0M133 0v24h92V0M89 468v-64h180v64M133 468v-24h92v24M145 64a40 40 0 0 0 68 0M145 404a40 40 0 0 1 68 0"/></g></svg>';
-/* sahadaki yer, yüzde olarak: [soldan, üstten] */
-const yeri = ([, x, z]) => [50 + Math.sign(z) * Math.abs(z) ** .76 * 42, 90.5 - x * 104]; /* ortadaki ikililer adları sığsın diye biraz açılır */
-const miniSaha = (diz, on) => `<svg viewBox="0 0 72 85" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2"><rect x="1" y="1" width="70" height="83" rx="8"/><path d="M1 42.5h70M22 84v-11h28v11M22 1v11h28V1"/></g><g fill="${on ? '#0c9a4c' : '#8dffbd'}">${DİZİLİŞ[diz].map(([, x, z]) => `<circle cx="${(36 + z * 28).toFixed(1)}" cy="${(79 - x * 86).toFixed(1)}" r="3.5"/>`).join('')}</g></svg>`;
 const notOrt = () => { const L = d.onbir.map(i => ortNot(d.kadro[i])).filter(Boolean); return L.length ? (L.reduce((a, b) => a + b) / L.length).toFixed(1).replace('.', ',') : '-'; };
 function kadroS() {
   const sakN = d.kadro.filter(o => o.sk).length, D = DİZİLİŞ[d.diz], sıra = d.onbir.indexOf(seçili), alan = el('div', { style: 'position:relative' }), saha = el('div', { id: 'saha2', c: sıra >= 0 ? 'sç' : '', h: çizgiler, onclick: e => { if (seçili != null && !e.target.closest('button')) { seçili = null; çiz(1); } } }); alan.append(saha);
@@ -254,11 +231,11 @@ const bittiF = (s, oynayan) => r => {
 };
 async function oyna(s, y = null) {
   /* iPhone sesi yalnız dokunuşun içinde açar: ses motoru "Maça çık" tıkında açılır, beste maç ekranı gelince yavaşça yükselir */
-  sesEl ??= besteKutusu(); sesEl.onended = null; ara = 0; if (d.ses !== false) katAç(); sonraki(sesEl);
+  sesEl ??= besteKutusu(); sesEl.onended = null; araSıfır(); if (d.ses !== false) katAç(); sonraki(sesEl);
   const bk = el('div', { id: 'yk' }, oyunAdı(), el('b', {}, 'Maç yükleniyor'), el('i')); document.body.append(bk); let E; try { E = await ekranYükle(); } catch (e) { console.error(e); bk.replaceChildren(el('b', {}, 'Maç yüklenemedi'), el('small', {}, 'İnternetini kontrol edip bir daha dene.'), el('button', { c: 'ana', onclick: () => { bk.remove(); if (s.öğret) geçiciBitir(); } }, 'Tamam')); return; } bk.remove();
   const yk = y && yarımKadro(y), A = maçAyarı(s), oynayan = new Set(d.onbir), kim = { onbir: [...d.onbir], id: d.onbir.map(k => d.kadro[k].id), diz: d.diz, oyun: d.oyun }, no = maçNo(s); kr.hidden = true; if (y) { A.yarım = { ...y, oy: yk }; A.madde = 0; }
   A.sakla = s.öğret || s.prova || geçici ? null : v => localStorage.setItem(YRM, JSON.stringify({ no, ...kim, ...v, oyn: [...oynayan] }));
-  A.ses = d.ses !== false; A.düzey = düzey(); A.sesEl = sesEl; A.sonraki = sonraki; A.beste = n => BESTE[n]?.[1]; A.haram = HARAM; A.üçlü = a => { a.no = ÜÇLÜ; a.koy(BESTE[ÜÇLÜ][0], sıra.length ? BESTE[sıra.at(-1)][0] : 0); }; A.prova = !!s.prova; A.öğret = s.öğret || null; A.geriDüştü = () => (ara = 0); A.yan = d.yan !== false; A.ders = !s.öğret && !d.geçmiş.length && d.hafta < 3; A.adı = k => d.kadro[k]; A.sesDeğişti = v => { d.ses = v; kaydet(); }; A.yedek = m => d.kadro.map((o, k) => ({ o, k })).filter(({ o, k }) => !oynayan.has(k) && hazır(o)).map(({ o, k }) => ({ no: o.no, asıl: o.m, m: m || o.m, g: maçGüç(d, o, m), k, en: o.en })).sort((a, b) => b.g - a.g); A.girdi = (çık, gir) => oynayan.add(gir);
+  A.ses = d.ses !== false; A.düzey = düzey(); A.sesEl = sesEl; A.sonraki = sonraki; A.beste = n => BESTE[n]?.[1]; A.haram = HARAM; A.üçlü = üçlü; A.prova = !!s.prova; A.öğret = s.öğret || null; A.geriDüştü = araSıfır; A.yan = d.yan !== false; A.ders = !s.öğret && !d.geçmiş.length && d.hafta < 3; A.adı = k => d.kadro[k]; A.sesDeğişti = v => { d.ses = v; kaydet(); }; A.yedek = m => d.kadro.map((o, k) => ({ o, k })).filter(({ o, k }) => !oynayan.has(k) && hazır(o)).map(({ o, k }) => ({ no: o.no, asıl: o.m, m: m || o.m, g: maçGüç(d, o, m), k, en: o.en })).sort((a, b) => b.g - a.g); A.girdi = (çık, gir) => oynayan.add(gir);
   if (!s.öğret && !s.prova) { A.sakat = y ? null : maçSakatı(d); A.konuş = devreKonuş; }
   A.bitti = bittiF(s, oynayan);
   E.maçEkranı(A);
@@ -285,7 +262,7 @@ async function hızlıGeç(s, Y = null) {
     baş = { skor: m.skor, bölüm: m.seri ? 4 : m.dev ? m.bölüm + 1 : m.bölüm, dk: m.seri ? 121.5 : m.düz ? m.dk : m.dev ? G_[m.bölüm] : G_[m.bölüm - 1] + Math.min(m.dk, 45), goller: m.goller, kart: m.kart, oy: yk ? m.oy : null, hak, topS: top, oyn: yk ? Y.oyn : [], ist: i ? { şut: [...i.şut], isabet: [...i.isabet], xg: i.şut.map((n, t) => i.isabet[t] * .2 + (n - i.isabet[t]) * .05), top: top.map(x => Math.round(100 * x / (top[0] + top[1]))), korner: [...i.korner], faul: [...i.faul] } : null };
   }
   const içeride = new Set(oy.map(p => p.k)), oynadı = new Set(baş ? [...d.onbir, ...(baş.oyn || [])] : []), F = A.forma[1], sakla = v => { try { localStorage.setItem(YRM, JSON.stringify({ no, ...kim, ö, madde: Y?.madde, t: v })); } catch {} };
-  const evi = T(s.ev), ton = s.tarafsız || bizEv ? null : parlak(evi.r1) > 60 ? evi.r1 : parlak(evi.r2) > 60 ? evi.r2 : '#5d6a63'; sekme = 'maç'; çiz(); if (sesli) { sesEl ??= besteKutusu(); ara = 0; }
+  const evi = T(s.ev), ton = s.tarafsız || bizEv ? null : parlak(evi.r1) > 60 ? evi.r1 : parlak(evi.r2) > 60 ? evi.r2 : '#5d6a63'; sekme = 'maç'; çiz(); if (sesli) { sesEl ??= besteKutusu(); araSıfır(); }
   const M = E.tahtaAç({ kr, arka: sesli ? arkaSes({ a: sesEl, sonraki, düzey: düzey(), dep: !bizEv && !s.tarafsız }) : null, sol: bizEv ? 0 : 1, ad: [BİZ, rk], kısa: A.kısa, forma: [BF(), maçForma(rk)], renk: [['#0c9a4c', '#ffffff', '#f2a51f'], [F.r1, uzak(F.r1, F.r2) < 70 ? '#ffffff' : F.r2, F.kaleci]], resim: bizEv && !s.tarafsız ? 'ev' : 'dep', ton, konuş: devreKonuş, alt: lig ? `${LİG[d.lig].kısa}, ${s.ad}` : s.ad, BF,
     kayıt: yk && Y.t || null, ayar: d.tahta || {}, ayarYaz: (k, v) => { d.tahta = { ...d.tahta, [k]: v }; kaydet(); }, sakla, çık: () => çiz(),
     öteki: lig ? sıraM.map(j => ({ e: d.haftalar[h][j][0], d: d.haftalar[h][j][1], G: ö[j].G })) : null, durum: lig ? (sk, L) => ({ yer: canlı(sk, L).findIndex(x => x.t == BİZ) + 1 }) : null, tablo: lig ? (sk, L) => puanTablo(canlı(sk, L)) : null,

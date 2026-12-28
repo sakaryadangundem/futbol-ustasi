@@ -4,6 +4,7 @@ export const $=i=>document.getElementById(i),TAU=Math.PI*2,V=(x,y,z)=>new T.Vect
 export const PH=Math.min(screen.width,screen.height)<700,FONT='"Plus Jakarta Sans",system-ui,sans-serif',DAR='"Barlow Semi Condensed","Arial Narrow",sans-serif';
 let seed=54;export const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},tohum=n=>seed=n;
 export const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* maç ekranının tuvalinde (class s3) kuruluyorsa efsane maçıdır: kaleleri ve ağı maç motoru çizer */export const MAÇ=!!$('c')?.classList.contains('s3');
 export const HAFİF=PH&&!!store.get('stad54-hafif');
 export const col=h=>new T.Color(h),sh=(k,m)=>k.clone().multiplyScalar(m),K_=(...h)=>h.map(col),std=(o={})=>new T.MeshStandardMaterial({roughness:.82,metalness:0,...o});
 /* ---------- Geometri toplayıcı ---------- */

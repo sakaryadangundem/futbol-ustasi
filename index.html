@@ -147,6 +147,7 @@ body:has(#bilet:not([hidden]) #bkart:not([hidden])) :is(#cik,#ses){visibility:hi
  <div id="ilkK2"><button class="ilkk" id="ilkK"><span><b>Kariyer</b><em id="ilkY" hidden></em></span><i><svg class="ik" viewBox="0 0 256 256" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></i></button>
  <button class="ilkk" id="ilkS2"><span><b>Stadyumu gez</b></span><i><svg class="ik" viewBox="0 0 256 256" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></i></button>
  <button class="ilkk" id="ilkM"><span><b>MAZİ</b></span><i><svg class="ik" viewBox="0 0 256 256" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></i></button>
+ <button class="ilkk maz" id="ilkE"><span><b>EFSANE MAÇI</b></span><i><svg class="ik" viewBox="0 0 256 256" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></i></button>
  <button class="ilkk maz" id="ilkG"><span><b>STADI GEZ</b></span><i><svg class="ik" viewBox="0 0 256 256" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></i></button></div>
  <footer id="ilkD"><span>Sakarya’dan gündem ve Creart Media’nın katkılarıyla</span><div><img src="ilk/gundem.png" alt="Sakaryadan Gündem logosu" width="58" height="22"><img src="ilk/creart.png" alt="Creart Media logosu" width="64" height="17"></div></footer></div></div>
 <canvas id="c" aria-label="Stadyumun 3D görüntüsü"></canvas>
@@ -220,17 +221,19 @@ $('geri').onclick=()=>KORU.çık();
 $('ogr').onclick=()=>öğret().then(o=>o.stadRehber());
 $('ilkO').onclick=()=>öğret().then(o=>o.ilkRehber(ilk));
 $('ilkS2').onclick=()=>{const D=KORU.dön;KORU.dön=null;ilk.remove();import('./stad.js').then(()=>{KORU.yer('stad',()=>window.STADYER&&window.STADYER());if(D){if(D.v)window.STADKUR&&window.STADKUR(D.v);KORU.not(D.hafif?'Telefon zorlandı, grafik hafifletildi. Kaldığın yerdesin.':'Kaldığın yerden devam ediyorsun.')}return öğret()}).then(o=>o.stadGiriş()).catch(e=>{console.error(e);const l=$('load');if(l)l.textContent='3D görüntü açılamadı. Sayfayı yenile veya başka bir tarayıcı dene.'})};
-/* Mazi: eski Sakarya Atatürk Stadyumu. Ayrı ekran, içinde "STADI GEZ"; gezi mazi/gez.js */
+/* Mazi: eski Sakarya Atatürk Stadyumu. Ayrı ekran, içinde "EFSANE MAÇI" (mazi/macmenu.js) ve "STADI GEZ" (mazi/gez.js) */
 const maziEkran=v=>{ilk.classList.toggle('mazi',v);ilk.scrollTop=0;if(v)ilk.querySelector('h2').focus({preventScroll:true});else $('ilkM').focus({preventScroll:true})};
 $('ilkM').onclick=()=>maziEkran(true);$('ilkX').onclick=()=>maziEkran(false);
 addEventListener('geri-tuşu',e=>{if(ilk.isConnected&&ilk.classList.contains('mazi')){e.preventDefault();maziEkran(false)}});
 $('ilkG').onclick=()=>{const D=KORU.dön;KORU.dön=null;ilk.remove();$('load').querySelector('p').textContent='Eski stat hazırlanıyor…';import('./mazi/gez.js').then(()=>{KORU.yer('mazi',()=>window.MAZİYER&&window.MAZİYER());if(D){if(D.v)window.MAZİKUR(D.v);KORU.not(D.hafif?'Telefon zorlandı, grafik hafifletildi. Kaldığın yerdesin.':'Kaldığın yerden devam ediyorsun.')}}).catch(e=>{console.error(e);const l=$('load');if(l)l.textContent='3D görüntü açılamadı. Sayfayı yenile veya başka bir tarayıcı dene.'})};
-/* geziden geri dönünce yine Mazi ekranı */try{if(sessionStorage.getItem('fu-mazi')){sessionStorage.removeItem('fu-mazi');if(!KORU.dön)ilk.classList.add('mazi')}}catch{}
-$('ilkK').onclick=async()=>{const b=$('ilkK');aç(b);
- const l=Object.assign(document.createElement('link'),{rel:'stylesheet',href:'kariyer/kariyer.css'}),h=new Promise(r=>{l.onload=l.onerror=r});document.head.append(l);
- try{await Promise.all([import('./kariyer/kariyer.js'),h]);for(const s of document.querySelectorAll('head style:not(#ogrS)'))s.remove();for(const x of [...document.body.children])if(x.id!='kr')x.remove()}
- catch(x){console.error(x);l.remove();kapa(b);b.querySelector('b').textContent='Kariyer açılamadı, bir daha dokun'}
-};
+/* geziden ve efsane maçından geri dönünce yine Mazi ekranı */try{if(sessionStorage.getItem('fu-mazi')){sessionStorage.removeItem('fu-mazi');if(!KORU.dön)ilk.classList.add('mazi')}}catch{}
+/* menülü bölümler: kariyer ve efsane maçı */
+const bölümAç=async(b,js,ad,...css)=>{aç(b);
+ const L=css.map(href=>Object.assign(document.createElement('link'),{rel:'stylesheet',href})),h=L.map(l=>new Promise(r=>{l.onload=l.onerror=r}));document.head.append(...L);
+ try{await Promise.all([js(),...h]);for(const s of document.querySelectorAll('head style:not(#ogrS)'))s.remove();for(const x of [...document.body.children])if(x.id!='kr')x.remove()}
+ catch(x){console.error(x);for(const l of L)l.remove();document.getElementById('kr')?.remove();kapa(b);b.querySelector('b').textContent=ad+' açılamadı, bir daha dokun'}};
+$('ilkK').onclick=()=>bölümAç($('ilkK'),()=>import('./kariyer/kariyer.js'),'Kariyer','kariyer/kariyer.css');
+$('ilkE').onclick=()=>bölümAç($('ilkE'),()=>import('./mazi/macmenu.js'),'Efsane maçı','kariyer/kariyer.css','mazi/mac.css');
 /* sayfa kendiliğinden yenilendiyse bölüm hemen açılır; stadyumda zorlanan telefonda hafif grafikle */
-if(KORU.dön){const D=KORU.dön;if(D.y=='stad'||D.y=='mazi'){if(!D.kapandı||D.n>1)try{localStorage.setItem('stad54-hafif','1')}catch{}try{D.hafif=!!JSON.parse(localStorage.getItem('stad54-hafif'))}catch{}$(D.y=='mazi'?'ilkG':'ilkS2').click()}else $('ilkK').click()}
+if(KORU.dön){const D=KORU.dön;if(D.y=='stad'||D.y=='mazi'){if(!D.kapandı||D.n>1)try{localStorage.setItem('stad54-hafif','1')}catch{}try{D.hafif=!!JSON.parse(localStorage.getItem('stad54-hafif'))}catch{}$(D.y=='mazi'?'ilkG':'ilkS2').click()}else if(D.y=='efsane'){if(!D.kapandı||D.n>1)try{localStorage.setItem('stad54-hafif','1')}catch{}ilk.classList.add('mazi');$('ilkE').click()}else $('ilkK').click()}
 </script></body></html>

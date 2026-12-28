@@ -4,6 +4,7 @@ import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {V,PH,TAU,scene,cam,uT,lerp} from './temel.js';
 /* tS, sM: güneşin gölge haritası ve dönüşümü; sD: güneş yönü; sR: içeri vuran güneşin gücü */
 export const GÜN={tS:{value:null},sM:{value:new T.Matrix4},sD:{value:V(0,1,0)},sR:{value:new T.Color(0,0,0)}};
+/* içeri vuran gün ışığının rengi (ic.js) */export const içGün={value:new T.Color(1,1,1)};
 export const günGL=`uniform sampler2D tS;uniform mat4 sM;uniform vec3 sD;
 float gunVar(vec3 w,float e){vec4 q=sM*vec4(w,1.);vec3 p=q.xyz/q.w;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;return step(p.z-e,unpackRGBAToDepth(texture2D(tS,p.xy)));}
 float gunYum(vec3 w){vec4 q=sM*vec4(w,1.);vec3 p=q.xyz/q.w;float n=float(textureSize(tS,0).x);vec2 t=p.xy*n-.5,f=fract(t),b=floor(t)+.5;float s=0.;for(int i=0;i<16;i++){vec2 o=vec2(float(i-(i/4)*4),float(i/4))-1.,k=mix(vec2(1.),1.-f,step(o,vec2(-.5)))*mix(vec2(1.),f,step(vec2(1.5),o));s+=k.x*k.y*step(p.z-.0003,unpackRGBAToDepth(texture2D(tS,(b+o)/n)));}return s/9.;}`;

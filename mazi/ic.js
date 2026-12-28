@@ -4,9 +4,9 @@ import * as T from 'three';
 import {TAU,V,lerp,clamp,PH,FONT,DAR,rnd,tohum,Geo,col,sh,K_,grain,canvasTex,tekrar,leke,benek,scene,add} from './temel.js';
 import {GI,GD,RC,DY,GY,V1,UST,KAP,kapY,rSıra,kb,kz,uz,konum,sU,uS,GEC,LOB,TNL,OD,ODK,BKZ,TZ,tavan} from './olcu.js';
 import {nk,böl} from './stat.js';
-import {GÜN,günGL} from './isik.js';
+import {GÜN,günGL,içGün} from './isik.js';
 tohum(1988);
-export const içGün={value:new T.Color(1,1,1)},içEngel=[];/* içEngel: [x0, z0, x1, z1] */
+export const içEngel=[];/* içEngel: [x0, z0, x1, z1] */
 const iM=(o,g)=>{const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,...o});m.userData.k='ic';m.onBeforeCompile=h=>{h.uniforms.uGn=içGün;Object.assign(h.uniforms,GÜN);h.vertexShader='attribute float aL,aG;varying vec2 vI;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=vec2(aL,aG);');h.fragmentShader='#include <packing>\nvarying vec2 vI;uniform vec3 uGn,sR;\n'+günGL+h.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n/* kapılardan içeri vuran güneş lekesi */float gns=max(sR.r,sR.g)>.01?gunYum(gW)*max(dot(normalize(gN+1e-5)*(gl_FrontFacing?1.:-1.),sD),0.):0.;diffuseColor.rgb*=1.45*(vI.x*vec3(1.,.95,.83)+vI.y*uGn)+gns*sR;')};return grain(m,g)};
 /* ---------- Işık kaynakları, bölge bölge ---------- */
 const B={kor:{l:[],a:[]},tün:{l:[],a:[]},ev:{l:[],a:[]},konuk:{l:[],a:[]},lob:{l:[],a:[]}},ızg=new Map,anh=(x,z)=>(Math.floor(x/9)+100)*1000+Math.floor(z/9)+100;
