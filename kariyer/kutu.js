@@ -6,12 +6,14 @@ import { uygula, OLAYLAR } from './olay.js';
 import { para, ÖLÇÜ, EN_AZ, yabancıSerbest } from './pazar.js';
 import { scoutYenile, scoutBırak, planı, odağı } from './takim.js';
 
-const EN = 70, YOK = 'Kocaelispor', genç = o => /^Altyapıdan/.test(o.ad), seçR = (r, L) => L[(r() * L.length) | 0];
+export const YOK = 'Kocaelispor', genç = o => /^Altyapıdan/.test(o.ad);
+const EN = 70, seçR = (r, L) => L[(r() * L.length) | 0];
 /* gönderenler: [ad, ikon] */
 export const GÖN = { oyuncu: ['Oyuncu', 'kadro'], transfer: ['Transfer sorumlusu', 'transfer'], yardimci: ['Yardımcı hoca', 'yardimci'], scout: ['Scout ekibi', 'durbun'], saglik: ['Sağlık ekibi', 'saglik'], yonetim: ['Yönetim', 'bina'], taraftar: ['Taraftar', 'megafon'], basin: ['Basın', 'mikrofon'], altyapi: ['Altyapı', 'yildiz'], kulup: ['Tesisler', 'ev'], federasyon: ['Federasyon', 'kupa'] };
 export const kutusu = d => (d.kt ||= { L: [], g: {}, b: [], n: 0 });
 /* bir olay kutuya düşsün: metinler yüklenince mesaja dönüşür */
-export function haberVer(d, an, v = {}) { const k = kutusu(d), q = { an, h: d.gün || 0 }; for (const x in v) q[x] = x == 'o' || x == 'o2' ? v[x].id : v[x]; if (v.o) { q.ad_ = v.o.kısa; q.g_ = genç(v.o) ? 1 : 0; } k.b.push(q); if (k.b.length > 30) k.b.shift(); }
+export function haberVer(d, an, v = {}) { const k = kutusu(d), q = { an, h: d.gün || 0 }; for (const x in v) q[x] = x == 'o' || x == 'o2' ? v[x].id : v[x]; if (v.o) { q.ad_ = v.o.kısa; q.g_ = genç(v.o) ? 1 : 0; } k.b.push(q); if (k.b.length > 30) k.b.shift();
+  /* aynı olay Platform54'e de gider (platform.js) */ const p = (d.p54 ||= { b: [] }); p.b.push(v.o ? { ...q, tam: v.o.ad, no: v.o.no } : q); if (p.b.length > 40) p.b.shift(); }
 /* Beş haftadan eski mesaj, açılmamış olsa da yeni sayılmaz; yoksa sayı büyüyüp durur */
 const yeniMi = (d, m) => !m.ok && (d.gün || 0) - m.h < 5;
 export const yeniSayı = d => (d.kt ? d.kt.L.filter(m => yeniMi(d, m)).length : 0), bekleyen = d => (d.kt ? d.kt.L.filter(m => m.seç && m.c == null).length : 0);
@@ -19,7 +21,7 @@ export const yeniSayı = d => (d.kt ? d.kt.L.filter(m => yeniMi(d, m)).length : 
 /* ---------- Maçın izi ----------  son maçlar ve o maçın kahramanları, mesaj koşulları için */
 export function maçİzi(d, s, sk, bilgi) {
   const L = d.son8 || (d.son8 = []), bizEv = s.ev == BİZ; L.push([sk[0], sk[1], bizEv && !s.tarafsız ? 1 : 0, bizEv ? s.dep : s.ev, s.kupa ? 1 : 0]); if (L.length > 8) L.shift();
-  const id = i => d.kadro[i]?.id; d.sonM = { gol: [...new Set(bilgi.gol || [])].map(id), gir: (bilgi.oynayan || []).filter(i => !d.onbir.includes(i)).map(id), çık: bilgi.pay ? d.onbir.filter(i => bilgi.pay[i] < .93).map(id) : [] };
+  const id = i => d.kadro[i]?.id; d.sonM = { gol: [...new Set(bilgi.gol || [])].map(id), iki: (bilgi.gol || []).filter((i, n, G) => G.indexOf(i) != n).map(id), gir: (bilgi.oynayan || []).filter(i => !d.onbir.includes(i)).map(id), çık: bilgi.pay ? d.onbir.filter(i => bilgi.pay[i] < .93).map(id) : [] };
 }
 const sonuç = m => Math.sign(m[0] - m[1]), üst = (L, n, f) => L.length >= n && L.slice(-n).every(f);
 /* şu anki durum: KO adlarından doğru olanlar */
@@ -36,7 +38,7 @@ export function koşullar(d, an) {
 }
 /* oyuncu özellikleri */
 const GOLC = d => [...d.kadro].sort((a, b) => b.gol - a.gol)[0];
-const KİŞİ_ = {
+export const KİŞİ_ = {
   herkes: () => 1, asil: (o, d) => d.onbir.some(i => d.kadro[i] == o), yedek: (o, d) => !KİŞİ_.asil(o, d) && hazır(o), sonradanGiren: (o, d) => d.sonM?.gir.includes(o.id), oyundanAlinan: (o, d) => d.sonM?.çık.includes(o.id), sozTutulmayan: (o, d) => d.sözT == o.id,
   genc: o => o.yaş <= 21, tecrubeli: o => o.yaş >= 31, kaleci: o => o.m == 'KL', defans: o => bölge(o.m) == 'D', ortaSaha: o => bölge(o.m) == 'O', hucum: o => bölge(o.m) == 'H', golcu: (o, d) => o.gol > 2 && GOLC(d) == o, golAtti: (o, d) => d.sonM?.gol.includes(o.id),
   golsuz: (o, d) => bölge(o.m) == 'H' && KİŞİ_.asil(o, d) && (d.aşama == 'lig' && d.hafta >= 4) && o.gol < d.hafta / 7 && !d.sonM?.gol.includes(o.id), moralsiz: o => (o.mrl ?? 70) < 50, yorgun: o => o.en < 60, gelisen: (o, d) => (o.sez || 0) > 1 && [...d.kadro].sort((a, b) => (b.sez || 0) - (a.sez || 0))[0] == o,
