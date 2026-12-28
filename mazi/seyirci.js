@@ -34,3 +34,5 @@ c*=ton*mix(.34,1.05,smoothstep(.05,.6,vy));vec3 L=amb+gu*gs*(.62+.38*smoothstep(
 /* pistte ve saha kenarında duran kâğıtlar */
 function kâğıtKur(n,grup){const g=new T.PlaneGeometry(.16,.1).rotateX(-Math.PI/2),I=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:'#f2efe6',roughness:.95,side:T.DoubleSide}),n),o=new T.Object3D;for(let i=0;i<n;i++){const u=rn()*4,k=u<3?46.4-Math.pow(rn(),2.2)*9:46-Math.pow(rn(),2)*8,p=konum(Math.min(u,3.999),k);o.position.set(p[0],.03+rn()*.02,p[1]);o.rotation.set((rn()-.5)*.5,rn()*6,(rn()-.5)*.5);o.scale.setScalar(.6+rn()*1.1);o.updateMatrix();I.setMatrixAt(i,o.matrix)}I.receiveShadow=true;grup.add(I)}
 export const seyirciIşık=k=>{const a={day:[.5,.54,.6,1.05,.97,.82],dusk:[.4,.35,.36,.95,.6,.36],night:[.62,.68,.7,0,0,0]}[k];U.amb.value.setRGB(...a.slice(0,3));U.gu.value.setRGB(...a.slice(3));U.lamba.value=k=='night'?1:0};
+/* veda gecesi: f projektörün açık payı, m meşalenin kızıllığı. null: eski hâli */
+let kS=null;export const seyirciKıs=(f,m=0)=>{if(f==null){if(kS)U.amb.value.copy(kS);kS=null;return}kS??=U.amb.value.clone();const k=.1+.9*f,a=m*(1-f);U.amb.value.setRGB(kS.r*k+.6*a,kS.g*k+.13*a,kS.b*k+.07*a)};

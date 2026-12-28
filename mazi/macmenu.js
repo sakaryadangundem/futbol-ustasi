@@ -2,14 +2,17 @@
    Kaydı kariyerden ayrıdır */
 import { el, oyunAdı } from '../kariyer/el.js';
 import { ik } from '../kariyer/ikon.js';
-import { DİZİLİŞ, MEVKİ, uyum, bölge, kadroKur, onBir, zar } from '../kariyer/lig.js';
+import { DİZİLİŞ, MEVKİ, uyum, bölge, kadroKur, onBir, zar, bizimKadro } from '../kariyer/lig.js';
 import { forma, BF, uzak, çizgiler, yeri, miniSaha } from '../kariyer/forma.js';
 import { BESTE, HARAM, sonraki, üçlü, araSıfır } from '../kariyer/beste.js';
 import { besteKutusu, katAç, DÜZEY } from '../kariyer/ses.js';
 import { SEVİNÇ } from '../kariyer/sevinc.js';
 import { EFSANE, BUL, DÖNEM } from './efsane.js';
 import { HİKAYE } from './hikaye.js';
-import { TARİHİ, YOL, ONYIL, SEZONLAR, sezonAd, sıralama, rakipOku } from './rakip.js';
+import { TARİHİ, YOL, YOLA, ONYIL, SEZONLAR, sezonAd, sıralama, rakipOku } from './rakip.js';
+import { ligEkranı } from './ligekran.js';
+import { şampiyonMu } from './lig.js';
+import { kadroResmi, skorResmi, paylaşAç } from './paylas.js';
 
 /* ---------- Kayıt ---------- */
 const KAYIT = 'futbolustasi-efsane', YARIM = 'futbolustasi-efsane-mac', oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, yaz = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
@@ -22,6 +25,7 @@ d.kart = [...new Set([...(Array.isArray(d.kart) ? d.kart.filter(k => BUL.has(k))
 const açık = k => d.kart.includes(k), AÇIK = () => EFSANE.filter(o => açık(o.id));
 /* kupa yolu: i kazanılan tur, son her turun sonucu, el elendiğimiz maç, ş kaç kupa kazanıldı */
 if (!d.ky || !(d.ky.i >= 0 && d.ky.i <= YOL.length) || !Array.isArray(d.ky.son)) d.ky = { i: 0, son: [], el: null, ş: 0 };
+/* Avrupa yolu, kupa yolu gibi */ if (!d.ak || !(d.ak.i >= 0 && d.ak.i <= YOLA.length) || !Array.isArray(d.ak.son)) d.ak = { i: 0, son: [], el: null, ş: 0 };
 const RK = rakipOku, rkForma = r => forma(r.r1, r.r2, r.desen);
 
 /* ---------- Kadro hesabı ---------- */
@@ -40,11 +44,12 @@ function koyY([t, i], k) { const A = { on: d.onbir, yd: d.yedek }, eski = A[t][i
 /* ---------- Ekran ---------- */
 const kr = el('div', { id: 'kr', c: 'mzm' }), üst = el('header'), ana = el('main'), alt = el('nav', { 'aria-label': 'Maç' }); kr.append(üst, ana, alt); document.body.append(kr);
 const düğ = (c, ikon, yazı, iş) => { const b = el('button', { c, onclick: iş, h: ik(ikon) + '<span></span>' }); b.lastChild.textContent = yazı; return b; }, seg = (ad, L, şimdi, seç) => el('div', { c: 'seg', role: 'group', 'aria-label': ad }, L.map(([v, y]) => el('button', { 'aria-pressed': String(v === şimdi), onclick: () => seç(v) }, y))), bş = (ikon, h, sağ) => el('div', { c: 'bş' }, ikon ? el('i', { h: ik(ikon) }) : null, el('h2', {}, h), sağ ? el('small', {}, sağ) : null);
-let tarihY = 0, ekran = 'ana', süz = '', seçili = null, dizAçık = false, yer = null, bölge_ = 'H', dönem = '', maçta = false, rk = RK(d.rk) || RK('T|sam-88'), /* baş: baştan, son: yalnız sonu, kupa: kupa yolu */ kip = 'baş', yeniK = [], yeniE = 'ana', kartK = null, kartE = 'kartlar', kartY = 0;
+let tarihY = 0, ekran = 'ana', ligE = null, süz = '', seçili = null, dizAçık = false, yer = null, bölge_ = 'H', dönem = '', maçta = false, rk = RK(d.rk) || RK('T|sam-88'), /* baş: baştan, son: yalnız sonu, kupa ve avrupa: yollar, lig: Mazi ligi, bugün: bugünkü kadroya karşı, veda: son maç */ kip = 'baş', yeniK = [], yeniE = 'ana', kartK = null, kartE = 'kartlar', kartY = 0;
+/* maçtan sonra ve geri tuşunda dönülen ekran */ const EV = { kupa: 'kupa', avrupa: 'avrupa', lig: 'lig', bugün: 'ana', veda: 'ana' }, /* her zaman gece oynananlar */ GECE = { avrupa: 1, veda: 1 }, vakitN = () => (GECE[kip] ? 'gece' : d.vakit);
 function çiz(aynı) {
-  const y = ana.scrollTop; ({ ana: anaS, dönem: dönemS, tarih: tarihS, maç: maçS, kadro: kadroS, liste: listeS, kupa: kupaS, kartlar: kartlarS, kart: kartS, yeni: yeniS })[ekran](); ana.scrollTop = aynı ? y : 0;
+  const y = ana.scrollTop; ({ ana: anaS, dönem: dönemS, tarih: tarihS, maç: maçS, kadro: kadroS, liste: listeS, kupa: kupaS, kartlar: kartlarS, kart: kartS, yeni: yeniS, avrupa: avrupaS, ligler: () => ligE.ligler(), lig: () => ligE.lig() })[ekran](); ana.scrollTop = aynı ? y : 0;
 }
-const git = (e, eski) => { if (ekran == 'tarih') tarihY = ana.scrollTop; if (ekran == 'kartlar') kartY = ana.scrollTop; ekran = e; seçili = null; dizAçık = false; çiz(); if (eski && e == 'tarih') ana.scrollTop = tarihY; if (eski && e == 'kartlar') ana.scrollTop = kartY; }, geri = () => { if (ekran == 'liste') return git('kadro'); if (ekran == 'kadro') { if (seçili != null || dizAçık) { seçili = null; dizAçık = false; return çiz(1); } return git(kip == 'kupa' ? 'kupa' : rk.tarihi ? 'maç' : 'dönem'); } if (ekran == 'kart') return git(kartE, 1); if (ekran == 'yeni') return yeniGeç(); if (ekran == 'maç') return git('tarih', 1); if (ekran != 'ana') return git('ana'); try { sessionStorage.setItem('fu-mazi', '1'); } catch {} window.KORU ? window.KORU.çık() : location.reload(); };
+const git = (e, eski) => { if (ekran == 'tarih') tarihY = ana.scrollTop; if (ekran == 'kartlar') kartY = ana.scrollTop; ekran = e; seçili = null; dizAçık = false; çiz(); if (eski && e == 'tarih') ana.scrollTop = tarihY; if (eski && e == 'kartlar') ana.scrollTop = kartY; }, geri = () => { if (ekran == 'liste') return git('kadro'); if (ekran == 'kadro') { if (seçili != null || dizAçık) { seçili = null; dizAçık = false; return çiz(1); } return git(EV[kip] || (rk.tarihi ? 'maç' : 'dönem')); } if (ekran == 'kart') return git(kartE, 1); if (ekran == 'yeni') return yeniGeç(); if (ekran == 'maç') return git('tarih', 1); if (ekran != 'ana') return git('ana'); try { sessionStorage.setItem('fu-mazi', '1'); } catch {} window.KORU ? window.KORU.çık() : location.reload(); };
 const koy = (başlık, altı, L, düğme) => { üst.replaceChildren(el('button', { c: 'yv', 'aria-label': 'Geri', onclick: geri, h: ik('geri') }), el('div', { c: 'baş' }, el('div', {}, el('h1', {}, başlık), el('small', {}, altı)))); ana.replaceChildren(el('div', { c: 'or' }, L)); alt.replaceChildren(...[düğme].flat().filter(Boolean)); };
 addEventListener('geri-tuşu', e => { if (maçta || ekran == 'ana') return; e.preventDefault(); geri(); });
 
@@ -56,8 +61,11 @@ function anaS() {
   koy('Efsane maçı', 'Nasıl oynamak istersin?', [
     y ? el('section', { c: 'k iç' }, bş('gecmis', 'Maçın yarıda kaldı', y.dk), el('p', { c: 'rkN' }, `Efsaneler ${y.m.skor.join('-')} ${RK(y.rk).ad}`), el('div', { c: 'yy' }, düğ('ana', 'oyna', 'Sürdür', () => maçaÇık(y)), düğ('iki', 'carpi', 'Bırak', () => { yaz(YARIM, null); çiz(1); }))) : null,
     el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Efsane kadroyla maç'), el('p', {}, 'Efsaneleri topla, 70’lerin, 80’lerin ya da 90’ların Süper Lig’inden istediğin takımla oyna.'), küçükF('S|1983|TRA', 'S|1981|BEŞ', 'S|1984|FEN', 'S|1987|GAL', 'S|1975|ESK', 'S|1992|KOC'), düğ('ana', 'fikstur', 'Sezon ve rakip seç', () => git('dönem'))),
+    ligE.kutu(),
     el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Tarihi maçlar'), el('p', {}, `Gerçekten oynanmış ${TARİHİ.length} maç. Aynı rakibin karşısına efsanelerle çık.`), el('div', { c: 'karşı' }, el('div', { h: BF() + '<b>Sakaryaspor</b>' }), el('div', { c: 'skor' }, K.skor), el('div', { h: rkForma(K) + `<b>${K.ad}</b>` })), el('p', { c: 'rkN' }, K.tarih), düğ('ana', 'kupa', 'Maç seç', () => git('tarih')), n ? el('p', { c: 'rkN m' }, `${n} tarihi maç kazandın`) : null),
     el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Kupa yolu'), el('p', {}, d.ky.i >= YOL.length ? 'Kupayı kazandın. İstersen aynı yolu baştan yürü.' : '1988’de Türkiye Kupası’nı kazanırken elediğimiz beş rakibi sırayla geç, sonunda kupayı kaldır.'), küçükF(...YOL.map(y => y.id)), düğ('ana', 'kupa', d.ky.i >= YOL.length ? 'Kupa yoluna bak' : d.ky.i ? `Devam et, sırada ${YOL[d.ky.i].r.ad}` : 'Kupa yoluna çık', () => git('kupa'))),
+    el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Avrupa gecesi'), el('p', {}, avrAçık() ? 'Kupayı alınca Kupa Galipleri’ne çıktık. Gerçekte Frankfurt’a elendik, sen turu geç.' : 'Kupa yolunu bitirince açılır: Kupa Galipleri’nde önce Békéscsaba, sonra Frankfurt.'), küçükF(...YOLA.map(y => y.id)), düğ('ana', avrAçık() ? 'kupa' : 'kilit', !avrAçık() ? 'Önce kupayı kazan' : d.ak.i && d.ak.i < YOLA.length ? `Devam et, sırada ${YOLA[d.ak.i].r.ad}` : 'Avrupa’ya çık', () => git(avrAçık() ? 'avrupa' : 'kupa'))),
+    el('section', { c: 'k', style: 'padding:14px 18px 4px' }, bş('yildiz', 'Tek maçlık'), [['B|bugün', 'bugün', 'Bugünkü Sakaryaspor', 'Efsaneler şimdiki kadroya karşı'], ['T|bay-17', 'veda', 'Veda maçı', 'Eski stattaki son maç, sonunda ışıklar söner']].map(([id, k, ad, alt]) => el('button', { c: 'rk', onclick: () => seçR(RK(id), 'kadro', k) }, el('span', { style: 'line-height:0', h: rkForma(RK(id)) }), el('span', { c: 'ad' }, ad, el('small', {}, alt), d.son[id] ? el('small', { c: 'm' }, `Son maçın ${skorY(d.son[id])}`) : null), el('i', { h: ik('ileri') })))),
     el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Efsane kartların'), el('p', {}, 'Maç kazandıkça yeni efsaneler açılır. Açılan kart kadrona girebilir, arkasında kısa hikâyesi var.'), ilerleme(), düğ('ana', 'kisiler', 'Kartlara bak', () => git('kartlar')))]);
 }
 const ilerleme = () => el('div', { c: 'krİ' }, el('div', {}, el('i', { style: `width:${d.kart.length / EFSANE.length * 100}%` })), el('b', {}, `${d.kart.length} / ${EFSANE.length}`));
@@ -72,7 +80,18 @@ function kupaS() {
     el('section', { c: 'k kpY' }, bş('gecmis', 'Turlar', '1988’deki iki maç'), YOL.map((t, i) => { const g = i < K.i, ş = !bitti && i == K.i; return el('div', { c: 'rk' + (g ? ' geç' : ş ? ' şim' : '') }, el('span', { c: 'nk' }, g ? el('i', { h: ik('tik') }) : '' + (i + 1)), el('span', { style: 'line-height:0', h: rkForma(t.r) }), el('span', { c: 'ad' }, t.r.ad, el('small', {}, t.tur), g && K.son[i] ? el('small', { c: 'm' }, `Sen ${K.son[i][0]}-${K.son[i][1]}${K.son[i][2] === 0 ? ' (pen.)' : ''}`) : null), el('span', { c: 'grç' }, el('b', {}, t.ilk), el('b', {}, t.iki))); }))],
     bitti ? düğ('ana', 'kupa', 'Baştan başla', sıfırla) : [düğ('ana', 'oyna', K.el ? 'Turu tekrar oyna' : `${y.r.ad} maçına çık`, () => seçR(y.r, 'kadro', 'kupa')), K.el ? düğ('iki', 'yukari', 'Baştan', sıfırla) : null]);
 }
-function kupaİşle(s) { const K = d.ky; if (K.i >= YOL.length || rk.id != YOL[K.i].id) return; if (yendiS(s)) { K.son[K.i++] = s; K.el = null; if (K.i == YOL.length) K.ş++; } else K.el = s; }
+/* taslakta denenebilsin diye kilit yok */ const avrAçık = () => d.ky.ş > 0 || d.ak.i > 0 || !!window.TASLAK;
+/* 1988-89 Kupa Galipleri Kupası: ilk iki tur gerçek rakiplerimiz, sonrası Frankfurt'u geçince */
+function avrupaS() {
+  const K = d.ak, n = YOLA.length, bitti = K.i >= n, y = YOLA[Math.min(K.i, n - 1)], sıfırla = () => { Object.assign(K, { i: 0, son: [], el: null }); kaydet(); çiz(); };
+  koy('Avrupa gecesi', '1988-89 Kupa Galipleri Kupası', [
+    bitti ? el('section', { c: 'k bz iç kpŞ' }, el('i', { h: ik('kupa') }), el('h2', {}, 'Avrupa’nın kupası bizim!'), el('p', { c: 'öyk' }, `Finalde Barcelona, ${skorY(K.son[n - 1])}. Gerçekte o kupayı Sampdoria’yı 2-0 yenen Barcelona almıştı.`), K.ş > 1 ? el('p', { c: 'rkN m' }, `Bu kupayı ${K.ş} kez kazandın`) : null)
+      : K.el ? el('section', { c: 'k bz iç' }, bş('uyari', 'Avrupa’dan elendin'), el('p', { c: 'öyk' }, `${y.r.ad} maçı ${skorY(K.el)}. Bu turu bir daha oynayabilir ya da yola baştan başlayabilirsin.`))
+      : el('section', { c: 'k iç' }, el('p', { c: 'öyk' }, K.i < 2 ? 'Gerçekte Békéscsaba’yı eledik, Frankfurt’a elendik. Turu geçersen yol devam eder. Her tur tek maç, eski statta, gece.' : 'Buradan sonrası hiç oynanmadı. Frankfurt’u eleseydik karşımıza çıkacak takımlar bunlardı.')),
+    el('section', { c: 'k kpY' }, bş('gecmis', 'Turlar', 'Gerçekte'), YOLA.map((t, i) => { const g = i < K.i, ş = !bitti && i == K.i; return el('div', { c: 'rk' + (g ? ' geç' : ş ? ' şim' : '') }, el('span', { c: 'nk' }, g ? el('i', { h: ik('tik') }) : '' + (i + 1)), el('span', { style: 'line-height:0', h: rkForma(t.r) }), el('span', { c: 'ad' }, t.r.ad, el('small', {}, t.tur), g && K.son[i] ? el('small', { c: 'm' }, `Sen ${K.son[i][0]}-${K.son[i][1]}${K.son[i][2] === 0 ? ' (pen.)' : ''}`) : null), t.ilk ? el('span', { c: 'grç' }, el('b', {}, t.ilk), el('b', {}, t.iki)) : el('small', { c: 'grN' }, t.not)); }))],
+    bitti ? düğ('ana', 'kupa', 'Baştan başla', sıfırla) : [düğ('ana', 'oyna', K.el ? 'Turu tekrar oyna' : `${y.r.ad} maçına çık`, () => seçR(y.r, 'kadro', 'avrupa')), K.el ? düğ('iki', 'yukari', 'Baştan', sıfırla) : null]);
+}
+const yolİşle = (K, L, s) => { if (K.i >= L.length || rk.id != L[K.i].id) return; if (yendiS(s)) { K.son[K.i++] = s; K.el = null; if (K.i == L.length) K.ş++; } else K.el = s; };
 
 /* ---------- Efsane kartları ---------- */
 /* oyuncunun gol attığı tarihi maçlar */
@@ -136,11 +155,14 @@ function kadroS() {
   }
   if (dizAçık) alan.append(el('div', { c: 'açılır', style: 'left:0;right:0;top:0' }, el('div', { c: 'dizS', role: 'group', 'aria-label': 'Diziliş' }, Object.keys(DİZİLİŞ).map(x => el('button', { 'aria-pressed': String(x == d.diz), onclick: () => { dizDeğiş(x); kapat(); }, h: miniSaha(x, x == d.diz) + x })))));
   const satır = (ikon, ad, L, k) => el('div', { c: 'mzA' }, el('div', { c: 'bş' }, el('i', { h: ik(ikon) }), el('h2', {}, ad)), seg(ad, L, d[k], v => { d[k] = v; kaydet(); çiz(1); }));
-  koy('Efsane kadron', kip == 'kupa' ? `Kupa yolu, ${YOL.find(y => y.id == rk.id).tur.toLocaleLowerCase('tr')}: ${rk.ad}` : kip == 'son' && rk.son ? `${rk.ad}, ${rk.son.dk}. dakika, ${rk.son.skor.join('-')}` : `${rk.ad}, ${rk.alt}`, [
+  koy('Efsane kadron', kip == 'kupa' || kip == 'avrupa' ? `${kip == 'kupa' ? 'Kupa yolu' : 'Avrupa gecesi'}, ${(kip == 'kupa' ? YOL : YOLA).find(y => y.id == rk.id).tur.toLocaleLowerCase('tr')}: ${rk.ad}` : kip == 'lig' && d.lig ? `${sezonAd(d.lig.y)}, ${d.lig.h + 1}. hafta: ${rk.ad}` : kip == 'veda' ? 'Veda maçı: Bayrampaşa' : kip == 'bugün' ? 'Rakip: bugünkü Sakaryaspor' : kip == 'son' && rk.son ? `${rk.ad}, ${rk.son.dk}. dakika, ${rk.son.skor.join('-')}` : `${rk.ad}, ${rk.alt}`, [
     el('div', { c: 'kdü üç' }, el('button', { 'aria-expanded': String(dizAçık), onclick: () => { dizAçık = !dizAçık; seçili = null; çiz(1); }, h: `<span>${d.diz}</span>` + ik(dizAçık ? 'yukari' : 'asagi') }), el('button', { onclick: () => { enİyi(); kaydet(); kapat(); }, h: ik('yildiz') + '<span>En iyi 11</span>' }), el('div', { c: 'gç_' }, el('b', {}, '' + takımGüç()), el('small', {}, 'Güç'))), alan,
     el('section', { c: 'k' }, bş('degis', 'Yedekler', `${d.yedek.length} oyuncu`), el('div', { c: 'liste' }, d.yedek.map((k, i) => { const o = BUL.get(k); return el('button', { onclick: () => listeAç(['yd', i]) }, el('span', { style: 'line-height:0', h: BF(12 + i) }), el('span', { c: 'ad' }, o.ad, el('small', {}, MEVKİ[o.m])), el('span', { c: 'sağ' }, '' + o.g)); }))),
-    el('section', { c: 'k iç' }, satır('sure', 'Saat', [['gündüz', 'Gündüz'], ['akşam', 'Akşamüstü'], ['gece', 'Gece']], 'vakit'), satır('hedef', 'Zorluk', [['amatör', 'Kolay'], ['pro', 'Normal'], ['dünya', 'Zor'], ['efsane', 'Efsane']], 'zorluk'), satır('sure', 'Maç süresi', [[1, '2 dk'], [2, '4 dk'], [3, '6 dk']], 'süre'), satır('yan', 'Maç ekranı', [[true, 'Yan'], [false, 'Dik']], 'yan'))], düğ('ana', 'oyna', 'Maça çık', () => maçaÇık()));
+    kip == 'bugün' ? el('section', { c: 'k iç' }, bş('bilgi', 'Bugünkü kadro'), el('p', { c: 'öyk' }, 'Aralık 2026’da en çok ilk 11 çıkan oyuncular, kariyerdeki kadro. Maç denk geçsin diye güçleri efsanelere yaklaştırıldı.')) : kip == 'veda' ? el('section', { c: 'k iç' }, bş('stadyum', 'Son gece'), el('p', { c: 'öyk' }, '8 Mayıs 2017’de Bayrampaşa’yı 4-0 yendik, haberlerde eski stadın son maçı olarak geçiyor. Tatangalar 7 Eylül 2018 gecesi maratonda meşale yakıp vedalaştı. Burada ikisi aynı gecede.')) : null,
+    düğ('iki', 'paylas', 'Kadronu paylaş', kadroPaylaş),
+    el('section', { c: 'k iç' }, GECE[kip] ? null : satır('sure', 'Saat', [['gündüz', 'Gündüz'], ['akşam', 'Akşamüstü'], ['gece', 'Gece']], 'vakit'), satır('hedef', 'Zorluk', [['amatör', 'Kolay'], ['pro', 'Normal'], ['dünya', 'Zor'], ['efsane', 'Efsane']], 'zorluk'), satır('sure', 'Maç süresi', [[1, '2 dk'], [2, '4 dk'], [3, '6 dk']], 'süre'), satır('yan', 'Maç ekranı', [[true, 'Yan'], [false, 'Dik']], 'yan'))], düğ('ana', 'oyna', 'Maça çık', () => maçaÇık()));
 }
+const kadroPaylaş = () => { const no = nolar(d.diz); paylaşAç(() => kadroResmi({ diz: d.diz, güç: takımGüç(), on: d.onbir.map((k, i) => ({ ad: BUL.get(k).kısa, no: no[i] })), yedek: d.yedek.map(k => BUL.get(k).kısa), forma: BF, kaleci: forma('#e8b21a', '#1a1d1b', 0) }), 'efsane-11.png', 'Efsane 11’im'); };
 /* diziliş değişince oyuncular yeni yerlerine en uygun sırayla geçer, kadro aynı kalır */
 function dizDeğiş(x) { d.diz = x; const D = D_(), on = [], dolu = new Set; for (const [, i, k] of d.onbir.flatMap(k => D.map(([m], i) => [güç(BUL.get(k), m), i, k])).sort((a, b) => b[0] - a[0])) if (!on[i] && !dolu.has(k)) { on[i] = k; dolu.add(k); } d.onbir = on; kaydet(); }
 
@@ -156,34 +178,44 @@ function listeS() {
 const karma = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return h; };
 function yarımOku() { const y = oku(YARIM); if (!y || !RK(y.rk) || !DİZİLİŞ[y.diz] || [...y.onbir, ...y.yedek].some(k => !BUL.has(k))) return null; if (y.b) { yaz(YARIM, null); rk = RK(y.rk); kip = y.kip || 'baş'; bitir(y.b); return null; } if (!y.m) return null; const s = [0, 45, 90, 105][y.m.bölüm - 1] + y.m.dk; y.dk = y.m.seri ? 'penaltılar' : y.m.dev ? 'devre arası' : `${Math.floor(s) + 1}. dakika`; return y; }
 /* biten maç: sonucu yazar, kupa yolunu ilerletir, kart açar; sıradaki ekranı döndürür */
-function bitir(r) { const s = [...r.skor]; if (r.pen != null) s.push(r.pen); d.son[rk.id] = s; if (kip == 'kupa') kupaİşle(s); yeniK = kartVer(rk, s, kip); yeniE = kip == 'kupa' ? 'kupa' : rk.tarihi ? 'maç' : 'dönem'; kaydet(); return yeniK.length ? 'yeni' : yeniE; }
+function bitir(r) { const s = [...r.skor]; if (r.pen != null) s.push(r.pen); d.son[rk.id] = s; if (kip == 'kupa') yolİşle(d.ky, YOL, s); if (kip == 'avrupa') yolİşle(d.ak, YOLA, s); if (kip == 'lig' && ligE.sürüyor) ligE.bitir(s); yeniK = kartVer(rk, s, kip); yeniE = EV[kip] || (rk.tarihi ? 'maç' : 'dönem'); kaydet(); return yeniK.length ? 'yeni' : yeniE; }
 /* maçın sonunu oynarken motorun açılışı: o dakikaya kadarki goller atanın adıyla yazılır */
 const sonY = () => { const S = rk.son, b = [0, 45, 90, 105][S.bölüm - 1], g = rk.goller.filter(q => q.dk < S.dk); return { m: { skor: [...S.skor], bölüm: S.bölüm, dk: S.dk - b, yön: S.bölüm % 2 ? [1, -1] : [-1, 1], başla: 0, goller: S.gerçek && [0, 1].every(t => g.filter(q => q.t == t).length == S.skor[t]) ? g.map(q => ({ t: q.t, no: 0, k: null, ad: q.ad.replace(' (p)', '') || rk.kısa, pen: q.ad.endsWith(' (p)'), dk: q.dk })) : [], kart: [], top: S.skor[0] > S.skor[1] ? 1 : 0 }, d: [], sr: {}, oy: false, yazı: `${S.dk}. dakika, ${S.skor.join('-')}` }; };
 let sevS = []; const sevinçAl = () => { if (!sevS.length) sevS = SEVİNÇ.map((_, i) => i).sort(() => Math.random() - .5); return sevS.pop(); };
+/* maçın sonundaki tören: kupa finalleri, ligi son maçta alınan şampiyonluk ve veda */
+function törenOku() {
+  if (kip == 'kupa' && rk.final) return { ad: 'Kupa bizim!', alt: 'Türkiye Kupası 1988', düğme: 'Kupayı kaldır' }; if (kip == 'avrupa' && rk.final) return { ad: 'Kupa bizim!', alt: 'Kupa Galipleri Kupası 1989', düğme: 'Kupayı kaldır' };
+  if (kip == 'lig') return s => (d.lig && şampiyonMu(d.lig, takımGüç(), s) ? { ad: 'Şampiyon Sakaryaspor!', alt: `${sezonAd(d.lig.y)} Süper Lig`, düğme: 'Kupayı kaldır' } : null);
+  if (kip == 'veda') return () => ({ ad: 'Son gece', alt: 'Sakarya Atatürk Stadyumu', düğme: 'Statla vedalaş', ikon: 'stadyum', süre: 11, üçlü: 3.4, yazı: [[9.5, 'Son üçlü', 'Maraton tribünü'], [36, 'Hoşça kal', 'Yıkımı 18 Ekim 2018’de başladı']] }); return null;
+}
+/* bugünkü kadro kariyerdekidir; ilk on birin ortalaması rakip gücüne çekilir, oyuncular arasındaki fark kalır */
+function bugünKadro(g, diz) { const K = bizimKadro(), on = onBir(K, diz), f = g - on.reduce((a, i) => a + K[i].g, 0) / 11; for (const o of K) o.g = Math.round(o.g + f); return K; }
+const skorPaylaş = r => { const T = rk.bugün ? ['Efsaneler', 'Bugünkü Sakaryaspor'] : ['Efsaneler', rk.ad], y = r.pen != null ? r.pen == 0 : r.skor[0] > r.skor[1], alt = kip == 'kupa' ? ['Kupa yolu 1988', YOL.find(q => q.id == rk.id).tur] : kip == 'avrupa' ? ['Kupa Galipleri 1989', YOLA.find(q => q.id == rk.id).tur] : kip == 'lig' && d.lig ? [`Mazi ligi, ${sezonAd(d.lig.y)}`] : kip == 'veda' ? ['Veda maçı', 'Sakarya Atatürk Stadyumu'] : rk.bugün ? ['Eski stat, yeni kadro'] : rk.tarihi ? [`${kupaY(rk)}, ${rk.tarih}`, `Gerçekte ${rk.skor} bitmişti`] : [`${sezonAd(rk.sezon)} sezonu`]; paylaşAç(() => skorResmi({ başlık: y ? 'Efsaneler kazandı' : r.skor[0] == r.skor[1] && r.pen == null ? 'Berabere kaldık' : 'Bu maç olmadı', alt, skor: r.skor, pen: r.pen == null ? null : r.pen ? 'penaltılarla gitti' : 'penaltılarla', biz: T[0], onlar: T[1], formalar: [BF(), rkForma(rk)], goller: r.goller }), 'efsane-mac.png', 'Maçın skoru'); };
 let ekranP = null, sesEl = null; const ekranYükle = () => (ekranP ??= import('../kariyer/macekran.js').catch(e => { ekranP = null; throw e; }));
 async function maçaÇık(y = null) {
   /* iPhone sesi yalnız dokunuşun içinde açar */ sesEl ??= besteKutusu(); sesEl.onended = null; araSıfır(); if (d.ses) katAç(); sonraki(sesEl);
   const bk = el('div', { id: 'yk' }, oyunAdı(), el('b', {}, 'Maç yükleniyor'), el('i')); document.body.append(bk); let E; try { E = await ekranYükle(); } catch (e) { console.error(e); return bk.replaceChildren(el('b', {}, 'Maç yüklenemedi'), el('small', {}, 'İnternetini kontrol edip bir daha dene.'), el('button', { c: 'ana', onclick: () => bk.remove() }, 'Tamam')); } bk.remove();
-  if (y) { rk = RK(y.rk); kip = y.kip || 'baş'; Object.assign(d, { rk: y.rk, diz: y.diz, onbir: [...y.onbir], yedek: [...y.yedek], vakit: y.vakit }); kaydet(); }
-  const no = nolar(d.diz), rNo = nolar(rk.diz), kad = { rk: rk.id, kip, diz: d.diz, onbir: [...d.onbir], yedek: [...d.yedek], vakit: d.vakit }, yNo = k => 12 + kad.yedek.indexOf(k), girdi = new Set, K = kadroKur(rk.g - .6, zar(karma(rk.id))), RO = onBir(K, rk.diz), bizR = ['#0c8a45', '#121715'];
+  if (y) { rk = RK(y.rk); kip = y.kip || 'baş'; Object.assign(d, { rk: y.rk, diz: y.diz, onbir: [...y.onbir], yedek: [...y.yedek] }); if (!GECE[kip]) d.vakit = y.vakit; kaydet(); }
+  const no = nolar(d.diz), rNo = nolar(rk.diz), kad = { rk: rk.id, kip, diz: d.diz, onbir: [...d.onbir], yedek: [...d.yedek], vakit: vakitN() }, yNo = k => 12 + kad.yedek.indexOf(k), girdi = new Set, K = rk.bugün ? bugünKadro(rk.g, rk.diz) : kadroKur(rk.g - .6, zar(karma(rk.id))), RO = onBir(K, rk.diz), bizR = ['#0c8a45', '#121715'];
   const oyuncu = (k, m, no) => ({ no, m, g: güç(BUL.get(k), m), k, en: 100 }), [şort, çorap, kaleci] = rk.f;
   /* koreografi finalde her zaman, öteki maçların üçte birinde */ const koreo = y || kip == 'son' ? null : rk.final || Math.random() < .34 || window.KOREO_HEP ? (Math.random() * 1e6) | 0 : null;
   /* maçın sonu yavaş akar: kalan dakikalar seçilen süreye göre 75, 110 ya da 150 saniye sürer */ const sn = kip == 'son' && rk.son, devre = sn ? [75, 110, 150][d.süre - 1] * 45 / ((sn.bölüm > 2 ? 120 : 90) - sn.dk) : d.süre * 60 * .85;
   maçta = true; kr.hidden = true;
   E.maçEkranı({
     sahne: async c => { c.id = 'c'; const { MaziSahne } = await import('./macsahne.js'); return new MaziSahne(); },
-    ayar: { takım: [{ ad: 'Sakaryaspor', oyuncu: D_().map(([m], i) => oyuncu(d.onbir[i], m, no[i])), diz: d.diz, oyun: 'dengeli' }, { ad: rk.ad, oyuncu: DİZİLİŞ[rk.diz].map(([m], i) => ({ no: rNo[i], m, g: K[RO[i]].g * uyum(K[RO[i]], m), k: RO[i], en: 100 })), diz: rk.diz, oyun: 'dengeli' }], ev: 0, devre, zorluk: d.zorluk, sevinç: sevinçAl, eleme: !!rk.final || kip == 'kupa', tohum: (Math.random() * 1e9) | 0, vr: false, özel: rk.özel || null },
-    stat: { biz: true, vakit: d.vakit, koreo }, girişS: koreo != null ? 9.5 : 0, etiket: rk.tarihi ? (rk.final ? kupaY(rk).replace('Türkiye Kupası finali', 'Kupa finali') : rk.kupaAd) + ', ' + rk.yıl : sezonAd(rk.sezon) + ' sezonu', forma: Object.assign([{ r1: bizR[0], r2: bizR[1], desen: 1, şort: bizR[1], çorap: bizR[0], kaleci: '#e8b21a' }, { r1: rk.r1, r2: rk.r2, desen: rk.desen, şort, çorap, kaleci }], { hakem: '#23272b' }),
-    kısa: ['Sakarya', rk.kısa], kod: ['SAK', rk.kod], renk: [bizR, [rk.r1, rk.r2]], haritaR: uzak(rk.r1, '#0a3d1f') < 90 ? '#ffffff' : rk.r1, adı: k => BUL.get(k) || EFSANE[0], yan: d.yan, ders: !y && !Object.keys(d.son).length, vrYok: 'O yıllarda VAR yoktu',
+    ayar: { takım: [{ ad: 'Sakaryaspor', oyuncu: D_().map(([m], i) => oyuncu(d.onbir[i], m, no[i])), diz: d.diz, oyun: 'dengeli' }, { ad: rk.ad, oyuncu: DİZİLİŞ[rk.diz].map(([m], i) => ({ no: rk.bugün ? K[RO[i]].no : rNo[i], m, g: K[RO[i]].g * uyum(K[RO[i]], m), k: RO[i], en: 100 })), diz: rk.diz, oyun: 'dengeli' }], ev: 0, devre, zorluk: d.zorluk, sevinç: sevinçAl, eleme: !!rk.final || kip == 'kupa' || kip == 'avrupa', tohum: (Math.random() * 1e9) | 0, vr: false, özel: rk.özel || null },
+    stat: { biz: true, vakit: vakitN(), koreo, veda: kip == 'veda' }, girişS: koreo != null ? 9.5 : 0, etiket: rk.tarihi ? (rk.final ? kupaY(rk).replace('Türkiye Kupası finali', 'Kupa finali') : rk.kupaAd) + ', ' + rk.yıl : rk.etiket ? rk.etiket : sezonAd(rk.sezon) + ' sezonu', forma: Object.assign([{ r1: bizR[0], r2: bizR[1], desen: 1, şort: bizR[1], çorap: bizR[0], kaleci: '#e8b21a' }, { r1: rk.r1, r2: rk.r2, desen: rk.desen, şort, çorap, kaleci }], { hakem: '#23272b' }),
+    kısa: ['Sakarya', rk.kısa], kod: ['SAK', rk.kod], renk: [bizR, [rk.r1, rk.r2]], haritaR: uzak(rk.r1, '#0a3d1f') < 90 ? '#ffffff' : rk.r1, adı: k => BUL.get(k) || EFSANE[0], adıR: rk.bugün ? k => K[k] : null, yan: d.yan, ders: !y && !Object.keys(d.son).length, vrYok: 'O yıllarda VAR yoktu',
     ses: d.ses, düzey: DÜZEY, sesEl, sonraki, beste: n => BESTE[n]?.[1], haram: HARAM, üçlü, geriDüştü: araSıfır, sesDeğişti: v => { d.ses = v; kaydet(); },
     yedek: m => kad.yedek.filter(k => !girdi.has(k)).map(k => { const o = BUL.get(k); return { ...oyuncu(k, m || o.m, yNo(k)), asıl: o.m }; }).sort((a, b) => b.g - a.g), girdi: (çık, gir) => girdi.add(gir),
-    sakla: v => yaz(YARIM, { ...kad, ...v }), yarım: y ? { ...y, oy: true } : sn ? sonY() : null, tören: kip == 'kupa' && rk.final ? { ad: 'Kupa bizim!', alt: 'Türkiye Kupası 1988', düğme: 'Kupayı kaldır' } : null,
+    sakla: v => yaz(YARIM, { ...kad, ...v }), yarım: y ? { ...y, oy: true } : sn ? sonY() : null, tören: törenOku(), paylaş: skorPaylaş,
     bırak: { soru: 'Maç yarıda kalır, sonucu yazılmaz.', evet: 'Evet, maçtan çık', düğme: 'Maçtan çık' },
     bitti: r => { maçta = false; yaz(YARIM, null); kr.hidden = false; git(r && !r.yarım ? bitir(r) : 'kadro'); },
   });
 }
 
-window.KORU?.yer('efsane', () => ({ e: ekran, k: kip })); if (window.KORU?.dön) { const y = KORU.dön.y == 'efsane' && KORU.dön.v?.e; const k_ = KORU.dön.v?.k; KORU.dön = null; if (['kadro', 'dönem', 'tarih', 'maç', 'kupa', 'kartlar'].includes(y) && !yarımOku()) { ekran = y == 'maç' && !rk.tarihi ? 'ana' : y; if (k_ == 'son' && rk.son || k_ == 'kupa' && YOL[d.ky.i]?.id == rk.id) kip = k_; } } yarımOku(); if (yeniK.length) ekran = 'yeni'; çiz();
+ligE = ligEkranı({ d, koy, çiz, git, kaydet, düğ, seg, bş, ik, rkForma, BF, takımGüç, seçR, kupaKart: L => küçükF(...L) });
+window.KORU?.yer('efsane', () => ({ e: ekran, k: kip })); if (window.KORU?.dön) { const y = KORU.dön.y == 'efsane' && KORU.dön.v?.e; const k_ = KORU.dön.v?.k; KORU.dön = null; if (['kadro', 'dönem', 'tarih', 'maç', 'kupa', 'kartlar', 'avrupa', 'lig', 'ligler'].includes(y) && !yarımOku()) { ekran = y == 'maç' && !rk.tarihi ? 'ana' : y; if (k_ == 'son' && rk.son || k_ == 'kupa' && YOL[d.ky.i]?.id == rk.id || k_ == 'avrupa' && YOLA[d.ak.i]?.id == rk.id || k_ == 'lig' && ligE.sürüyor || k_ == 'veda' && rk.id == 'T|bay-17' || k_ == 'bugün' && rk.bugün) kip = k_; if (ekran == 'kadro' && kip == 'baş' && !rk.tarihi && !rk.sezon) ekran = 'ana'; } } yarımOku(); if (yeniK.length) ekran = 'yeni'; çiz();
 /* maçın dosyaları menüdeyken iner. Stat dosyaları çalıştırılmaz: tuval maç ekranıyla gelir */
 setTimeout(() => ekranYükle().then(() => { for (const f of ['temel', 'olcu', 'stat', 'pankart', 'cevre', 'agac', 'isik', 'son', 'gun', 'cephe', 'seyirci', 'koreo', 'macsahne']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: new URL(f + '.js', import.meta.url).href })); for (const f of ['insan.jpg', 'taraftar.webp']) new Image().src = new URL('../kariyer/' + f, import.meta.url).href; }).catch(() => {}), 900);
 if (window.TASLAK || new URLSearchParams(location.search).has('test')) window.me = { d, git, çiz, maçaÇık, nolar, enİyi, listeAç, takımGüç, bitir, get rk() { return rk; }, set rk(v) { rk = RK(v); }, get kip() { return kip; }, set kip(v) { kip = v; } };
