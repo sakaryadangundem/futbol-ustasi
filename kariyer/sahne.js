@@ -258,6 +258,10 @@ export class Sahne {
   }
   kamYaz(K) { const c = this.cam; c.position.set(K.x, K.y, K.z); c.up.set(0, 1, 0); c.lookAt(K.bx, K.by, K.bz); const n = K.yakın ?? .3; if (Math.abs(c.fov - K.fov) > .01 || Math.abs(c.near - n) > .02) { c.fov = K.fov; c.near = n; c.updateProjectionMatrix(); } }
 
+  /* n. oyuncunun, ayağından y metre yukarısının ekrandaki yeri: r = [soldan, üstten, derinlik], 0-1. Önce ekranHazır çağrılır */
+  ekranHazır() { this.cam.updateMatrixWorld(); }
+  ekran(n, y, r) { const A = this.H.A, i = n * 4, b = A[i + 3]; if (!b) return false; const q = (this.ekV ??= V(0, 0, 0)).set(A[i], A[i + 1] + y * b, A[i + 2]).project(this.cam); r[0] = q.x * .5 + .5; r[1] = .5 - q.y * .5; r[2] = q.z; return q.z < 1; }
+
   /* ---------- Çizim ---------- */
   çiz(mac, dt, { kip = 'oyun', işaret = true, tut = null, ara = 1, adım = 0 } = {}) {
     if (this.kop()) return; U.zaman.value = (U.zaman.value + dt) % 700; this.hakemlik(mac, dt, kip); this.hakem(mac, dt); const W = this.H.oku(mac, this.hak, ara, adım), t = mac.top; this.hkS && this.hkYaz(W, mac); const y = this.topY, at = t.px == null || Math.abs(t.x - t.px) + Math.abs(t.z - t.pz) > 1.5 ? 1 : ara; y[0] = lerp(t.px ?? t.x, t.x, at); y[1] = lerp(t.py ?? t.y, t.y, at); y[2] = lerp(t.pz ?? t.z, t.z, at); this.topE = !!(t.s && t.s.elde) || mac.faz == 'kur';
