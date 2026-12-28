@@ -12,8 +12,8 @@ service cloud.firestore {
     function sade(a) { return a.lower().replace('İ', 'i').replace('0', 'o').replace('1', 'i').replace('3', 'e').replace('4', 'a').replace('\u0307', ''); }
     function adTamam(a) {
       return a is string && a.size() > 0 && a.size() < 15 && a.trim() == a && a.matches('^[\\p{Latin}\\p{N}][\\p{Latin}\\p{N} ._-]*$')
-        && !sade(a).replace('[ ._-]', '').matches('(?i).*(orosp[uo]|s[iı]kt[iı]r|amc[iı]k|am[iı]nako[yd]|yarrak|yarra[gğ]|dalyara|g[öo]tver|g[öo]tlek|pezeven|kahpe|gavat|kaltak|sürtük|[sş]erefs[iı]z|yav[sş]ak|gerizekal|fuck|nigg|hitler).*|^(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)$')
-        && !sade(a).matches('(?i)^(.*[ ._-])?((s[iı]k[iı][mş]|s[iı]key|s[iı]ker|am[iı]na[skg]|amk|amq|yarak|piç|[iı]bne|pu[sş]t|ta[sş]{1,2}ak|fah[iı][sş]e|kerhane|pkk).*|(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)([ ._-].*)?)$');
+        && !sade(a).replace('[ ._-]', '').matches('(?i).*(orosp[uo]|s[iı]kt[iı]r|amc[iı]k|am[iı]nako[yd]|yarrak|yarra[gğ]|dalyara|g[öo]tver|g[öo]tlek|pezeven|kahpe|gavat|kaltak|sürtük|[sş]erefs[iı]z|yav[sş]ak|gerizekal|fuck|nigg|hitler|siken|anan[iı]n[iı]?(am|s[iı]k|g[öo]t)).*|^(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)$')
+        && !sade(a).matches('(?i)^(.*[ ._-])?((anan[iı]|s[iı]k[iı][mş]|s[iı]key|s[iı]ker|am[iı]na[skg]|amk|amq|yarak|piç|[iı]bne|pu[sş]t|ta[sş]{1,2}ak|fah[iı][sş]e|kerhane|pkk).*|(g[öo]t|oç|s[iı]k|am|mk|aq|naz[iı]|pic)([ ._-].*)?)$');
     }
     function kayit() {
       let d = request.resource.data;
@@ -37,15 +37,32 @@ service cloud.firestore {
         && (f.changedKeys().size() == 0 || e == y.yer && k[e] == y.ad)
         && (f.removedKeys().size() == 0 || e != y.yer);
     }
+    /* Yönetim paneli (yonetim/). Şifre burada yazmaz: panel şifreden bir anahtar türetir, aşağıdaki satırda onun özeti durur.
+       Özet boşken (@ işaretleri dururken) kimse yönetici olamaz. Özeti panelin kurulum ekranı yazar; yeni özet yayınlanınca eski girişler düşer. */
+    function ozet(s) { return s is string && hashing.sha256(s).toHexString().lower() == '@@OZET@@'; }
+    function yonetici() {
+      let y = /databases/$(db)/documents/yonetici/$(request.auth.uid);
+      return request.auth != null && exists(y) && ozet(get(y).data.s);
+    }
+    match /yonetici/{u} {
+      allow create, update: if request.auth != null && request.auth.uid == u && request.resource.data.keys().hasOnly(['s']) && ozet(request.resource.data.s);
+      allow delete: if request.auth != null && request.auth.uid == u;
+    }
+    /* panelden toplu eklenenler: {t, k:{'<blok>-<yer>':'ad'}}, yalnız yönetici görür */
+    match /ekli/{e} {
+      allow read, write: if yonetici();
+    }
     match /kisi/{u} {
       allow get: if request.auth != null && request.auth.uid == u;
+      allow get, list, update: if yonetici();
       allow create: if request.auth != null && request.auth.uid == u && kayit();
-      allow update: if request.auth != null && request.auth.uid == u && kayit() && eskiBos()
+      allow update: if request.auth != null && request.auth.uid == u && kayit() && eskiBos() && !('e' in resource.data)
         && request.time > resource.data.t + duration.value(3, 's');
     }
     match /koltuk/{b} {
       allow read: if true;
       allow create, update: if request.auth != null && koltukTamam(b);
+      allow create, update: if yonetici() && request.resource.data.keys().hasOnly(['k']) && request.resource.data.k is map;
     }
   }
 }

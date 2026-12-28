@@ -1,0 +1,8 @@
+# Dijital tribün yönetim paneli
+
+Adres: https://sakaryadangundem.github.io/futbol-ustasi/yonetim/ (oyundan bağlantı verilmez, arama motorlarına kapalı)
+
+- Yetki sayfada değil Firestore kurallarındadır (`../firebase/firestore.rules`, `yonetici()`). Depodaki dosyada `@@OZET@@` yer tutucudur ve öyle kalmalı: panelin kurulum ekranı şifreden türetilen anahtarın özetini yazıp kuralları kopyalatır, proje sahibi Firebase'e yapıştırır. `kur.sh` depodaki hâli yayınlar, yani panel girişini kapatır; sonra kurulum yeniden yapılır.
+- `panel.js` ekran ve işler, `isim.js` rastgele adlar, `koltuk.js` koltuk düzeninin özeti (stad.js'deki düzen değişirse yenilenir), `suzgec.js` ad süzgeci (stad.js ve kurallarla aynı kalmalı).
+- `ekli/{id}`: panelden eklenenler, `{t, b, k:{yer:ad}}`. Oyun okumaz; gerçek ziyaretçiden ayırmak ve topluca kaldırmak için. `kisi/{uid}.e`: engellenen kişinin adı.
+- `fb.js`, `fb.src.js`'den derlenir: `npx esbuild fb.src.js --bundle --format=esm --minify --target=safari15 --legal-comments=eof --outfile=fb.js` (npm: firebase 13).
