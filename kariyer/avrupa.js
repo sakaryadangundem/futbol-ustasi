@@ -1,6 +1,6 @@
-/* Sakaryaspor Kariyer: Avrupa kupaları. Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi. Ekrana hiçbir şey çizmez.
-   Kim nereye gider (TFF, 2026-27; UEFA'nın 2027-28 kontenjanı da aynı): lig birincisi Şampiyonlar Ligi'ne direkt, ikinci ön elemeye. Türkiye Kupası'nı alan Avrupa Ligi ön elemesine.
-   Kupayı alan ayrı bir takımsa 3. Avrupa Ligi, 4. Konferans Ligi ön elemesine; kupayı ilk dörtten biri aldıysa 5. de gider. Gerçekte iki, üç tur süren ön eleme burada tek eşleşmedir.
+/* Sakaryaspor Kariyer: Avrupa kupaları. Devler Ligi, Kıta Ligi, Keşif Ligi. Ekrana hiçbir şey çizmez.
+   Kim nereye gider (TFF, 2026-27; UEFA'nın 2027-28 kontenjanı da aynı): lig birincisi Devler Ligi'ne direkt, ikinci ön elemeye. Memleket Kupası'nı alan Kıta Ligi ön elemesine.
+   Kupayı alan ayrı bir takımsa 3. Kıta Ligi, 4. Keşif Ligi ön elemesine; kupayı ilk dörtten biri aldıysa 5. de gider. Gerçekte iki, üç tur süren ön eleme burada tek eşleşmedir.
    Ön elemede kalan bir alt kupaya düşer. Lig aşaması 36 takım, tek tablo: ilk 8 son 16'ya, 9-24 arası play-off'a. Sonrası çift maç, final tarafsız sahada tek maç.
    d.avr = { k: 'şl'|'al'|'kl', faz: 'ön'|'lig'|'po'|'16'|'8'|'4'|'f', n: fazın kaçıncı maçı, hafta: hangi lig haftasından önce, geç: [biten eşleşmeler], bitti: 'elendi'|'kazandı', şamp,
      lig aşaması: tk: [36 ad, çember sırası], ters, s: [[skorlar]…], sr: [sıra], yer
@@ -8,12 +8,12 @@
 import { BİZ, zar, zarla, çember, karıştır, tablo, hızlıMaç, güçOku, ligdekiler } from './lig.js';
 import { YABANCI, BÜYÜK5 } from './avtakim.js';
 
-const M = 1e6, YOK = 'Kocaelispor';
+const M = 1e6, YOK = 'Kocaeli Yeşil';
 /* kat: lig aşamasına katılma payı, g ve b: galibiyet ve beraberlik, ilk8, tur: o tura çıkma payı, kupa: şampiyonluk; milyon ₺ */
 export const AVR = {
-  şl: { ad: 'Şampiyonlar Ligi', maç: 8, kat: 130, g: 16, b: 5, ilk8: 25, tur: { 16: 35, 8: 45, 4: 55, f: 70 }, kupa: 90, ön: [81, 87], alt: 'al' },
-  al: { ad: 'Avrupa Ligi', maç: 8, kat: 50, g: 7, b: 2.3, ilk8: 10, tur: { 16: 12, 8: 16, 4: 22, f: 30 }, kupa: 40, ön: [76, 82], alt: 'kl' },
-  kl: { ad: 'Konferans Ligi', maç: 6, kat: 28, g: 4, b: 1.3, ilk8: 5, tur: { 16: 7, 8: 9, 4: 13, f: 20 }, kupa: 28, ön: [71, 78] },
+  şl: { ad: 'Devler Ligi', maç: 8, kat: 130, g: 16, b: 5, ilk8: 25, tur: { 16: 35, 8: 45, 4: 55, f: 70 }, kupa: 90, ön: [81, 87], alt: 'al' },
+  al: { ad: 'Kıta Ligi', maç: 8, kat: 50, g: 7, b: 2.3, ilk8: 10, tur: { 16: 12, 8: 16, 4: 22, f: 30 }, kupa: 40, ön: [76, 82], alt: 'kl' },
+  kl: { ad: 'Keşif Ligi', maç: 6, kat: 28, g: 4, b: 1.3, ilk8: 5, tur: { 16: 7, 8: 9, 4: 13, f: 20 }, kupa: 28, ön: [71, 78] },
 };
 export const FAZ = { ön: 'ön eleme', lig: 'lig aşaması', po: 'play-off', 16: 'son 16', 8: 'çeyrek final', 4: 'yarı final', f: 'final' };
 /* 34 haftalık lige göre haftalar; takvim gerçeğine yakın: ön eleme ağustosta, lig aşaması eylül-ocak, final mayısta */
@@ -22,7 +22,7 @@ const haftası = (d, faz, n) => Math.round(HAFTA[faz][n] * (d.haftalar.length - 
 const gir = (d, faz, n = 0) => { const v = d.avr; v.faz = faz; v.n = n; v.hafta = haftası(d, faz, n); };
 
 /* ---------- Kim gidiyor ---------- */
-/* Türkiye Kupası'nı alan. Biz almadıysak: finalde bizi yenen, yoksa Süper Lig'in güçlülerinden biri. Aynı sezonda hep aynı */
+/* Memleket Kupası'nı alan. Biz almadıysak: finalde bizi yenen, yoksa Zirve Ligi'nin güçlülerinden biri. Aynı sezonda hep aynı */
 export function kupaAlan(d) {
   const k = d.kupa, g = k?.geçmiş.at(-1); if (k?.bitti == 'kazandı') return BİZ; if (g?.tur == 5) return g.rakip;
   const r = zar(d.tohum * 31 + d.yıl); r(); return ligdekiler(d, 's').filter(t => t != BİZ && t != YOK).map(t => [t, d.takım[t].güç + r() * 15]).sort((a, b) => b[1] - a[1])[0][0];
@@ -35,7 +35,7 @@ export function avrHak(d) {
   for (const [t, k, ön] of L) { if (t == BİZ) { biz = { k, ön }; continue; } const q = !ön || r() < .55 ? k : AVR[k].alt; if (q && t != YOK) tr[q].push(t); }
   return { biz, tr, kupa };
 }
-/* Süper Lig'de sıranın götürdüğü kupa; tabloda renk için. Kupayı alanın yeri sezon sonunda belli olur */
+/* Zirve Ligi'nde sıranın götürdüğü kupa; tabloda renk için. Kupayı alanın yeri sezon sonunda belli olur */
 export const sıraKupa = y => (y <= 2 ? 'şl' : y == 3 ? 'al' : y == 4 ? 'kl' : null);
 
 /* ---------- Kura ---------- */

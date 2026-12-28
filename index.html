@@ -175,11 +175,11 @@ body:has(#bilet:not([hidden]) #bkart:not([hidden])) :is(#cik,#ses){visibility:hi
 <div id="balon" hidden role="status"></div>
 <div id="cbar" hidden><button class="main" id="cdavul">Davul çal</button><button class="ghost" id="cbeste">Beste seç</button><button class="ghost" id="cayril">Ayrıl</button></div>
 <div id="bilet" hidden role="dialog" aria-label="Bilet gişesi"><header><h2>Bilet gişesi</h2><button class="ghost" id="bkapa">Sıradan çık</button></header>
- <div id="gsor"><button data-v="Güney"><b>Güney kale</b><small>1965 yazılı taraf</small></button><button data-v="Kuzey"><b>Kuzey kale</b><small>Baklava amblemli taraf</small></button><button data-v="Batı"><b>Numaralı</b><small>Batı, ana bina tarafı</small></button><button data-v="Doğu"><b>Maraton</b><small>Doğu, SAKARYA yazılı</small></button></div>
- <div id="bkart"><div><img src="doku/logo.png" alt="" width="46" height="48"><p><b>Sakaryaspor</b><span id="bkt"></span></p></div><dl><div><dt>Blok</dt><dd id="bkb"></dd></div><div><dt>Sıra</dt><dd id="bks"></dd></div><div><dt>Koltuk</dt><dd id="bkk"></dd></div></dl></div>
+ <div id="gsor"><button data-v="Güney"><b>Güney kale</b><small>1965 yazılı taraf</small></button><button data-v="Kuzey"><b>Kuzey kale</b><small>Tamamı yeşil koltuklu taraf</small></button><button data-v="Batı"><b>Numaralı</b><small>Batı, ana bina tarafı</small></button><button data-v="Doğu"><b>Maraton</b><small>Doğu, SAKARYA yazılı</small></button></div>
+ <div id="bkart"><div><p><b>Maç günü bileti</b><span id="bkt"></span></p></div><dl><div><dt>Blok</dt><dd id="bkb"></dd></div><div><dt>Sıra</dt><dd id="bks"></dd></div><div><dt>Koltuk</dt><dd id="bkk"></dd></div></dl></div>
  <div id="balb"><button class="ghost" id="bgeriye">Başka tribün</button><button class="ghost" id="bbaşka">Başka koltuk</button><button class="main" id="bal">Bileti al</button></div><p id="bnot">Bu sitedeki gezinti için; gerçek maçta geçmez.</p></div>
 <div id="boya" hidden role="dialog" aria-label="Pankart boya">
- <header><h2>Pankart boya</h2><div class="seg" id="bsab"><button data-v="boga">Tatangalar</button><button data-v="logo">Sakaryaspor</button><button data-v="yazi">Kendi yazın</button></div><button class="ghost" id="bkapat">Kapat</button></header>
+ <header><h2>Pankart boya</h2><div class="seg" id="bsab"><button data-v="tatangalar">Tatangalar</button><button data-v="sakarya">Sakaryaspor</button><button data-v="yazi">Kendi yazın</button></div><button class="ghost" id="bkapat">Kapat</button></header>
  <form id="byaz" hidden><input id="byazi" maxlength="20" placeholder="Pankartına ne yazalım?" aria-label="Pankart yazısı" autocomplete="off"><button class="main">Çiz</button></form>
  <div id="byer"><canvas id="bc" aria-label="Boyanan pankart"></canvas><div id="bipu">Parmağınla boya, iki parmakla kaydır</div></div><canvas id="bm" aria-label="Pankartın tamamı"></canvas>
  <div id="balt"><div class="seg" id="barac"><button data-v="fırça">Fırça</button><button data-v="kova">Doldur</button></div>
@@ -192,7 +192,7 @@ body:has(#bilet:not([hidden]) #bkart:not([hidden])) :is(#cik,#ses){visibility:hi
 /* İlk ekran önce boyanır; iki bölümün de kullandığı three.js sonra arkadan indirilir, seçince beklenmez.
    window.OGR: öğreticiden "göster" ile gelindiyse nereden başlanacağı */
 const $=i=>document.getElementById(i),ilk=$('ilk'),aç=b=>{b.classList.add('aç');for(const x of ilk.querySelectorAll('button'))x.disabled=true},kapa=b=>{b.classList.remove('aç');for(const x of ilk.querySelectorAll('button'))x.disabled=false},öğret=()=>import('./ogretici.js');
-try{const d=JSON.parse(localStorage.getItem('sakaryaspor-kariyer'));if(d&&d.kadro&&d.kadro.length){$('ilkY').textContent=`${d.lig[0]=='2'?'2. Lig':d.lig=='1'?'1. Lig':'Süper Lig'}, ${d.aşama=='lig'?d.hafta+1+'. hafta':d.aşama=='po'?'play-off':'sezon sonu'}`;$('ilkY').hidden=false}}catch{}
+try{const d=JSON.parse(localStorage.getItem('futbolustasi-kariyer'));if(d&&d.kadro&&d.kadro.length){$('ilkY').textContent=`${d.lig[0]=='2'?'Anadolu Ligi':d.lig=='1'?'Yükseliş Ligi':'Zirve Ligi'}, ${d.aşama=='lig'?d.hafta+1+'. hafta':d.aşama=='po'?'play-off':'sezon sonu'}`;$('ilkY').hidden=false}}catch{}
 addEventListener('load',()=>setTimeout(()=>{for(const href of ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','kariyer/kariyer.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href}))},700));
 /* ---------- Koruma ----------
    Sayfa kendiliğinden yenilenirse (telefon belleği doldu ya da kaydırma sayfayı yeniledi) aynı yerden sürer. Kalınan yer birkaç saniyede bir yazılır; "İlk ekran" düğmesi siler */

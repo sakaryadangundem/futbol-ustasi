@@ -90,7 +90,7 @@ export function scoutBırak(d) { if (d.sc) { d.sc.sv = 0; delete d.sc.sor; } }
 export function scoutYenile(d) { const s = d.sc; if (!s?.sv) return false; const x = scoutÜcret(d, s.sv); if (d.kasa < x) return false; işlem(d, `Scout ekibi, ${s.sv} yıldız`, -x); s.bit = Math.max(s.bit, d.gün || 0) + YIL; delete s.sor; return true; }
 export function gençBul(d, r, sv, b = '') {
   const m = seçR(r, BÖLG[b] || BÖLG['']), or = { s: 78, 1: 70 }[d.lig] || 62, yaş = 16 + (r() * 4.2 | 0), g = Math.round(or - 9 + (yaş - 16) * 1.3 + r() * 4.5), tut = r() < tutma(sv) ? 1 : 0, pot = Math.min(95, Math.round(tut ? g + 14 + r() * 12 : g + 3 + r() * 5)), gör = tut ? pot : g + 13 + r() * 10, en = 11 - sv * 1.4, or_ = Math.round(gör + (r() - .5) * (10 - sv * 1.5));
-  const [ad, kısa] = uydurAd(r, new Set(d.kadro.map(o => o.ad))), T = Object.values(d.takım).filter(t => t.ad != BİZ && t.lig != 's' && t.ad != 'Kocaelispor'), p = { id: 's' + ++d.kimlik, ad, kısa, m, g, pot, yaş, tut, pa: [Math.max(g + 2, Math.round(or_ - en / 2)), Math.min(96, Math.round(or_ + en / 2))], t: seçR(r, T).ad, gün: d.gün || 0 };
+  const [ad, kısa] = uydurAd(r, new Set(d.kadro.map(o => o.ad))), T = Object.values(d.takım).filter(t => t.ad != BİZ && t.lig != 's' && t.ad != 'Kocaeli Yeşil'), p = { id: 's' + ++d.kimlik, ad, kısa, m, g, pot, yaş, tut, pa: [Math.max(g + 2, Math.round(or_ - en / 2)), Math.min(96, Math.round(or_ + en / 2))], t: seçR(r, T).ad, gün: d.gün || 0 };
   p.x = yuv(değer({ g, yaş, pot: g + 8 }) * (.55 + r() * .3) + 1e5); return p;
 }
 function scoutHafta(d, olay) {
@@ -102,8 +102,8 @@ function scoutHafta(d, olay) {
 }
 /* bulunan genç kadroya katılır */
 export function gençAl(d, p, boşNo) {
-  if (d.kasa < p.x) return 'para'; if (d.kadro.length >= EN_ÇOK) return 'yer'; işlem(d, `${p.ad} (scout, bonservis)`, -p.x); const aynı = d.kadro.some(o => o.kısa == p.kısa);
-  d.kadro.push({ id: p.id, ad: p.ad, kısa: aynı ? `${p.ad[0]}. ${p.kısa}` : p.kısa, no: boşNo(d), m: p.m, g: p.g, pot: p.pot, pa: p.pa, tut: p.tut, gz: d.gün || 0, gd: d.gün || 0, et: p.t, yaş: p.yaş, gel: 0, sez: 0, mrl: 85, en: 95, gol: 0, asist: 0, sarı: 0, ceza: 0 }); d.sc.L = d.sc.L.filter(q => q != p); return null;
+  if (d.kasa < p.x) return 'para'; if (d.kadro.length >= EN_ÇOK) return 'yer'; işlem(d, `${p.ad} (scout, bonservis)`, -p.x);
+  d.kadro.push({ id: p.id, ad: p.kısa, kısa: p.kısa, no: boşNo(d), m: p.m, g: p.g, pot: p.pot, pa: p.pa, tut: p.tut, gz: d.gün || 0, gd: d.gün || 0, et: p.t, yaş: p.yaş, gel: 0, sez: 0, mrl: 85, en: 95, gol: 0, asist: 0, sarı: 0, ceza: 0 }); d.sc.L = d.sc.L.filter(q => q != p); return null;
 }
 /* ekranda görünen potansiyel: scout gencinde aralık */
 export const potGör = o => (o.pa ? `${o.pa[0]}-${o.pa[1]}` : '' + o.pot);

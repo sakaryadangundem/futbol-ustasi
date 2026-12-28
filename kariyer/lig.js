@@ -5,58 +5,59 @@ import { avrMaç } from './avrupa.js';
 
 /* [ad, kısa ad, renk 1, renk 2, desen, güç]
    desen: 0 düz, 1 çubuklu, 2 yarım, 3 enine, 4 göğüs kuşağı, 5 çapraz.
-   Güç, 2026-27 sezonunun Aralık ayındaki puan ortalamasından tahmin edildi. Renklerin bir kısmı da tahmin. */
+   Uygulama sürümü: kulüp adı, arma ve logo yok. Takım, ilinin adını taşır; aynı ilden birden çok takım varsa renginin adı da eklenir.
+   Ad anahtardır (d.takım[ad]), iki takım aynı adı alamaz. Güçler oyunun kendi tahmini. */
 const KIRMIZI = [
   ['Sakaryaspor', 'SAK', '#0c8a45', '#121715', 1, 66],
-  ['52 Orduspor', 'ORD', '#5a2d91', '#ffffff', 0, 69],
-  ['24 Erzincanspor', 'ERZ', '#c8102e', '#111111', 1, 68],
-  ['Beyoğlu Yeni Çarşı', 'BYÇ', '#f2c200', '#1c1c1c', 4, 67],
-  ['Ankara Demirspor', 'ADS', '#1c4fa1', '#0d1b3e', 1, 66],
-  ['K.Maraş İstiklalspor', 'KİS', '#d3122a', '#ffffff', 0, 66],
-  ['Adana 01 FK', 'A01', '#ef7d00', '#ffffff', 0, 64],
-  ['Karacabey Belediyespor', 'KRC', '#1f9d55', '#ffffff', 3, 63],
-  ['Kütahyaspor', 'KTH', '#1b3c8c', '#ffffff', 1, 63],
-  ['1461 Trabzon', '146', '#7a1f3d', '#4aa3df', 1, 62],
-  ['Ankaragücü', 'ANG', '#f5c400', '#13235b', 2, 61],
-  ['Kırklarelispor', 'KIR', '#0f8f4d', '#ffffff', 0, 59],
-  ['12 Bingölspor', 'BİN', '#2a62b8', '#ffffff', 5, 59],
-  ['Fethiyespor', 'FET', '#1e56a8', '#ffffff', 3, 59],
-  ['İnegölspor', 'İNE', '#86152b', '#ffffff', 1, 56],
-  ['Serikspor', 'SER', '#16934a', '#f4d21f', 0, 55],
-  ['İskenderunspor', 'İSK', '#ee6b1a', '#1a4d9b', 2, 50],
+  ['Ordu Mor', 'ORM', '#5a2d91', '#ffffff', 0, 69],
+  ['Erzincan', 'ERC', '#c8102e', '#111111', 1, 68],
+  ['İstanbul Mavi', 'İMA', '#1c62b8', '#ffffff', 4, 67],
+  ['Ankara Mavi', 'AMA', '#1c4fa1', '#0d1b3e', 1, 66],
+  ['Kahramanmaraş', 'KMR', '#d3122a', '#ffffff', 0, 66],
+  ['Adana Sarı', 'ASA', '#f4c300', '#111111', 0, 64],
+  ['Bursa Yeşil Beyaz', 'BYB', '#1f9d55', '#ffffff', 3, 63],
+  ['Kütahya', 'KTH', '#1b3c8c', '#ffffff', 1, 63],
+  ['Trabzon Mavi', 'TMA', '#4aa3df', '#7a1f3d', 1, 62],
+  ['Ankara Sarı', 'ANS', '#f5c400', '#13235b', 2, 61],
+  ['Kırklareli', 'KIR', '#0f8f4d', '#ffffff', 0, 59],
+  ['Bingöl', 'BİN', '#2a62b8', '#ffffff', 5, 59],
+  ['Muğla Mavi', 'MMA', '#1e56a8', '#ffffff', 3, 59],
+  ['Bursa Bordo', 'BBO', '#86152b', '#ffffff', 1, 56],
+  ['Antalya Yeşil', 'AYE', '#16934a', '#f4d21f', 0, 55],
+  ['Hatay Turuncu', 'HTU', '#ee6b1a', '#1a4d9b', 2, 50],
 ];
 const BEYAZ = [
-  ['Elazığspor', 'ELZ', '#8c1531', '#ffffff', 1, 72], ['Muşspor', 'MUŞ', '#1f9d55', '#ffffff', 0, 70], ['Güzide Gebzespor', 'GEB', '#6b2c91', '#ffffff', 0, 70],
-  ['Şanlıurfaspor', 'ŞUR', '#1f9d55', '#f4d21f', 1, 68], ['Aliağa Futbol', 'ALİ', '#1c4fa1', '#ffffff', 0, 67], ['İnegöl Kafkasspor', 'İKS', '#1f9d55', '#ffffff', 0, 65],
-  ['Çorluspor 1947', 'ÇOR', '#c8102e', '#ffffff', 1, 63], ['Sebat Gençlikspor', 'SEB', '#c8102e', '#ffffff', 0, 62], ['68 Aksaray Belediyespor', 'AKS', '#1f9d55', '#ffffff', 0, 62],
-  ['Erbaaspor', 'ERB', '#1c4fa1', '#ffffff', 0, 62], ['Ankaraspor', 'ANK', '#1b3c8c', '#ffffff', 0, 61], ['Somaspor', 'SOM', '#111111', '#ffffff', 1, 59],
-  ['Isparta 32', 'ISP', '#c2185b', '#1f9d55', 1, 59], ['Menemen FK', 'MEN', '#f4c300', '#1b3c8c', 0, 59], ['Adana Demirspor', 'ADD', '#2f6fc4', '#14264f', 1, 58],
-  ['Kastamonuspor', 'KAS', '#c8102e', '#111111', 1, 53], ['Hatayspor', 'HAT', '#86152b', '#ffffff', 0, 52], ['Arnavutköy Belediyespor', 'ARN', '#1f9d55', '#ffffff', 0, 51],
+  ['Elazığ', 'ELZ', '#8c1531', '#ffffff', 1, 72], ['Muş', 'MUŞ', '#1f9d55', '#ffffff', 0, 70], ['Kocaeli Mor', 'KMO', '#6b2c91', '#ffffff', 0, 70],
+  ['Şanlıurfa', 'ŞUR', '#1f9d55', '#f4d21f', 1, 68], ['İzmir Mavi', 'İZM', '#1c4fa1', '#ffffff', 0, 67], ['Bursa Beyaz', 'BBE', '#ffffff', '#1f9d55', 0, 65],
+  ['Tekirdağ', 'TKR', '#c8102e', '#ffffff', 1, 63], ['Trabzon Kırmızı', 'TKI', '#c8102e', '#ffffff', 0, 62], ['Aksaray', 'AKS', '#1f9d55', '#ffffff', 0, 62],
+  ['Tokat Mavi', 'TMV', '#1c4fa1', '#ffffff', 0, 62], ['Ankara Lacivert', 'ALA', '#1b3c8c', '#ffffff', 0, 61], ['Manisa Beyaz', 'MBE', '#ffffff', '#111111', 1, 59],
+  ['Isparta', 'ISP', '#c2185b', '#1f9d55', 1, 59], ['İzmir Sarı', 'İZS', '#f4c300', '#1b3c8c', 0, 59], ['Adana Mavi', 'ADM', '#2f6fc4', '#14264f', 1, 58],
+  ['Kastamonu', 'KAS', '#c8102e', '#111111', 1, 53], ['Hatay Bordo', 'HBO', '#86152b', '#ffffff', 0, 52], ['İstanbul Yeşil', 'İYE', '#1f9d55', '#ffffff', 0, 51],
 ];
 const BİRİNCİ = [
-  ['Batman Petrolspor', 'BAT', '#c8102e', '#ffffff', 0, 77], ['Bursaspor', 'BUR', '#0f9a48', '#ffffff', 3, 77], ['Mardin 1969', 'MAR', '#c8102e', '#1c4fa1', 1, 75],
-  ['Antalyaspor', 'ANT', '#c8102e', '#ffffff', 0, 77], ['Kayserispor', 'KAY', '#c8102e', '#f4c300', 1, 77], ['Fatih Karagümrük', 'FKG', '#c8102e', '#111111', 1, 76],
-  ['Bodrumspor', 'BOD', '#1f9d55', '#ffffff', 0, 76], ['Esenler Erokspor', 'ERO', '#f4c300', '#1f9d55', 0, 75], ['Pendikspor', 'PEN', '#c8102e', '#ffffff', 0, 74],
-  ['Sivasspor', 'SİV', '#c8102e', '#ffffff', 1, 75], ['Iğdır FK', 'IĞD', '#1f9d55', '#ffffff', 0, 74], ['Bandırmaspor', 'BAN', '#86152b', '#ffffff', 0, 73],
-  ['Boluspor', 'BOL', '#c8102e', '#ffffff', 0, 72], ['Keçiörengücü', 'KEÇ', '#5a2d91', '#ffffff', 0, 72], ['Manisa FK', 'MAN', '#111111', '#ffffff', 1, 72],
-  ['Vanspor', 'VAN', '#c8102e', '#111111', 1, 72], ['Sarıyer', 'SAR', '#1b3c8c', '#ffffff', 0, 71], ['İstanbulspor', 'İST', '#f4c300', '#111111', 1, 71],
-  ['Ümraniyespor', 'ÜMR', '#c8102e', '#ffffff', 0, 70], ['Muğlaspor', 'MUĞ', '#1f9d55', '#ffffff', 0, 69],
+  ['Batman', 'BAT', '#c8102e', '#ffffff', 0, 77], ['Bursa Yeşil', 'BYE', '#0f9a48', '#ffffff', 3, 77], ['Mardin', 'MAR', '#c8102e', '#1c4fa1', 1, 75],
+  ['Antalya Kırmızı', 'AKI', '#c8102e', '#ffffff', 0, 77], ['Kayseri', 'KAY', '#c8102e', '#f4c300', 1, 77], ['İstanbul Kırmızı Siyah', 'İKS', '#c8102e', '#111111', 1, 76],
+  ['Muğla Yeşil', 'MYE', '#1f9d55', '#ffffff', 0, 76], ['İstanbul Sarı Yeşil', 'İSY', '#f4c300', '#1f9d55', 0, 75], ['İstanbul Kırmızı Beyaz', 'İKB', '#c8102e', '#ffffff', 0, 74],
+  ['Sivas', 'SİV', '#c8102e', '#ffffff', 1, 75], ['Iğdır', 'IĞD', '#1f9d55', '#ffffff', 0, 74], ['Balıkesir Bordo', 'BAB', '#86152b', '#ffffff', 0, 73],
+  ['Bolu', 'BOL', '#c8102e', '#ffffff', 0, 72], ['Ankara Mor', 'AMO', '#5a2d91', '#ffffff', 0, 72], ['Manisa Siyah', 'MSİ', '#111111', '#ffffff', 1, 72],
+  ['Van', 'VAN', '#c8102e', '#111111', 1, 72], ['İstanbul Lacivert Beyaz', 'İLB', '#1b3c8c', '#ffffff', 0, 71], ['İstanbul Sarı', 'İSA', '#f4c300', '#111111', 1, 71],
+  ['İstanbul Beyaz', 'İBE', '#ffffff', '#c8102e', 0, 70], ['Muğla Beyaz', 'MUB', '#ffffff', '#1f9d55', 0, 69],
 ];
 const SÜPER = [
-  ['Galatasaray', 'GS', '#a32638', '#fdb912', 2, 92], ['Fenerbahçe', 'FB', '#ffed00', '#163962', 1, 91], ['Beşiktaş', 'BJK', '#111111', '#ffffff', 1, 88], ['Trabzonspor', 'TS', '#7a1f3d', '#4aa3df', 1, 87],
-  ['Başakşehir', 'BAŞ', '#ef7d00', '#13235b', 0, 85], ['Samsunspor', 'SAM', '#c8102e', '#ffffff', 0, 84], ['Göztepe', 'GÖZ', '#f4c300', '#c8102e', 1, 83], ['Rizespor', 'RİZ', '#0f8f4d', '#1c4fa1', 1, 81],
-  ['Gaziantep FK', 'GFK', '#c8102e', '#111111', 1, 81], ['Konyaspor', 'KON', '#0f8f4d', '#ffffff', 0, 81], ['Alanyaspor', 'ALN', '#ef7d00', '#0f8f4d', 0, 81], ['Kocaelispor', 'KOC', '#0f8f4d', '#111111', 1, 81],
-  ['Kasımpaşa', 'KSM', '#1b3c8c', '#ffffff', 0, 80], ['Gençlerbirliği', 'GEN', '#c8102e', '#111111', 1, 80], ['Eyüpspor', 'EYP', '#6b2c91', '#f4c300', 0, 79], ['Çorum FK', 'ÇRM', '#c8102e', '#111111', 0, 79],
-  ['Erzurumspor', 'ERZ', '#1c4fa1', '#ffffff', 0, 79], ['Amedspor', 'AMD', '#0f8f4d', '#c8102e', 0, 79],
+  ['İstanbul Kırmızı', 'İKI', '#a32638', '#fdb912', 2, 92], ['İstanbul Lacivert', 'İLA', '#163962', '#ffed00', 1, 91], ['İstanbul Siyah', 'İSİ', '#111111', '#ffffff', 1, 88], ['Trabzon Bordo', 'TBO', '#7a1f3d', '#4aa3df', 1, 87],
+  ['İstanbul Turuncu', 'İTU', '#ef7d00', '#13235b', 0, 85], ['Samsun', 'SAM', '#c8102e', '#ffffff', 0, 84], ['İzmir Kırmızı', 'İZK', '#c8102e', '#f4c300', 1, 83], ['Rize Yeşil', 'RYE', '#0f8f4d', '#1c4fa1', 1, 81],
+  ['Gaziantep', 'GAZ', '#c8102e', '#111111', 1, 81], ['Konya', 'KON', '#0f8f4d', '#ffffff', 0, 81], ['Antalya Turuncu', 'ATU', '#ef7d00', '#0f8f4d', 0, 81], ['Kocaeli Yeşil', 'KYE', '#0f8f4d', '#111111', 1, 81],
+  ['İstanbul Mavi Beyaz', 'İMB', '#1b3c8c', '#ffffff', 0, 80], ['Ankara Kırmızı', 'AKR', '#c8102e', '#111111', 1, 80], ['İstanbul Mor', 'İMO', '#6b2c91', '#f4c300', 0, 79], ['Çorum', 'ÇRM', '#c8102e', '#111111', 0, 79],
+  ['Erzurum', 'EZM', '#1c4fa1', '#ffffff', 0, 79], ['Diyarbakır', 'DYB', '#0f8f4d', '#c8102e', 0, 79],
 ];
 const ÜÇÜNCÜ = [
-  ['Eskişehirspor', 'ESK', '#c8102e', '#111111', 1, 59], ['Altay', 'ALT', '#111111', '#ffffff', 1, 58], ['Karşıyaka', 'KSK', '#0f8f4d', '#c8102e', 1, 59], ['Adanaspor', 'ADA', '#ef7d00', '#ffffff', 0, 57],
-  ['Balıkesirspor', 'BAL', '#c8102e', '#ffffff', 0, 57], ['Yeni Malatyaspor', 'YMS', '#111111', '#f4c300', 1, 56], ['Zonguldakspor', 'ZON', '#c8102e', '#1b3c8c', 1, 57], ['Düzcespor', 'DÜZ', '#c8102e', '#1c4fa1', 0, 57],
-  ['Orduspor 1967', 'O67', '#5a2d91', '#ffffff', 1, 57], ['Bucaspor 1928', 'BUC', '#f4c300', '#13235b', 0, 57], ['Uşakspor', 'UŞK', '#c8102e', '#111111', 1, 55], ['Pazarspor', 'PAZ', '#1c4fa1', '#ffffff', 0, 55],
-  ['Diyarbekirspor', 'DYB', '#c8102e', '#0f8f4d', 1, 56], ['Yeni Mersin İdmanyurdu', 'MİY', '#c8102e', '#1b3c8c', 1, 57], ['Tokat Belediyespor', 'TOK', '#c8102e', '#ffffff', 0, 55], ['Karaman FK', 'KRM', '#1c4fa1', '#f4c300', 0, 56],
-  ['Yalova FK 77', 'YAL', '#0f8f4d', '#ffffff', 0, 55], ['Kırşehir Futbol', 'KRŞ', '#0f8f4d', '#ffffff', 1, 55], ['Osmaniyespor', 'OSM', '#f4c300', '#111111', 0, 54], ['Denizli İdmanyurdu', 'DİY', '#0f8f4d', '#111111', 0, 55],
+  ['Eskişehir', 'ESK', '#c8102e', '#111111', 1, 59], ['İzmir Siyah', 'İSH', '#111111', '#ffffff', 1, 58], ['İzmir Yeşil', 'İZY', '#0f8f4d', '#c8102e', 1, 59], ['Adana Turuncu', 'ATR', '#ef7d00', '#ffffff', 0, 57],
+  ['Balıkesir Kırmızı', 'BKI', '#c8102e', '#ffffff', 0, 57], ['Malatya', 'MAL', '#111111', '#f4c300', 1, 56], ['Zonguldak', 'ZON', '#c8102e', '#1b3c8c', 1, 57], ['Düzce', 'DÜZ', '#c8102e', '#1c4fa1', 0, 57],
+  ['Ordu Beyaz', 'ORB', '#ffffff', '#5a2d91', 1, 57], ['İzmir Lacivert', 'İZL', '#13235b', '#f4c300', 0, 57], ['Uşak', 'UŞK', '#c8102e', '#111111', 1, 55], ['Rize Mavi', 'RMA', '#1c4fa1', '#ffffff', 0, 55],
+  ['Diyarbakır Kırmızı', 'DKI', '#c8102e', '#0f8f4d', 1, 56], ['Mersin', 'MER', '#c8102e', '#1b3c8c', 1, 57], ['Tokat Kırmızı', 'TOK', '#c8102e', '#ffffff', 0, 55], ['Karaman', 'KRM', '#1c4fa1', '#f4c300', 0, 56],
+  ['Yalova', 'YAL', '#0f8f4d', '#ffffff', 0, 55], ['Kırşehir', 'KRŞ', '#0f8f4d', '#ffffff', 1, 55], ['Osmaniye', 'OSM', '#f4c300', '#111111', 0, 54], ['Denizli', 'DNZ', '#0f8f4d', '#111111', 0, 55],
 ];
-/* Reytingler (kullanıcı, 25 Aralık 2026): ölçü Sakaryaspor. İlk 11'i 65-70, yedekleri 55-65; Kırmızı Grup'un 6. kadrosu. Takımlar arasındaki sıra puan ortalamasından. */
+/* Reytingler (kullanıcı, 25 Aralık 2026): ölçü Sakaryaspor. İlk 11'i 65-70, yedekleri 55-65; Ay Grubu'nun 6. kadrosu. Takımlar arasındaki sıra puan ortalamasından. */
 const reyting = (g, lig) => Math.round((lig == 's' ? 78 + (g - 79) * .78 : lig == '1' ? 71 + (g - 69) * .8 : lig == '3' ? g + 1 : 56 + (g - 50) * .81) * 10) / 10;
 const TABAN = { 3: 57, '2k': 65, '2b': 65, 1: 74, s: 81 };
 const yap = (l, lig) => l.map(([ad, kısa, r1, r2, desen, güç]) => ({ ad, kısa, r1, r2, desen, güç: reyting(güç, lig), lig }));
@@ -67,10 +68,10 @@ export const takımOku = (d, ad) => d.takım[ad] || YABANCI[ad];
 
 /* Kurallar TFF'nin 2026-27 statülerinden: direkt çıkan, play-off'a giren, düşen */
 export const LİG = {
-  '2k': { ad: '2. Lig Kırmızı Grup', kısa: '2. Lig', direkt: 1, po: [2, 5], düşen: 3, üst: '1', üstAd: '1. Lig', altAd: '3. Lig' },
-  '2b': { ad: '2. Lig Beyaz Grup', kısa: '2. Lig', direkt: 1, po: [2, 5], düşen: 3, üst: '1', üstAd: '1. Lig', altAd: '3. Lig' },
-  '1': { ad: '1. Lig', kısa: '1. Lig', direkt: 2, po: [3, 7], düşen: 4, üst: 's', üstAd: 'Süper Lig', altAd: '2. Lig' },
-  's': { ad: 'Süper Lig', kısa: 'Süper Lig', direkt: 0, po: null, düşen: 3, altAd: '1. Lig' },
+  '2k': { ad: 'Anadolu Ligi, Ay Grubu', kısa: 'Anadolu Ligi', direkt: 1, po: [2, 5], düşen: 3, üst: '1', üstAd: 'Yükseliş Ligi', altAd: 'Umut Ligi' },
+  '2b': { ad: 'Anadolu Ligi, Yıldız Grubu', kısa: 'Anadolu Ligi', direkt: 1, po: [2, 5], düşen: 3, üst: '1', üstAd: 'Yükseliş Ligi', altAd: 'Umut Ligi' },
+  '1': { ad: 'Yükseliş Ligi', kısa: 'Yükseliş Ligi', direkt: 2, po: [3, 7], düşen: 4, üst: 's', üstAd: 'Zirve Ligi', altAd: 'Anadolu Ligi' },
+  's': { ad: 'Zirve Ligi', kısa: 'Zirve Ligi', direkt: 0, po: null, düşen: 3, altAd: 'Yükseliş Ligi' },
 };
 /* 17 takımlı grupta 16. ve 17. düşer */
 export const düşenSayı = (lig, n) => (lig[0] == '2' && n < 18 ? n - 15 : LİG[lig].düşen);
@@ -100,13 +101,13 @@ export const zar = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ 
 const sınır = (x, a, b) => Math.min(b, Math.max(a, x));
 export const karıştır = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* ---------- Sakaryaspor kadrosu: Maçkolik, 24 Aralık 2026. İlk 11 bu sezon en çok ilk 11 çıkanlar.
+/* ---------- Sakaryaspor kadrosu: yalnız soyadlar (kullanıcı, 27 Aralık 2026), ilk adlar oyunun hiçbir yerinde yazmaz.
    [ad, kısa ad, mevki, forma no, yaş, reyting, potansiyel]. Reytingler ve potansiyeller oyunun kendi tahmini. ---------- */
 const KADRO = [
-  ['Göktuğ Baytekin', 'Baytekin', 'KL', 1, 22, 66, 77], ['Salih Sarıkaya', 'Sarıkaya', 'SĞB', 17, 29, 66, 67], ['Yalçın Kılınç', 'Kılınç', 'STP', 4, 38, 67, 67], ['Evren Korkmaz', 'Korkmaz', 'STP', 23, 30, 67, 68], ['Muhammet Çakı', 'Çakı', 'SLB', 3, 27, 67, 70],
-  ['Barış Sağır', 'Sağır', 'DOS', 94, 32, 67, 68], ['Serkan Odabaşoğlu', 'Odabaşoğlu', 'DOS', 5, 32, 67, 68], ['Hakkı Türker', 'Türker', 'OOS', 14, 27, 69, 72], ['İlhan Depe', 'Depe', 'SĞK', 11, 34, 69, 69], ['Kerim Frei', 'Frei', 'SLK', 10, 33, 69, 69], ['Berk İsmail Ünsal', 'Ünsal', 'SF', 9, 32, 70, 70],
-  ['İbrahim Demir', 'İ. Demir', 'KL', 13, 31, 60, 61], ['Ayberk Açıkgöz', 'A. Açıkgöz', 'SĞB', 77, 20, 57, 73], ['Gökhan Akkan', 'Akkan', 'STP', 33, 28, 65, 67], ['Özgür Çoban', 'Çoban', 'STP', 28, 20, 57, 74], ['Abdülkerim Canlı', 'Canlı', 'DOS', 16, 29, 63, 65], ['Muhammet Özbaskıcı', 'Özbaskıcı', 'OS', 20, 21, 63, 75], ['Mert Akoğlu', 'Akoğlu', 'OS', 44, 22, 61, 72],
-  ['Mertcan Açıkgöz', 'M. Açıkgöz', 'SĞK', 37, 27, 65, 68], ['Yasin Eratilla', 'Eratilla', 'SĞK', 22, 23, 63, 72], ['Hasan Bilal', 'Bilal', 'SLK', 18, 29, 64, 66], ['Uğur Can', 'Can', 'SF', 7, 31, 65, 66], ['Erdem Dağlı', 'Dağlı', 'SF', 19, 19, 56, 75], ['Yunus Emre Tekerci', 'Tekerci', 'SF', 45, 19, 55, 73],
+  ['Baytekin', 'Baytekin', 'KL', 1, 22, 66, 77], ['Sarıkaya', 'Sarıkaya', 'SĞB', 17, 29, 66, 67], ['Kılınç', 'Kılınç', 'STP', 4, 38, 67, 67], ['Korkmaz', 'Korkmaz', 'STP', 23, 30, 67, 68], ['Çakı', 'Çakı', 'SLB', 3, 27, 67, 70],
+  ['Sağır', 'Sağır', 'DOS', 94, 32, 67, 68], ['Odabaşoğlu', 'Odabaşoğlu', 'DOS', 5, 32, 67, 68], ['Türker', 'Türker', 'OOS', 14, 27, 69, 72], ['Depe', 'Depe', 'SĞK', 11, 34, 69, 69], ['Frei', 'Frei', 'SLK', 10, 33, 69, 69], ['Ünsal', 'Ünsal', 'SF', 9, 32, 70, 70],
+  ['Demir', 'Demir', 'KL', 13, 31, 60, 61], ['Açıkgöz', 'Açıkgöz', 'SĞB', 77, 20, 57, 73], ['Akkan', 'Akkan', 'STP', 33, 28, 65, 67], ['Çoban', 'Çoban', 'STP', 28, 20, 57, 74], ['Canlı', 'Canlı', 'DOS', 16, 29, 63, 65], ['Özbaskıcı', 'Özbaskıcı', 'OS', 20, 21, 63, 75], ['Akoğlu', 'Akoğlu', 'OS', 44, 22, 61, 72],
+  ['Açıkgöz', 'Açıkgöz', 'SĞK', 37, 27, 65, 68], ['Eratilla', 'Eratilla', 'SĞK', 22, 23, 63, 72], ['Bilal', 'Bilal', 'SLK', 18, 29, 64, 66], ['Can', 'Can', 'SF', 7, 31, 65, 66], ['Dağlı', 'Dağlı', 'SF', 19, 19, 56, 75], ['Tekerci', 'Tekerci', 'SF', 45, 19, 55, 73],
 ];
 export const bizimKadro = () => KADRO.map(([ad, kısa, m, no, yaş, g, pot]) => ({ id: 'k' + no, ad, kısa, no, m, g, pot, yaş, gel: 0, sez: 0, mrl: 70, en: 100, gol: 0, asist: 0, sarı: 0, ceza: 0 }));
 
@@ -178,13 +179,9 @@ export function yeniKariyer(tohum = Date.now() & 0x7fffffff) {
 }
 const takımlar = d => { for (const [l, k] of [[KIRMIZI, '2k'], [BEYAZ, '2b'], [BİRİNCİ, '1'], [SÜPER, 's'], [ÜÇÜNCÜ, '3']]) for (const t of yap(l, k)) d.takım[t.ad] = t; };
 const paraKur = d => Object.assign(d, { kasa: 20e6, işlem: [], gelen: [], olay: null, haber: [], havuz: [], havuzH: -1, kimlik: 100 });
-/* eski kayıtlar. 1: isimsiz kadro. 2: 74-88 arası reytingler; sezon, puan durumu ve gelişim kalır, ölçü değişir */
+/* kayıttan dönüş: kupada çekilmemesi gereken rakip kaldıysa yeniden çekilir */
 export function kayıtYenile(d) {
-  d.zorluk = { kolay: 'amatör', normal: 'pro', zor: 'dünya' }[d.zorluk] || d.zorluk; delete d.puan; /* 1.1'den önce üç zorluk ve antrenman puanı vardı */
-  if (d.v >= 3) { const k = d.kupa; if (k && !k.bitti && k.rakip == KUPADA_YOK) { const h = k.hafta; kupaÇek(d); if (h >= d.hafta) k.hafta = h; } return d; } const eski = d.kadro, ek = {}; for (const o of eski) (ek[o.m] ??= []).push(o); const ESKİ = { 'Göktuğ Baytekin': 82, 'Yalçın Kılınç': 84, 'Hakkı Türker': 85, 'İlhan Depe': 86, 'Kerim Frei': 86, 'Berk İsmail Ünsal': 88 };
-  const yeni = {}; takımlar({ takım: yeni }); for (const t of Object.values(d.takım)) { const y = yeni[t.ad]; if (y) t.güç = t.lig == y.lig ? y.güç : TABAN[t.lig] + (y.güç - TABAN[y.lig]) * .6; }
-  d.kadro = bizimKadro().map(o => { const e = d.v == 1 ? ek[o.m]?.shift() : eski.find(q => q.ad == o.ad); if (!e) return o; const art = d.v == 2 && ESKİ[o.ad] ? sınır(e.g - ESKİ[o.ad], 0, 8) : Math.min(4, d.geçmiş.length * 2); return { ...o, yaş: Math.max(o.yaş, e.yaş || 0), gol: e.gol, asist: e.asist, sarı: e.sarı, ceza: e.ceza || 0, en: e.en, g: o.g + art, pot: Math.max(o.pot, o.g + art) }; });
-  if (!DİZİLİŞ[d.diz]) d.diz = '4-2-3-1'; d.onbir = onBir(d.kadro, d.diz); paraKur(d); d.kasa += d.geçmiş.length * 6e6; if (d.aşama == 'lig') kupaKur(d); d.v = 3; return d;
+  const k = d.kupa; if (k && !k.bitti && k.rakip == KUPADA_YOK) { const h = k.hafta; kupaÇek(d); if (h >= d.hafta) k.hafta = h; } return d;
 }
 /* her çağrıda yeni tohum: kayıttan dönünce sıra bozulmaz */
 export const zarla = d => zar((d.tohum + 7919 * ++d.sayaç) | 0);
@@ -200,7 +197,7 @@ export const bizimMaç = (d, h = d.hafta) => { const H = d.haftalar[h]; return H
 export const güçOku = (d, ad) => (ad == BİZ ? kadroGüç(d.kadro, d.onbir, d.diz) : takımOku(d, ad).güç);
 
 const avrVar = d => d.avr && !d.avr.bitti && d.avr.hafta === d.hafta;
-/* sıradaki maç: {ev, dep, ad, bay, tarafsız, ilk, eleme, kupa: Türkiye Kupası, avr: Avrupa} */
+/* sıradaki maç: {ev, dep, ad, bay, tarafsız, ilk, eleme, kupa: Memleket Kupası, avr: Avrupa} */
 export function sıradaki(d) {
   if (d.aşama == 'lig') { if (d.kupa?.hafta === d.hafta) return kupaMaç(d); if (avrVar(d)) return avrMaç(d); const i = bizimMaç(d); if (i < 0) return { bay: true }; const [ev, dep] = d.haftalar[d.hafta][i]; return { ev, dep, ad: `${d.hafta + 1}. hafta` }; }
   if (d.aşama == 'po') { const m = d.po.maç; return m ? { ...m } : null; }
@@ -213,7 +210,7 @@ export const maçTarihi = (d, s) => { const t = tarih(d); t.setDate(t.getDate() 
 export const kışMı = (d, h) => [11, 0, 1].includes(tarih(d, h).getMonth());
 /* kar yalnız aralık, ocak ve şubatta yağar; aynı maçta hep aynı hava. yağ: yağış, ört: başta yerdeki kar, dur: oyunun temizlik için durduğu dakika */
 export function karMı(d, s) { if (s.kar) return s.kar; if (d.aşama == 'po' || !kışMı(d)) return null; const r = zar(d.yıl * 971 + d.hafta * 57 + (s.kupa ? 13 : s.avr ? 29 : 0) + [...s.ev + s.dep].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); r(); if (r() > .45) return null; const a = r(); return a < .4 ? { yağ: 1, ört: .3, dur: 16 + (r() * 50 | 0) } : { yağ: .3 + a * .35, ört: .08 + r() * .12, dur: 0 }; }
-/* VAR 1. Lig'de, Süper Lig'de ve kupada çeyrek finalden sonra var; 2. Lig'de yok */
+/* VAR Yükseliş Ligi'nde, Zirve Ligi'nde ve kupada çeyrek finalden sonra var; Anadolu Ligi'nde yok */
 export const VARmı = (d, s) => s.vr ?? (s.avr ? true : s.kupa ? d.kupa.tur >= 3 : d.lig[0] != '2');
 
 /* haftayı bitir: bizim skor verilir, ötekiler hesaplanır */
@@ -260,8 +257,8 @@ export function golDağıt(d, n) {
 }
 
 /* ---------- Play-off ----------
-   2. Lig: 2-5 ve 3-4 çift maç (ilk maç alt sıradakinin sahasında), sonra tarafsız sahada tek final.
-   1. Lig: 4-7 ve 5-6 tek maç, kazananlar çift maç, sonra 3. ile tarafsız sahada tek final. */
+   Anadolu Ligi: 2-5 ve 3-4 çift maç (ilk maç alt sıradakinin sahasında), sonra tarafsız sahada tek final.
+   Yükseliş Ligi: 4-7 ve 5-6 tek maç, kazananlar çift maç, sonra 3. ile tarafsız sahada tek final. */
 function ligBitti(d) {
   const s = durum(d).map(x => x.t), k = LİG[d.lig], yer = s.indexOf(BİZ) + 1; d.sıra = s; d.yer = yer;
   if (k.po && yer >= k.po[0] && yer <= k.po[1]) { d.aşama = 'po'; poKur(d); } else { d.aşama = 'bitti'; }
@@ -275,7 +272,7 @@ function poKur(d) {
   else d.po.eş = [[s[1], s[4]], [s[2], s[3]]];
   poMaç(d);
 }
-/* bizim olmadığımız eşleşmeleri çöz; 1. Lig'de 3. isek finale kadar hepsini */
+/* bizim olmadığımız eşleşmeleri çöz; Yükseliş Ligi'nde 3. isek finale kadar hepsini */
 function poÖteki(d, tur) {
   const r = zarla(d), k = d.po.eş.map(([a, b]) => poKazanan(d, a, b, r, turlar(d)[tur].çift, tur));
   if (tur == 0) { d.po.eş = [k.sort((x, y) => d.sıra.indexOf(x) - d.sıra.indexOf(y))]; return null; } return k[0];
@@ -318,7 +315,7 @@ export function sezonKapat(d) {
   const inen = S[1].slice(-4); karıştır(inen, r).forEach((t, i) => (yeni[t] = i % 2 ? '2b' : '2k'));
   for (const l of ['2k', '2b']) { yeni[S[l][0]] = '1'; yeni[poK(l)] = '1'; const m = S[l].length; for (const t of S[l].slice(m - düşenSayı(l, m))) yeni[t] = '3'; }
   for (const [t, l] of Object.entries(yeni)) { const T = d.takım[t], v = { 3: 0, '2k': 1, '2b': 1, 1: 2, s: 3 }; T.güç += v[l] > v[T.lig] ? 5 : -5; T.lig = l; }
-  /* 2. Lig grupları 18'e tamamlanır */
+  /* Anadolu Ligi grupları 18'e tamamlanır */
   const havuz = karıştır(ligdekiler(d, '3').filter(t => !yeni[t]), r);
   for (const l of ['2k', '2b']) while (ligdekiler(d, l).length < 18 && havuz.length) { const t = d.takım[havuz.pop()]; t.lig = l; t.güç += 3; }
   for (const t of Object.values(d.takım)) if (t.ad != BİZ) { const taban = TABAN[t.lig]; t.güç = Math.round((t.güç * .82 + taban * .18 + (r() * 6 - 3)) * 10) / 10; }
@@ -333,17 +330,17 @@ export function sezonKapat(d) {
 export function boşNo(d) { const S = new Set(d.kadro.map(o => o.no)); for (const n of [2, 6, 8, 12, 15, 21, 24, 25, 26, 27, 29, 30, 34, 35, 36, 38, 39, 40, 41, 42, 43, 46, 47, 48, 49, 50, 52, 54, 55, 57, 61, 66, 67, 70, 72, 76, 80, 88, 90, 99]) if (!S.has(n)) return n; let n = 56; while (S.has(n)) n++; return n; }
 export function altyapı(d, r = zarla(d)) { const ek = m => { const no = boşNo(d), g = Math.round(TABAN[d.takım[BİZ].lig] - 11 + r() * 5); d.kadro.push({ id: 'g' + ++d.kimlik, ad: 'Altyapıdan genç', kısa: `${no} numara`, no, m, g, pot: Math.round(g + 12 + r() * 9), yaş: 17 + (r() * 3 | 0), gel: 0, sez: 0, mrl: 75, en: 100, gol: 0, asist: 0, sarı: 0, ceza: 0 }); }; while (d.kadro.filter(o => o.m == 'KL').length < 2) ek('KL'); const M = ['STP', 'OS', 'SF', 'SĞB', 'SLB', 'DOS', 'SĞK', 'SLK']; let i = 0; while (d.kadro.length < 18) ek(M[i++ % 8]); }
 
-/* ---------- Türkiye Kupası: tek maçlı turlar, hafta arasında. ----------
+/* ---------- Memleket Kupası: tek maçlı turlar, hafta arasında. ----------
    Büyük takımlar kupaya yedek ağırlıklı çıkar: aradaki güç farkının yarısı sayılır. */
 export const KUPA = [['son 64', 3, 1e6], ['son 32', 8, 1.5e6], ['son 16', 13, 2.5e6], ['çeyrek final', 19, 4e6], ['yarı final', 24, 7e6], ['final', 29, 15e6]];
 export function kupaKur(d) { d.kupa = { tur: 0, geçmiş: [] }; kupaÇek(d); }
-/* Kocaelispor kupada çekilmez (kullanıcı, 25 Aralık 2026) */
-const KUPADA_YOK = 'Kocaelispor';
+/* Kocaeli Yeşil kupada çekilmez (kullanıcı, 25 Aralık 2026) */
+const KUPADA_YOK = 'Kocaeli Yeşil';
 function kupaÇek(d) {
   const k = d.kupa, r = zarla(d), L = Object.values(d.takım).filter(t => t.lig != d.lig && t.lig != '3' && t.ad != BİZ && t.ad != KUPADA_YOK), S = L.filter(t => !k.geçmiş.some(g => g.rakip == t.ad)).sort((a, b) => a.güç - b.güç), i = Math.min(S.length - 1, (S.length * sınır(.2 + k.tur * .13 + r() * .35, 0, .999)) | 0);
   k.rakip = S[i].ad; k.ev = r() < .5; k.hafta = Math.min(Math.max(KUPA[k.tur][1], d.hafta + 2), d.haftalar.length - 2);
 }
-function kupaMaç(d) { const k = d.kupa, son = k.tur == KUPA.length - 1, a = güçOku(d, BİZ), b = d.takım[k.rakip].güç; return { ev: k.ev ? BİZ : k.rakip, dep: k.ev ? k.rakip : BİZ, ad: 'Türkiye Kupası, ' + KUPA[k.tur][0], eleme: 1, kupa: 1, tarafsız: son, güçR: b > a ? a + (b - a) * .5 : b }; }
+function kupaMaç(d) { const k = d.kupa, son = k.tur == KUPA.length - 1, a = güçOku(d, BİZ), b = d.takım[k.rakip].güç; return { ev: k.ev ? BİZ : k.rakip, dep: k.ev ? k.rakip : BİZ, ad: 'Memleket Kupası, ' + KUPA[k.tur][0], eleme: 1, kupa: 1, tarafsız: son, güçR: b > a ? a + (b - a) * .5 : b }; }
 /* skor: [ev, dep]; pen: penaltılarda ev sahibi kazandı mı */
 export function kupaBitir(d, skor, pen = null) { const k = d.kupa, [a, b] = k.ev ? skor : [skor[1], skor[0]], geç = a == b ? (pen == null ? false : pen == k.ev) : a > b; k.geçmiş.push({ tur: k.tur, rakip: k.rakip, a, b, pen: a == b, geç }); k.hafta = -1; if (!geç) k.bitti = 'elendi'; else if (k.tur == KUPA.length - 1) k.bitti = 'kazandı'; else { k.tur++; kupaÇek(d); } return geç; }
 

@@ -6,7 +6,7 @@ import { uygula, OLAYLAR } from './olay.js';
 import { para, ÖLÇÜ, EN_AZ, yabancıSerbest } from './pazar.js';
 import { scoutYenile, scoutBırak, planı, odağı } from './takim.js';
 
-const EN = 70, YOK = 'Kocaelispor', genç = o => /^Altyapıdan/.test(o.ad), seçR = (r, L) => L[(r() * L.length) | 0];
+const EN = 70, YOK = 'Kocaeli Yeşil', genç = o => /^Altyapıdan/.test(o.ad), seçR = (r, L) => L[(r() * L.length) | 0];
 /* gönderenler: [ad, ikon] */
 export const GÖN = { oyuncu: ['Oyuncu', 'kadro'], transfer: ['Transfer sorumlusu', 'transfer'], yardimci: ['Yardımcı hoca', 'yardimci'], scout: ['Scout ekibi', 'durbun'], saglik: ['Sağlık ekibi', 'saglik'], yonetim: ['Yönetim', 'bina'], taraftar: ['Taraftar', 'megafon'], basin: ['Basın', 'mikrofon'], altyapi: ['Altyapı', 'yildiz'], kulup: ['Tesisler', 'ev'], federasyon: ['Federasyon', 'kupa'] };
 export const kutusu = d => (d.kt ||= { L: [], g: {}, b: [], n: 0 });

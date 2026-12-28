@@ -3,7 +3,7 @@ import { BİZ, zarla, moral, moralEkle, geliştir, durum } from './lig.js';
 import { işlem, ÖLÇÜ, para, yuv } from './pazar.js';
 
 const seçR = (r, L) => L[(r() * L.length) | 0];
-/* et: o = o oyuncunun morali, t = bütün takım, p = bütçe (2. Lig ölçüsüyle milyon ₺), en = o oyuncunun enerjisi.
+/* et: o = o oyuncunun morali, t = bütün takım, p = bütçe (Anadolu Ligi ölçüsüyle milyon ₺), en = o oyuncunun enerjisi.
    seç: cevap verilebilen olaylar. boş: cevap verilmezse olacak olan. kim: hangi oyuncular */
 const OLAY = [
   { k: 'maaş', ağ: 1.6, ik: 'para', b: 'Maaşlar gecikti', m: 'Bu ayın maaşları hesaplara yatmadı. Soyunma odasında kimsenin yüzü gülmüyor.', seç: [['Hemen öde', { p: -2, t: 4 }, 'Paralar yattı, takım rahatladı.'], ['Yemek ısmarla, haftaya öde', { p: -.3, t: -3 }, 'Yemek güzeldi ama herkes hesabına bakıyor.'], ['Bekleyecekler', { t: -8 }, 'Takım bu cevaba bozuldu.']], boş: 2 },

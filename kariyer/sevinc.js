@@ -11,8 +11,8 @@ Göğe bak|sevK 1.9|dur:gök 3,dur:şükür 2.7
 Büyük kalp|sevK 1.8|salın:kalpB 3.2,dur:öpücük 2.6
 Küçük kalp|sevK 1.8|dur:kalp 3.2,zıp:yum2 2.5
 Öpücük dağıt|sevK 1.7|dur:öpücük 2.8,dön:öpücük 3.1
-Armayı göster|yumT 1.8|dur:arma 3.2,dur:işaret 2.6
-Armayı öp|sevK 1.8|rahat:armaÖp 3,dur:arma 2.8
+Formayı göster|yumT 1.8|dur:arma 3.2,dur:işaret 2.6
+Formayı öp|sevK 1.8|rahat:armaÖp 3,dur:arma 2.8
 Beşik salla|sevK 1.8|salın:bebek 5.8|t
 Telefon konuşması|yür 1.6|rahat:telefon 6.1
 Fotoğraf çek|sevK 1.8|çömel:foto 2.6,dur:foto 1.6,zıp:yum2 1.5

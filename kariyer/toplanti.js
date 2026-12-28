@@ -23,7 +23,7 @@ export function toplantıKur(K) {
     K.başlık('Yönetim toplantısı', `${LİG[d.lig].kısa}, ${K.sezon(d.yıl)}`);
     K.koy(el('section', { c: 'k tpÜ' }, el('div', { c: 'tpH' }, K.resim()), el('p', { role: 'status' }, söz)),
       K.kutu(K.bş('hedef', 'Lig hedefi'), seçenek('Lig hedefi', L.map(([h, m], n) => [h.söz, n == ö ? 'Yönetimin isteği' : n < ö ? 'Yönetim barı yükselir' : 'Yönetim barı düşer', para(C.hedefBütçe(d, m))]), i, n => { i = n; K.çiz(1); })),
-      K.kutu(K.bş('kupa', 'Türkiye Kupası hedefi'), seçenek('Türkiye Kupası hedefi', KH.map(([, s, m]) => [s, '', m ? '+' + para(C.hedefBütçe(d, m)) : 'Ek bütçe yok']), j, n => { j = n; K.çiz(1); })),
+      K.kutu(K.bş('kupa', 'Memleket Kupası hedefi'), seçenek('Memleket Kupası hedefi', KH.map(([, s, m]) => [s, '', m ? '+' + para(C.hedefBütçe(d, m)) : 'Ek bütçe yok']), j, n => { j = n; K.çiz(1); })),
       el('section', { c: 'k tpT' }, el('div', { c: 'kb' }, el('small', {}, d.kasa ? `Kasada ${para(d.kasa)} var, üstüne` : 'Sezon bütçen'), el('b', {}, para(top))), K.düğ('ana', 'elsikis', 'Anlaştık', () => { C.hedefSeç(d, i, j); i = null; j = 1; K.bitti(); })),
       el('p', { c: 'not', h: ik('bilgi') + '<span>Kazandıkça yönetim barı dolar, kötü gidersen düşer. Bar sıfırlanırsa görevine son verilir.</span>' }));
   }
