@@ -13,6 +13,7 @@ export const KAR = [
   { k: 'maç', i: 'form', h: 'Takımın durumu', y: 'Sıran, puanın, attığın ve yediğin gol, takımın morali. Moral yükselince oyuncular daha iyi oynar.', s: () => q('main .künye.dört') },
   { k: 'maç', i: 'hedef', h: 'Yönetim', y: 'Sezonun ilk maçından önce yönetimle toplanırsın. Hedefi seçersin, büyük hedefe büyük bütçe verirler. Bu bar sana olan güvenleri. Sıfıra inerse kovulursun.', s: () => q('main .yön') },
   { k: 'maç', i: 'zarf', h: 'Mesajlar', y: 'Oyuncular, scout, yönetim, sağlık ekibi ve taraftar sana yazar. Teklif mesajına dokununca o teklife gidersin. Oyuncunun sorusuna verdiğin cevap moralini değiştirir.', s: () => q('#zarfB') },
+  { k: 'maç', i: 'sohbet', h: 'Platform54', y: 'Taraftarlar burada yazar. Kazanınca överler, kaybedince sana yüklenirler. Her oyuncunun bir vekili var: oyuncusunu oynatmazsan hesabını senden sorar.', s: () => q('main .p54K:not([hidden])') },
   { k: 'maç', i: 'mikrofon', h: 'Röportaj', y: 'Maç sonunda muhabir soru sorar. Verdiğin cevap morali ya da bütçeyi değiştirir.' },
   { k: 'maç', i: 'megafon', h: 'Devre arası', y: 'İlk yarı bitince takıma ne diyeceğini seçersin. Skora ve oyuncuların moraline göre kimi açılır, kimi bozulur. En çok iki oyuncuyla ayrıca konuşabilirsin.' },
   { k: 'maç', i: 'bilgi', h: 'Hakem ve VAR', y: 'Hakem bazen yanılır. 2. Lig\'de VAR yok, karar kalır. 1. Lig\'de ve Süper Lig\'de hakem ekrana gidip kararı düzeltir.' },
