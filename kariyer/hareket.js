@@ -4,9 +4,10 @@ import { SAT, JN, pozAl } from './insan.js';
 import { BLOK, DEĞ, SÜRE, FİN } from './mac.js';
 import { SEVİNÇ, TÖREN } from './sevinc.js';
 import { sevinçPoz } from './sevincpoz.js';
+import { çalımPoz, aldanPoz } from './calimpoz.js';
 
 export const N_ = 23, ALAN = 20, TAU = Math.PI * 2;
-const DR = 'nwvkcdagbthoqrixysf', FL = Object.values(FİN), FP = ['röv', 'vol', 'top', 'uçk'], sınır = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, yum = (x, a, b) => { x = sınır((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, açıF = a => a - TAU * Math.round(a / TAU);
+const DR = 'nwvkcdagbthoqrixysfzu', FL = Object.values(FİN), FP = ['röv', 'vol', 'top', 'uçk'], sınır = (x, a, b) => (x < a ? a : x > b ? b : x), lerp = (a, b, t) => a + (b - a) * t, yum = (x, a, b) => { x = sınır((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, açıF = a => a - TAU * Math.round(a / TAU);
 /* W alanları */
 const X = 0, Z = 1, YX = 2, YZ = 3, VX = 4, VZ = 5, AD = 6, DU = 7, DT = 8, DS = 9, DTT = 10, DY = 11, KNA = 12, BİT = 13, BL = 14, VT = 15, VA = 16, WS = 17, KAL_ = 18, SVN = 19;
 const ELDE = 1, SEV = 2, ÜZ = 4, DIŞ = 8, HAZ = 16, TOPLU = 32;
@@ -16,7 +17,7 @@ function oku(W, o, p, mac, ara, adım, kl) {
   const at = p.px == null || Math.abs(p.x - p.px) + Math.abs(p.z - p.pz) > 1.2, k = at ? 1 : ara, geri = (1 - k) * adım, dr = p.dr || 'n', st = mac.top.s == p; let x = p.x, z = p.z, yx = p.yx, yz = p.yz, ad = p.ad; if (k < 1) { x = lerp(p.px, x, k); z = lerp(p.pz, z, k); yx = lerp(p.pyx, yx, k); yz = lerp(p.pyz, yz, k); ad = p.pad + (ad - p.pad - Math.round(ad - p.pad)) * k; }
   let du = DR.indexOf(dr), dt = Math.max(0, (p.dt || 0) - geri); if (dr == 'n' && st && p.kon && mac.t - p.sahT < .4) { du = 12; dt = Math.max(0, mac.t - p.sahT - geri); }
   const D = p.dal; W[o] = x; W[o + 1] = z; W[o + 2] = yx; W[o + 3] = yz; W[o + 4] = p.vx; W[o + 5] = p.vz; W[o + 6] = ad; W[o + 7] = du; W[o + 8] = dt; W[o + 9] = D ? D.s : 0; W[o + 10] = D ? D.T : .4; W[o + 11] = D ? D.y : 0; W[o + 12] = p.kon || 0;
-  W[o + 13] = (p.elde ? ELDE : 0) | (p.sev ? SEV : 0) | (p.üz ? ÜZ : 0) | (p.dışarı ? DIŞ : 0) | (kl && Math.abs(mac.top.x - x) < 34 ? HAZ : 0) | (st ? TOPLU : 0); W[o + 14] = p.bl == 'O' ? 1 : p.bl == 'Y' ? 2 : 0; W[o + 15] = p.vt == 'ş' ? 0 : p.vt == 'e' ? 2 : 1; W[o + 16] = p.va || 1; W[o + 17] = p.ws || .1; W[o + 18] = kl ? 1 : 0; W[o + 19] = dr != 's' ? 0 : TÖREN.includes(p.svn) ? 900 + TÖREN.indexOf(p.svn) : SEVİNÇ.indexOf(p.svn); if (dr == 'f') { W[o + 15] = FİN[p.fn].i; W[o + 11] = p.fy; }
+  W[o + 13] = (p.elde ? ELDE : 0) | (p.sev ? SEV : 0) | (p.üz ? ÜZ : 0) | (p.dışarı ? DIŞ : 0) | (kl && Math.abs(mac.top.x - x) < 34 ? HAZ : 0) | (st ? TOPLU : 0); W[o + 14] = p.bl == 'O' ? 1 : p.bl == 'Y' ? 2 : 0; W[o + 15] = p.vt == 'ş' ? 0 : p.vt == 'e' ? 2 : 1; W[o + 16] = p.va || 1; W[o + 17] = p.ws || .1; W[o + 18] = kl ? 1 : 0; W[o + 19] = dr != 's' ? 0 : TÖREN.includes(p.svn) ? 900 + TÖREN.indexOf(p.svn) : SEVİNÇ.indexOf(p.svn); if (dr == 'f') { W[o + 15] = FİN[p.fn].i; W[o + 11] = p.fy; } if (dr == 'z') { W[o + 14] = p.ç.h.i; W[o + 16] = p.ç.s; } if (dr == 'u') W[o + 17] = p.us;
 }
 
 export class Hareket {
@@ -53,6 +54,7 @@ export class Hareket {
     if (d == 'h') { const f = t / SÜRE.h; pozAl(q, 'kafa', f); this.zıp = Math.sin(Math.PI * f) * .42; this.sü = .1; return 'kafa'; }
     /* özel vuruş: topa değerken ayak (ya da alın) topun yüksekliğinde olsun diye gövde biraz kalkar ya da iner */
     if (d == 'f') { const i = W[o + VT], F = FL[i], k = t < F.vur ? yum(t / F.vur, .3, 1) : 1 - yum(t - F.vur, 0, .3); pozAl(q, FP[i] + (i == 1 || i == 2 ? va : ''), t / F.sn); this.zıp = W[o + DY] * k; this.sü = .1; return FP[i]; }
+    /* çalım ve rakibin aldanması: duruş o an çözülür */ if (d == 'z') { this.zıp = çalımPoz(q, W[o + BL], t, W[o + VA], W[o + AD], v); this.sü = .1; return 'çlm' + W[o + BL]; } if (d == 'u') { aldanPoz(q, sınır(t / W[o + WS], 0, 1), W[o + VA]); this.sü = .12; return 'aldan'; }
     if (d == 'o') { pozAl(q, 'taç', t / SÜRE.o); return 'taç'; }
     if (d == 's') { const r = sevinçPoz(q, SEVİNÇ[W[o + SVN]] || TÖREN[W[o + SVN] - 900] || SEVİNÇ[0], t, W[o + AD], v); this.zıp = r.y; this.sü = .24; return 'sev' + r.i; }
     /* hakem ve saha ekibi */ if (d == 'r') { pozAl(q, 'kartG', t * .3); this.sü = .3; return 'kartG'; } if (d == 'i') { pozAl(q, 'izle', t * .25); return 'izle'; } if (d == 'x') { pozAl(q, 'ekran', Math.min(t * .75, .99)); this.sü = .25; return 'ekran'; } if (d == 'y') { pozAl(q, 'kürek', W[o + AD]); return 'kürek'; }

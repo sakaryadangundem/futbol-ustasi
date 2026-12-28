@@ -152,7 +152,7 @@ export const KEM=27,SAT=KEM*12,DUR={},KIT={},JN=İNV.j.map(q=>V(...q));export co
    [.9,{kök:[0,-.26,.12],kökR:[24,0,0],bel:[8,0,0],gög:[6,0,0],boy:[-8,0,0],baş:[-16,0,0],ay:[{h:[.13,.12,-.2],p:44,t:-20,y:8},{h:[-.13,.09,.24],y:-10}],el:kola(.32,1.04,.22,[.7,-.3,-.8])}],
    [1,{kök:[0,-.05,.04],kökR:[8,0,0],bel:[4,0,0],gög:[4,0,0],boy:[-2,0,0],baş:[-8,0,0],ay:[{h:[.13,.09,-.08],p:8,y:10},{h:[-.13,.09,.14],y:-10}],el:kola(.32,1.02,.06)}]]);
  L.push(['röv',56,RÖV,1],['volD',32,VOL,1],['volS',32,t=>ayna(VOL(t)),1],['topD',28,TOP,1],['topS',28,t=>ayna(TOP(t)),1],['uçk',50,UÇK,1]);
- Object.assign(KIT,{çöz,nef,rahat,koş,yür,zıp,cift,ay,anah,yum,karış,AY,SAR,BAĞ,ALK,ÜST,şutP});
+ Object.assign(KIT,{çöz,nef,rahat,koş,yür,zıp,cift,ay,anah,yum,karış,ayna,AY,SAR,BAĞ,ALK,ÜST,şutP});
  let n=0;for(const l of L)n+=l[1]+1;const a=new Float32Array(n*SAT);let r=0;
  for(const[ad,N,f,uç_]of L){DUR[ad]={s:r,n:N,u:uç_?1:0};for(let i=0;i<=N;i++,r++)çöz(f(uç_?i/N:(i%N)/N)).forEach((m,b)=>{const e=m.elements;for(let c=0;c<3;c++)for(let q=0;q<4;q++)a[r*SAT+b*12+c*4+q]=e[q*4+c]})}
  return a})();

@@ -3,6 +3,7 @@
 import { DİZİLİŞ, bölge, zar, uyum } from './lig.js';
 
 import { SEVİNÇ, sevinçAn } from './sevinc.js';
+import { çalımVer, çalımBitir, çalımYürü, çalımTop, aldanYürü, ilkDokunuş } from './calimmotor.js';
 export const SX = 52.5, SZ = 34, R = .11, KG = 3.66, KH = 2.44;
 const G = 9.81, YAV = 3.3;
 /* uzaktan iyi vurulan şutta kalecinin geç kalma payı (Profesyonel, eşit güç) */ const UZAK = .28;
@@ -64,7 +65,7 @@ export class Maç {
   /* ---------- Adım ---------- */
   adım(dt, g = {}) {
     this.t += dt; const top = this.top; top.px = top.x; top.py = top.y; top.pz = top.z; /* çizim iki adımın arasını bulsun diye önceki yerler saklanır */
-    for (const p of this.hep) { p.px = p.x; p.pz = p.z; p.pyx = p.yx; p.pyz = p.yz; p.pad = p.ad; p.cd = Math.max(0, p.cd - dt); p.kd = Math.max(0, p.kd - dt); if (p.elde && top.s != p) p.elde = 0; if (p.dr != 'n') { p.dt += dt; if (p.dt >= this.süre(p)) this.durBit(p); } }
+    for (const p of this.hep) { p.px = p.x; p.pz = p.z; p.pyx = p.yx; p.pyz = p.yz; p.pad = p.ad; p.cd = Math.max(0, p.cd - dt); p.kd = Math.max(0, p.kd - dt); if (p.hzK && this.t > p.hzT) { p.hız /= p.hzK; p.hzK = 0; } if (p.elde && top.s != p) p.elde = 0; if (p.dr != 'n') { p.dt += dt; if (p.dt >= this.süre(p)) this.durBit(p); } }
     if (this.faz != 'oyun') this.fin = null; if (this.faz == 'oyun') this.oyna(dt, g);
     else if (this.faz == 'dur') { this.sp.sn -= dt; if (this.kartG) this.kartG.sn += dt; this.serbestDolaş(dt); this.topFizik(dt); if (this.sp.sn <= 0) { if (this.varS) this.varBaşla(); else this.yerleş(); } }
     else if (this.faz == 'var') this.varAdım(dt);
@@ -75,9 +76,10 @@ export class Maç {
     this.gerilim = this.faz == 'gol' ? 1 : karış(this.gerilim, sınır((Math.abs(top.x) - 22) / 26, 0, 1) * (this.faz == 'oyun' ? .8 : .4), dt * 1.5);
   }
 
-  süre(p) { return p.dr == 'a' ? (p.dal ? p.dal.T + .6 : 0) : p.dr == 'b' ? (p.elde || p.dt < BLOK[p.bl] * DEĞ ? BLOK[p.bl] : .5) : p.dr == 'w' ? p.ws : p.dr == 'f' ? FİN[p.fn].sn : SÜRE[p.dr]; }
+  süre(p) { return p.dr == 'z' ? (p.ç ? p.ç.h.T : 0) : p.dr == 'u' ? p.us : p.dr == 'a' ? (p.dal ? p.dal.T + .6 : 0) : p.dr == 'b' ? (p.elde || p.dt < BLOK[p.bl] * DEĞ ? BLOK[p.bl] : .5) : p.dr == 'w' ? p.ws : p.dr == 'f' ? FİN[p.fn].sn : SÜRE[p.dr]; }
   /* biten hareketten sonra: uçuştan kalkışa, kalkıştan ayağa; elinde top varsa topla bekler. Vuruş hazırlığı bitince top çıkar */
   durBit(p) {
+    if (p.dr == 'z') return çalımBitir(this, p);
     if (p.dr == 'a') { p.dr = 'g'; p.dt = 0; return; } if (p.dr == 'w') { const f = p.wf; p.dr = 'n'; p.dt = 0; p.wf = null; if (f && this.top.s == p && this.faz == 'oyun') f(); else p.ha = null; return; }
     p.dr = p.elde && this.top.s == p ? 't' : 'n'; p.dt = 0; p.dal = null; p.ha = null; p.bz = null;
   }
@@ -174,9 +176,9 @@ export class Maç {
     if (s && s.t == 0) this.aktif = s; else if (this.alıcı && this.alıcı.t == 0) { if (!this.elDeğ) this.aktif = this.alıcı; }
     else if (!this.elDeğ) { const e = this.savunan(), d = uz(this.aktif.x, this.aktif.z, top.x, top.z), f = uz(e.x, e.z, top.x, top.z); if (this.aktif.dışarı || this.aktif.b == 'K' || f < d - 5 || this.sahipD) { this.aktif = e; this.sahipD = 0; } }
     if (this.kuyruk && (this.kuyruk.sn -= dt) <= 0) this.kuyruk = null;
-    if (this.kuyruk && s && s.t == 0 && (s.dr == 'n' || s.dr == 't' || s.dr == 'c')) { const k = this.kuyruk; this.kuyruk = null; this.vur(s, k, k.x, k.z); }
+    this.çG = g; /* çalımın can alıcı anı geçtiyse basılan pas ya da şut beklemeden yapılır */ if (this.kuyruk && s && s.dr == 'z' && s.ç.işledi && s.dt > s.ç.h.an + .1) çalımBitir(this, s); if (this.kuyruk && s && s.t == 0 && (s.dr == 'n' || s.dr == 't' || s.dr == 'c')) { const k = this.kuyruk; this.kuyruk = null; this.vur(s, k, k.x, k.z); }
     for (const e of g.olay || []) {
-      const biz = s && s.t == 0; if (e.t == 'değiş') { this.oyuncuSeç(e.x, e.z); continue; }
+      const biz = s && s.t == 0; if (e.t == 'değiş') { this.oyuncuSeç(e.x, e.z); continue; } if (e.t == 'çalım') { çalımVer(this, e); continue; }
       if (e.t == 'kay') { if (!biz) this.kay(this.aktif, g); continue; }
       const yx = g.x || 0, yz = g.z || 0;
       if (biz) this.vur(s, e, yx, yz); else if (this.alıcı && this.alıcı.t == 0 || !s) this.kuyruk = { ...e, x: yx, z: yz, sn: this.kros ? 1.7 : .8 };
@@ -191,7 +193,7 @@ export class Maç {
   }
   /* kullanıcı ya da kuyruktaki vuruş. e.sert: tuş sağa kaydırıldı (sert pas, sert ara pas); şutta e.tür: sert, plase, aşırt */
   vur(p, e, x, z) {
-    if (p.dr != 'n' && p.dr != 't' && p.dr != 'c') { if (this.insan && p.t == 0 && p.dr != 'w') this.kuyruk = { ...e, x, z, sn: .7 }; return; } /* erken basılan tuş kaybolmaz */ const l = Math.hypot(x, z), yx = l > .2 ? x / l : p.yx, yz = l > .2 ? z / l : p.yz;
+    if (p.dr != 'n' && p.dr != 't' && p.dr != 'c') { if (this.insan && p.t == 0 && p.dr != 'w') this.kuyruk = { ...e, x, z, sn: p.dr == 'z' ? 1.1 : .7 }; return; } /* erken basılan tuş kaybolmaz */ const l = Math.hypot(x, z), yx = l > .2 ? x / l : p.yx, yz = l > .2 ? z / l : p.yz;
     const Y = this.yön[p.t], hv = e.t == 'orta' || e.t == 'hara', el = p.elde && top_(this) == p;
     if (e.t == 'şut') { const gx = Y * SX - p.x, gz = (l > .2 ? Math.sign(z) * 2 : 0) - p.z, d = Math.hypot(gx, gz) || 1; if (this.topukMu(p, e, d, (p.yx * gx + p.yz * gz) / d)) return; return this.hazırla(p, el ? .3 : e.tür == 'sert' ? .16 : .11, 'ş', gx / d, gz / d, () => this.şut(p, e.güç ?? .5, l > .2 ? z : 0, l > .2, false, e.tür)); }
     if (e.t == 'uzak') { const düz = l > .2 && x * Y > -.3 * l, ux = düz ? yx : Y, uz_ = düz ? yz : 0; return this.hazırla(p, el ? .3 : .1, 'ş', ux, uz_, () => (düz ? this.uzaklaştır(p, ux, uz_) : this.uzaklaştır(p))); }
@@ -284,7 +286,7 @@ export class Maç {
 
   /* ---------- Topa sahip olma ---------- */
   sür(dt) {
-    const p = this.top.s, top = this.top, v = Math.hypot(p.vx, p.vz); if (p.elde) return this.elTop(p); if (this.fin && this.finAdım()) return;
+    const p = this.top.s, top = this.top, v = Math.hypot(p.vx, p.vz); if (p.elde) return this.elTop(p); if (p.dr == 'z') return çalımTop(this, p, dt); if (this.fin && this.finAdım()) return;
     /* top ayakla birlikte gider: önce oyuncunun bu adımdaki yolu kadar taşınır, sonra ayağın önündeki yerine çekilir. Depar atarken her adımda biraz öne itilir, sert dönüşte ayağa çekilir */
     const ox = top.x, oz = top.z, gx = p.px == null ? 0 : p.x - p.px, gz = p.px == null ? 0 : p.z - p.pz, rx = top.x + gx - p.x, rz = top.z + gz - p.z, yeni = this.t - (p.sahT || 0) < .3, it = sınır((v - 3) * .07, 0, .32) * (p.dr == 'w' ? .2 : 1); let ön = .46 + .022 * v + it * (.5 - .5 * Math.cos(p.ad * TAU * 2)), a = Math.atan2(rz, rx), d = Math.hypot(rx, rz);
     const f = açıF(Math.atan2(p.yz, p.yx) + .14 - a), af = Math.abs(f), e = 1 - Math.exp(-dt * (yeni ? 11 : 18)); if (af > .7) ön = karış(ön, .36, sınır((af - .7) / 1.1, 0, 1)); if (p.dr == 'f') ön = FİN.topuk.z; a += sınır(f * (1 - Math.exp(-dt * 20)), -dt * 14, dt * 14); d += (ön - d) * e;
@@ -303,7 +305,7 @@ export class Maç {
       /* çok yakın ofsaytı hakem bazen görmez; ofsayt olmayana bazen bayrak kalkar */
       if (o && !(p.ofsF < 1.3 && this.r() < HATA.görmez * this.hy)) return this.ofsaytVer(p, true); if (o) p.kaçak = this.t; else if (k && this.r() < HATA.bayrak * this.hy) return this.ofsaytVer(p, false); } }
     if (this.elleTutar(p, önce)) { p.elde = 1; p.tut = 0; p.kon = 0; top.vx = top.vy = top.vz = 0; if (p.dr != 'a' && p.dr != 'b') { p.dr = 'b'; p.bl = top.y < .6 ? 'A' : top.y < 1.75 ? 'O' : 'Y'; p.dt = BLOK[p.bl] * .26; } }
-    if (this.insan && p.t == 0) { this.aktif = p; if (this.kuyruk && p.b != 'K') { const k = this.kuyruk; this.kuyruk = null; this.vur(p, k, k.x, k.z); } }
+    if (this.insan && p.t == 0) { this.aktif = p; if (this.çKuy && ilkDokunuş(this, p)) return; if (this.kuyruk && p.b != 'K') { const k = this.kuyruk; this.kuyruk = null; this.vur(p, k, k.x, k.z); } }
   }
   ofsaytVer(p, doğru) { const t = p.t, x = p.x, z = p.z; this.top.s = null; this.ist.ofsayt[t]++; this.bildir('ofsayt', { t, no: p.no, k: p.k, fark: p.ofsF }); this.dur('serbest', 1 - t, x, z, 2.2); if (!doğru) this.yanlış('ofsayt', 'Ofsayt', 'Ofsayt değil', t, () => { this.ist.ofsayt[t]--; this.sp = { tür: 'serbest', t, x, z, sn: 0 }; this.yerleş(); }); }
   /* kaleci ceza sahasında, topu kendi arkadaşı bilerek ayağıyla atmadıysa eline alır */
@@ -453,11 +455,13 @@ export class Maç {
     else if (p.dr == 'k') { const k = Math.max(0, 1 - p.dt / .75); p.vx = p.kx * 8.6 * k; p.vz = p.kz * 8.6 * k; } else if (p.dr == 'd') { p.vx *= Math.exp(-dt * 5); p.vz *= Math.exp(-dt * 5); }
     else if (p.dr == 'a') { const D = p.dal; if (D) { const e = sınır(p.dt / D.T, 0, 1), h = e * (2 - e) , ka = p.dt > D.T ? .32 * (1 - Math.exp(-(p.dt - D.T) * 5)) : 0; p.z = D.z0 + D.s * (D.m * h + ka); } p.vx = p.vz = 0; return; }
     else if (p.dr == 'g') { p.vx = p.vz = 0; return; }
+    else if (p.dr == 'z') { if (this.top.s != p && !p.ç.bıraktı) çalımBitir(this, p); else çalımYürü(this, p, dt); }
+    else if (p.dr == 'u') aldanYürü(p, dt);
     else if (p.dr == 'b') { const h = p.bz != null && !p.elde ? sınır((p.bz - p.z) * 10, -4.4, 4.4) : 0, e = Math.min(1, dt * 13); p.vz += (h - p.vz) * e; p.vx -= p.vx * Math.min(1, dt * (p.elde ? 5 : 3)); }
     else { const mv = p.hız * (.93 + .07 * p.en / 100) * (p.dr == 'v' ? .72 : p.dr == 'w' ? .85 : p.dr == 't' ? .5 : 1); let wx = p.wx, wz = p.wz; const l = Math.hypot(wx, wz); if (l > mv) { wx *= mv / l; wz *= mv / l; } const dx = wx - p.vx, dz = wz - p.vz, dl = Math.hypot(dx, dz), a = (Math.hypot(p.vx, p.vz) < 3 ? 17 : 12.5) * dt; if (dl > a) { p.vx += dx / dl * a; p.vz += dz / dl * a; } else { p.vx = wx; p.vz = wz; } }
     p.x = sınır(p.x + p.vx * dt, -SX - 3, SX + 3); p.z = sınır(p.z + p.vz * dt, -SZ - 3, SZ + 3); const v = Math.hypot(p.vx, p.vz); p.ad = (p.ad + v * dt / ADIMU(v)) % 1; p.en = Math.max(30, p.en - (v > 6.2 ? .21 : v > 3 ? .055 : .012) * (p.t ? 1 : this.yorK || 1) * dt * 240 / this.devreSn * .5);
     /* dönüş: vururken vuruş yönüne, topu beklerken ve rakibi karşılarken topa, koşarken koştuğu yöne */
-    let h, hz = 11; const top = this.top, st = top.s; if (p.ha != null && (p.dr == 'w' || p.dr == 'v' || p.dr == 't' || p.dr == 's' || p.dr == 'f')) { h = p.ha; hz = p.dr == 't' ? 5 : p.dr == 's' ? 9 : 15; } else if (p.dr == 'k' || p.elde && p.dr != 't') return; else { const tx = top.x - p.x, tz = top.z - p.z, td = Math.hypot(tx, tz); if (p != st && td > .3 && (v < 1 || p.b == 'K' && v < 4.7 && !p.elde || st && st.t != p.t && td < 8 && v < (p.bk ? 4.6 : 3.7) && this.faz == 'oyun')) h = Math.atan2(tz, tx); else if (v > .8) h = Math.atan2(p.vz, p.vx); else return; }
+    if (p.dr == 'z') return; let h, hz = 11; const top = this.top, st = top.s; if (p.ha != null && (p.dr == 'w' || p.dr == 'v' || p.dr == 't' || p.dr == 's' || p.dr == 'f')) { h = p.ha; hz = p.dr == 't' ? 5 : p.dr == 's' ? 9 : 15; } else if (p.dr == 'k' || p.elde && p.dr != 't') return; else { const tx = top.x - p.x, tz = top.z - p.z, td = Math.hypot(tx, tz); if (p != st && td > .3 && (v < 1 || p.b == 'K' && v < 4.7 && !p.elde || st && st.t != p.t && td < 8 && v < (p.bk ? 4.6 : 3.7) && this.faz == 'oyun')) h = Math.atan2(tz, tx); else if (v > .8) h = Math.atan2(p.vz, p.vx); else return; }
     const c = Math.atan2(p.yz, p.yx), f = açıF(h - c), dv = p.dv = (p.dv || 0) + (sınır(f * 13, -hz, hz) - (p.dv || 0)) * Math.min(1, dt * 22), y = c + (Math.abs(dv * dt) > Math.abs(f) ? f : dv * dt); p.yx = Math.cos(y); p.yz = Math.sin(y);
   }
   ayır() { const H = this.hep; for (let i = 0; i < 22; i++) { const a = H[i]; if (a.dışarı || a.dr == 'a' || a.dr == 'g') continue; for (let j = i + 1; j < 22; j++) { const b = H[j]; if (b.dışarı || b.dr == 'a' || b.dr == 'g') continue; const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d > .72 || d < 1e-4) continue; const k = (.72 - d) / d * .5; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; } } }
@@ -471,7 +475,7 @@ export class Maç {
       else if (s && s.t != t) { /* topa basan: kaleye göre önde olan en yakın */ const L = O.filter(p => !p.dışarı && p.b != 'K' && p.dr != 'd').map(p => [p, uz(p.x, p.z, s.x + s.vx * .35, s.z + s.vz * .35) + (p.x * Y > s.x * Y + .5 ? 3.5 : 0)]).sort((a, b) => a[1] - b[1]); bas = L[0]?.[0]; bas2 = L[1]?.[0]; if (ben) { if (bas == this.aktif) bas = bas2; /* top kullanıcının oyuncusuna yakınken arkadaşı araya girmez */ if (g.baskı) /* depar ve baskı: iki arkadaş da topa basar */ bas3 = L.map(e => e[0]).filter(q => q != this.aktif && q != bas)[0]; else if (bas && uz(bas.x, bas.z, s.x, s.z) < 2.2 && uz(this.aktif.x, this.aktif.z, s.x, s.z) < 4.5) bas = null; } }
       else if (!s) { let m = 1e9; for (const p of O) { if (p.dışarı || p.dr == 'd' || p.dr == 'k' || p.oku > this.t && p.b != 'K' && top.son != t) continue; if (p.b == 'K') { const v = this.varış(p, .15); if (this.cezaİçi(t, v[1], v[2]) && v[0] < 3 && !this.fin && !(this.kros && this.t - this.kros.t0 < this.kros.T) && !(this.şutB && this.şutB.t != t)) { const en = Math.min(...this.o[1 - t].filter(q => !q.dışarı).map(q => this.varış(q)[0])); if (v[0] < en - .02) { m = -1; koş = p; p.vr = v; } } continue; } const te = this.alıcı && this.alıcı.t != t && this.t - this.vurT < (t && this.insan ? this.Z.tepki : .3) ? .5 : .1, v = this.varış(p, te, p == this.alıcı && this.pasA?.hv ? 1.1 : 1.9); if (p == this.alıcı) v[0] -= .35; if (v[0] < m) { m = v[0]; koş = p; p.vr = v; } } if (this.alıcı && this.alıcı.t == t && !this.alıcı.vr) this.alıcı.vr = this.varış(this.alıcı); }
       for (const p of O) {
-        if (p.dışarı || p.dr == 'k' || p.dr == 'd' || p.dr == 'f' || p.dr == 'a' || p.dr == 'g' || p.dr == 'b') continue; const akt = ben && p == this.aktif && p.b != 'K';
+        if (p.dışarı || p.dr == 'k' || p.dr == 'd' || p.dr == 'f' || p.dr == 'a' || p.dr == 'g' || p.dr == 'b' || p.dr == 'z' || p.dr == 'u') continue; const akt = ben && p == this.aktif && p.b != 'K';
         if (akt || ben && p == s) { this.sürücü(p, dt, g, koş == p || p == this.alıcı); if (p == s && p.b == 'K') this.kaleciTop(p, dt, true, g); continue; }
         if (p == s) { if (p.b == 'K') this.kaleciTop(p, dt, false); else this.topluZekâ(p, dt); continue; }
         if (this.kros && !s && p.b != 'K') { const K = this.kros; if (p == this.alıcı) { this.git(p, K.x, K.z, p.hız); continue; } if (p.t == K.t && p.x * Y > SX - 20) { this.git(p, Y * (SX - 7 - (p.i % 3) * 2.2), sınır(p.z * .75, -9, 9), 5); continue; } if (p.t != K.t && uz(p.x, p.z, K.x, K.z) < 5 && p == koş) { this.git(p, K.x, K.z, p.hız * .8); continue; } }
@@ -491,7 +495,7 @@ export class Maç {
   enYakınSav(t, s) { let m = 99; for (const p of this.o[t]) if (p.b != 'K' && !p.dışarı) m = Math.min(m, uz(p.x, p.z, s.x, s.z)); return m; }
   /* kullanıcının oyuncusu */
   sürücü(p, dt, g, oto) {
-    const s = this.top.s, l = Math.min(1, Math.hypot(g.x || 0, g.z || 0)), mv = g.koş ? p.hız : Math.min(p.hız, 5.9); let to = null; p.bk = 0;
+    const s = this.top.s, l = Math.min(1, Math.hypot(g.x || 0, g.z || 0)), mv = g.koş || p.hzK ? p.hız : Math.min(p.hız, 5.9); let to = null; p.bk = 0;
     /* yakından takip: rakiple kendi kalemiz arasında kalır, onunla beraber koşar, yaklaşınca topu almaya çalışır; çubuk yerini hafif kaydırır */
     if (g.takip && s && s.t != 0 && !s.elde && s.b != 'K') { const Y = this.yön[0], kx = -Y * SX - s.x, kz = -s.z * .8, kl = Math.hypot(kx, kz) || 1, d = uz(p.x, p.z, s.x, s.z), ar = d > 3 ? 1.5 : .9, hx = s.x + kx / kl * ar + (g.x || 0) * .7 - p.x, hz = s.z + kz / kl * ar + (g.z || 0) * .7 - p.z, e = Math.hypot(hx, hz), v = p.hız * (g.koş ? 1 : .95); let wx = s.vx * .92 + hx * 3, wz = s.vz * .92 + hz * 3; if (e > 5) { wx = hx / e * v; wz = hz / e * v; } const w = Math.hypot(wx, wz); if (w > v) { wx *= v / w; wz *= v / w; } p.wx = wx; p.wz = wz; p.bk = 1; if (d < 1.9) this.topKap(p, dt, .97); return; }
     /* rakip topla yakındaysa oyuncu topa kendisi gider, üstüne gelince kapmayı dener; her ikili mücadeleyi kazanamaz */
@@ -502,17 +506,17 @@ export class Maç {
     const K = this.kros; if (K && K.t != p.t && !s) { const uk = this.kuyruk?.t == 'uzak', d = uz(p.x, p.z, K.x, K.z); if (d < 12 && (uk || l < .2)) { this.git(p, K.x, K.z, p.hız); if (uk && p.dr == 'n' && d < 1.9 && K.T - (this.t - K.t0) < .27) { p.dr = 'h'; p.dt = 0; } return; } }
     if (oto && !s && (l < .2 || p == this.alıcı)) { const v = this.varış(p, .05, p == this.alıcı && this.pasA?.hv ? 1.1 : 1.9); if (this.kros && p == this.alıcı) this.git(p, this.kros.x, this.kros.z, p.hız); else if (l > .2 && p == this.alıcı) { /* alıcı topa gider, çubuk hafif yön verir; top yaklaşınca karışmaz */ this.git(p, v[1], v[2], p.hız); if (uz(p.x, p.z, this.top.x, this.top.z) > 5) { p.wx += g.x * 1.1; p.wz += g.z * 1.1; } } else this.git(p, v[1], v[2], p.hız); return; }
     if (!s && oto && l >= .2) { const v = this.varış(p), dx = v[1] - p.x, dz = v[2] - p.z, d = Math.hypot(dx, dz) || 1; if ((dx * g.x + dz * g.z) / d / l > .5) { this.git(p, v[1], v[2], mv); return; } }
-    const k = p == s ? (g.koş ? .93 : .96) : 1; if (l < .15) { p.wx = p.wz = 0; } else { p.wx = g.x / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); p.wz = g.z / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); }
+    const k = p == s ? (g.koş ? .93 : .96) : 1; if (l < .15) { if (p == s && p.çT > this.t) { p.wx = p.çx * mv * .85; p.wz = p.çz * mv * .85; } else p.wx = p.wz = 0; } else { p.wx = g.x / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); p.wz = g.z / Math.max(l, 1e-6) * mv * k * Math.min(1, l * 1.25); }
   }
   /* ayakta top kapma */
   topKap(p, dt, k = 1) {
     if (this.alış && (p.t || this.alış != 4 || p != this.aktif)) return; const s = this.top.s, top = this.top; if (!s || s.t == p.t || p.cd > 0 || s.elde || this.t - (s.sahT || 0) < .25) return; if (uz(p.x, p.z, top.x, top.z) > 1.15 && uz(p.x, p.z, s.x, s.z) > 1) return;
-    const öz = (s.yx * (p.x - s.x) + s.yz * (p.z - s.z)) / (uz(p.x, p.z, s.x, s.z) || 1), ko = Math.hypot(s.vx, s.vz) > 6.4 ? .08 : 0, za = p.t && this.insan ? this.Z.kap : this.insan ? this.Z.yardım : 1, ş = sınır((.3 + (p.be - s.be) * .35 + öz * .14 + ko + (p.b == 'D' ? .05 : 0)) * k * za, .06, .85); p.cd = .55 + this.r() * .35; p.dr = 'c'; p.dt = 0; p.va = -(top.x - p.x) * p.yz + (top.z - p.z) * p.yx > 0 ? 1 : -1;
+    const öz = (s.yx * (p.x - s.x) + s.yz * (p.z - s.z)) / (uz(p.x, p.z, s.x, s.z) || 1), ko = Math.hypot(s.vx, s.vz) > 6.4 ? .08 : 0, za = p.t && this.insan ? this.Z.kap : this.insan ? this.Z.yardım : 1, ş = s.dr == 'z' && top.y > .4 ? 0 : sınır((.3 + (p.be - s.be) * .35 + öz * .14 + ko + (p.b == 'D' ? .05 : 0)) * k * za, .06, .85) * (s.dr == 'z' ? s.ç.h.kr : 1); p.cd = .55 + this.r() * .35; p.dr = 'c'; p.dt = 0; p.va = -(top.x - p.x) * p.yz + (top.z - p.z) * p.yx > 0 ? 1 : -1;
     if (this.r() < (this.alış ? .65 : ş)) { top.s = null; s.cd = .75; top.son = p.t; top.sonP = p; if (this.r() < .62) this.sahipOl(p); else { const a = this.r() * 6.28; top.vx = s.vx * .4 + Math.cos(a) * 3.5; top.vz = s.vz * .4 + Math.sin(a) * 3.5; this.alıcı = null; this.yolT = 0; } this.bildir('kapma', { t: p.t }); }
     else { p.vx *= .45; p.vz *= .45; if (öz < -.2 && this.r() < .13) this.faul(p, s, false); }
   }
   kay(p, g = {}) { if (p.dr != 'n' || p.b == 'K') return; const l = Math.hypot(g.x || 0, g.z || 0), top = this.top, s = top.s; let x = p.yx, z = p.yz; const h = s || top, d = uz(p.x, p.z, top.x + (h.vx || 0) * .25, top.z + (h.vz || 0) * .25); if (d < 5) { x = (top.x + (h.vx || 0) * .25 - p.x) / d; z = (top.z + (h.vz || 0) * .25 - p.z) / d; } else if (l > .2) { x = g.x / l; z = g.z / l; } p.kx = x; p.kz = z; p.yx = x; p.yz = z; p.dr = 'k'; p.dt = 0; p.kv = 0; p.cd = 0; }
-  kayBak() { for (const p of this.hep) { if (p.dr != 'k' || p.kv || p.dt > .55) continue; const top = this.top, s = top.s; if (!s || s.t == p.t || s.elde) continue; const ux = p.x + p.kx * .8, uzz = p.z + p.kz * .8, dt = uz(ux, uzz, top.x, top.z), da = uz(ux, uzz, s.x, s.z), arka = (s.yx * p.kx + s.yz * p.kz); if (dt < .95 && (dt < da + .25 || this.r() < .5)) { p.kv = 1; top.s = null; s.cd = .9; top.son = p.t; top.sonP = p; top.vx = p.kx * 6 + this.n() * 2; top.vz = p.kz * 6 + this.n() * 2; this.alıcı = null; this.yolT = 0; this.bildir('kapma', { t: p.t }); if (arka > .55 && this.r() < .35) this.faul(p, s, true); else if (this.r() < .35) { s.dr = 'd'; s.dt = .25; } } else if (da < .75) { p.kv = 1; this.faul(p, s, true); } } }
+  kayBak() { for (const p of this.hep) { if (p.dr != 'k' || p.kv || p.dt > .55) continue; const top = this.top, s = top.s; if (!s || s.t == p.t || s.elde) continue; const ux = p.x + p.kx * .8, uzz = p.z + p.kz * .8, dt = uz(ux, uzz, top.x, top.z), da = uz(ux, uzz, s.x, s.z), arka = (s.yx * p.kx + s.yz * p.kz); if (s.dr == 'z' && (top.y > .3 || this.r() > s.ç.h.kr + .3)) { p.kv = 1; continue; } /* çalımla kaymanın üstünden geçti */ if (dt < .95 && (dt < da + .25 || this.r() < .5)) { p.kv = 1; top.s = null; s.cd = .9; top.son = p.t; top.sonP = p; top.vx = p.kx * 6 + this.n() * 2; top.vz = p.kz * 6 + this.n() * 2; this.alıcı = null; this.yolT = 0; this.bildir('kapma', { t: p.t }); if (arka > .55 && this.r() < .35) this.faul(p, s, true); else if (this.r() < .35) { s.dr = 'd'; s.dt = .25; } } else if (da < .75) { p.kv = 1; this.faul(p, s, true); } } }
   faul(p, s, kayma) {
     if (this.alış) return; /* alıştırmada faul ve kart yok */
     const x = s.x, z = s.z, C = this.cezaİçi(p.t, x, z), Y = -this.yön[p.t]; s.dr = 'd'; s.dt = 0; this.ist.faul[p.t]++; this.top.s = null; this.top.vx *= .3; this.top.vz *= .3;

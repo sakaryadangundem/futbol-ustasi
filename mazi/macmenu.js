@@ -13,6 +13,7 @@ import { TARİHİ, YOL, YOLA, ONYIL, SEZONLAR, sezonAd, sıralama, rakipOku } fr
 import { ligEkranı } from './ligekran.js';
 import { şampiyonMu } from './lig.js';
 import { kadroResmi, skorResmi, paylaşAç } from './paylas.js';
+import { TERCİH, tercih, tercihYaz } from '../kariyer/tercih.js';
 
 /* ---------- Kayıt ---------- */
 const KAYIT = 'futbolustasi-efsane', YARIM = 'futbolustasi-efsane-mac', oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, yaz = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
@@ -160,7 +161,7 @@ function kadroS() {
     el('section', { c: 'k' }, bş('degis', 'Yedekler', `${d.yedek.length} oyuncu`), el('div', { c: 'liste' }, d.yedek.map((k, i) => { const o = BUL.get(k); return el('button', { onclick: () => listeAç(['yd', i]) }, el('span', { style: 'line-height:0', h: BF(12 + i) }), el('span', { c: 'ad' }, o.ad, el('small', {}, MEVKİ[o.m])), el('span', { c: 'sağ' }, '' + o.g)); }))),
     kip == 'bugün' ? el('section', { c: 'k iç' }, bş('bilgi', 'Bugünkü kadro'), el('p', { c: 'öyk' }, 'Aralık 2026’da en çok ilk 11 çıkan oyuncular, kariyerdeki kadro. Maç denk geçsin diye güçleri efsanelere yaklaştırıldı.')) : kip == 'veda' ? el('section', { c: 'k iç' }, bş('stadyum', 'Son gece'), el('p', { c: 'öyk' }, '8 Mayıs 2017’de Bayrampaşa’yı 4-0 yendik, haberlerde eski stadın son maçı olarak geçiyor. Tatangalar 7 Eylül 2018 gecesi maratonda meşale yakıp vedalaştı. Burada ikisi aynı gecede.')) : null,
     düğ('iki', 'paylas', 'Kadronu paylaş', kadroPaylaş),
-    el('section', { c: 'k iç' }, GECE[kip] ? null : satır('sure', 'Saat', [['gündüz', 'Gündüz'], ['akşam', 'Akşamüstü'], ['gece', 'Gece']], 'vakit'), satır('hedef', 'Zorluk', [['amatör', 'Kolay'], ['pro', 'Normal'], ['dünya', 'Zor'], ['efsane', 'Efsane']], 'zorluk'), satır('sure', 'Maç süresi', [[1, '2 dk'], [2, '4 dk'], [3, '6 dk']], 'süre'), satır('yan', 'Maç ekranı', [[true, 'Yan'], [false, 'Dik']], 'yan'))], düğ('ana', 'oyna', 'Maça çık', () => maçaÇık()));
+    el('section', { c: 'k iç' }, GECE[kip] ? null : satır('sure', 'Saat', [['gündüz', 'Gündüz'], ['akşam', 'Akşamüstü'], ['gece', 'Gece']], 'vakit'), satır('hedef', 'Zorluk', [['amatör', 'Kolay'], ['pro', 'Normal'], ['dünya', 'Zor'], ['efsane', 'Efsane']], 'zorluk'), satır('sure', 'Maç süresi', [[1, '2 dk'], [2, '4 dk'], [3, '6 dk']], 'süre'), satır('yan', 'Maç ekranı', [[true, 'Yan'], [false, 'Dik']], 'yan'), ...Object.entries(TERCİH).map(([a, q]) => el('div', { c: 'mzA' }, el('div', { c: 'bş' }, el('i', { h: ik(q.i) }), el('h2', {}, q.ad)), seg(q.ad, q.L, tercih(a), v => { tercihYaz(a, v); çiz(1); }))))], düğ('ana', 'oyna', 'Maça çık', () => maçaÇık()));
 }
 const kadroPaylaş = () => { const no = nolar(d.diz); paylaşAç(() => kadroResmi({ diz: d.diz, güç: takımGüç(), on: d.onbir.map((k, i) => ({ ad: BUL.get(k).kısa, no: no[i] })), yedek: d.yedek.map(k => BUL.get(k).kısa), forma: BF, kaleci: forma('#e8b21a', '#1a1d1b', 0) }), 'efsane-11.png', 'Efsane 11’im'); };
 /* diziliş değişince oyuncular yeni yerlerine en uygun sırayla geçer, kadro aynı kalır */
