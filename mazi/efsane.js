@@ -1,4 +1,4 @@
-/* Efsane maçının oyuncuları ve rakipleri.
+/* Efsane maçının oyuncuları. Rakipler rakip.js'de.
    Oyuncular: kullanıcıyla kesinleşen 71 kişilik liste (27-28 Aralık 2026). Mevki, yıl, maç ve gol sayıları kaynaklardan; güçler oyunun kendi tahmini.
    [ad, kısa ad, mevkiler (ilki asıl), güç, dönem (6: 1965-80, 8: 1980'ler, 9: 1990'lar, 0: 2000'ler), bilgi] */
 const L = [
@@ -80,17 +80,3 @@ const L = [
 /* id değişmez: kayıtlı kadro ve yarım kalan maç bununla bulunur */
 export const EFSANE = L.map(([ad, kısa, m, g, dönem, bilgi]) => { const M = m.split(' '); return { id: ad, ad, kısa, m: M[0], M, g, dönem, bilgi }; }), BUL = new Map(EFSANE.map(o => [o.id, o]));
 export const DÖNEM = [['', 'Hepsi'], ['6', '1965-80'], ['8', '1980’ler'], ['9', '1990’lar'], ['0', '2000’ler']];
-
-/* Rakipler: 1987-88 kupasında ve ertesi yıl Avrupa'da gerçekten oynanan maçlar, bir de o yılların iki lig şampiyonu. Sonuçlar TamSaha 162 ve RSSSF'den.
-   r1, r2, desen: formanın renkleri (kulüp logosu yok), f: maçtaki şort, çorap, kaleci. y: Türkiye ya da Avrupa */
-export const RAKİP = [
-  { ad: 'Samsunspor', kısa: 'Samsun', r1: '#d3202a', r2: '#ffffff', desen: 0, f: ['#ffffff', '#d3202a', '#3f6fb5'], g: 79, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Kupa finalinde 2-0 yendik', final: 1 },
-  { ad: 'Fenerbahçe', kısa: 'F.Bahçe', r1: '#ffe14a', r2: '#14306e', desen: 1, f: ['#14306e', '#ffe14a', '#d8dfe3'], g: 82, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Kadıköy’de 5-1 yendik' },
-  { ad: 'Beşiktaş', kısa: 'Beşiktaş', r1: '#f4f4f2', r2: '#15171a', desen: 1, f: ['#15171a', '#f4f4f2', '#e8d21f'], g: 82, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Sakarya’da 4-0 yendik' },
-  { ad: 'Galatasaray', kısa: 'G.Saray', r1: '#f7b718', r2: '#b3202c', desen: 2, f: ['#ffffff', '#b3202c', '#38a7e8'], g: 84, diz: '3-5-2', y: 'T', yıl: 1988, not: 'O sezonun şampiyonu' },
-  { ad: 'Trabzonspor', kısa: 'Trabzon', r1: '#7a1f3d', r2: '#2f8bd0', desen: 1, f: ['#7a1f3d', '#7a1f3d', '#e8d21f'], g: 83, diz: '4-3-3', y: 'T', yıl: 1984, not: 'O sezonun şampiyonu' },
-  { ad: 'Eintracht Frankfurt', kod: 'FRA', kısa: 'Frankfurt', r1: '#c4161c', r2: '#15171a', desen: 1, f: ['#15171a', '#15171a', '#e8d21f'], g: 85, diz: '3-5-2', y: 'A', yıl: 1988, not: 'Avrupa’da elendik' },
-  { ad: 'Békéscsaba', kısa: 'Békés', r1: '#6a2c91', r2: '#ffffff', desen: 0, f: ['#ffffff', '#6a2c91', '#e8d21f'], g: 77, diz: '4-4-2', y: 'A', yıl: 1988, not: 'Sakarya’da 2-0 yendik' },
-  { ad: 'Zonguldakspor', kısa: 'Zonguldak', r1: '#c8202a', r2: '#18306b', desen: 1, f: ['#18306b', '#c8202a', '#e8d21f'], g: 76, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Yarı finalde 5-0 yendik' },
-  { ad: 'Konyaspor', kısa: 'Konya', r1: '#f3f3ef', r2: '#1d7a43', desen: 0, f: ['#1d7a43', '#f3f3ef', '#e8d21f'], g: 74, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Kupada 4-0 yendik' },
-];
