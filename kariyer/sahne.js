@@ -127,7 +127,8 @@ export class Sahne {
   uyu() { this.R.setSize(2, 2, false); }
   /* kopma haberi olaydan önce de gelebilir: çizmeden önce ekran kartına sorulur */
   kop() { if (!this.kopuk && this.R.getContext().isContextLost()) this.kopuk = true; return this.kopuk; }
-  boy() { const c = this.R.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; this.R.setPixelRatio(this.oran); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.dik = h > w; this.cam.updateProjectionMatrix(); }
+  /* w, h verilirse ekrandan bağımsız, tam o kadar noktalık görüntü çizilir (gol videosu); bırakılana kadar ekran değişse de böyle kalır */
+  boy(w, h) { const c = this.R.domElement; if (w === 0) this.sabit = 0; if (w) this.sabit = 1; else if (this.sabit) return; else { w = c.clientWidth || innerWidth; h = c.clientHeight || innerHeight; } this.R.setPixelRatio(this.sabit ? 1 : this.oran); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.dik = h > w; this.cam.updateProjectionMatrix(); }
   /* Yavaşlayınca çözünürlüğü azalt, rahatlayınca artır. Ekran boyunu değiştirmek bir an takılma yapar: çok yavaş değilse oyunun durmasını bekle */
   hızAyar(dt, oynanıyor) {
     if (dt < .09) { this.kareS++; this.kareT += dt; } if (this.kareS >= 45) { const o = this.kareT / this.kareS, enÇ = Math.min(devicePixelRatio || 1, this.zor ? 1.1 : TEL ? 1.75 : 2), e = this.oran; this.kareS = this.kareT = 0; this.kareO = o; if (o > .0225) { this.istek = Math.max(.9, e * (o > .03 ? .8 : .88)); this.rahat = 0; if (e < 1.05 && !this.sade) { /* çözünürlük yetmedi: sade oyuncu modeli, tek gölge */ this.sade = 1; this.om.geometry = this.og2; this.gölgeAyar(); } } else if (o < .0175 && e < enÇ && ++this.rahat > 8) { this.istek = Math.min(enÇ, e * 1.1); this.rahat = 0; } }
@@ -265,7 +266,7 @@ export class Sahne {
   /* ---------- Çizim ---------- */
   çiz(mac, dt, { kip = 'oyun', işaret = true, tut = null, ara = 1, adım = 0 } = {}) {
     if (this.kop()) return; U.zaman.value = (U.zaman.value + dt) % 700; this.hakemlik(mac, dt, kip); this.hakem(mac, dt); const W = this.H.oku(mac, this.hak, ara, adım), t = mac.top; this.hkS && this.hkYaz(W, mac); const y = this.topY, at = t.px == null || Math.abs(t.x - t.px) + Math.abs(t.z - t.pz) > 1.5 ? 1 : ara; y[0] = lerp(t.px ?? t.x, t.x, at); y[1] = lerp(t.py ?? t.y, t.y, at); y[2] = lerp(t.pz ?? t.z, t.z, at); this.topE = !!(t.s && t.s.elde) || mac.faz == 'kur';
-    if (mac.faz == 'oyun' || mac.faz == 'gol' && mac.golS < 1.1 /* uzun sevinç golün kaydını silmesin */) this.kayıt.yaz(W, y[0], y[1], y[2], dt); this.kareYaz(W, y, dt); this.hkS && this.kartKoy();
+    if (mac.faz == 'oyun' || mac.faz == 'gol' && mac.golS < 1.1 /* uzun sevinç golün kaydını silmesin */ || mac.faz == 'pen' && !mac.seri && !(mac.pen.a == 'son' && mac.pen.sn > 1.1)) this.kayıt.yaz(W, y[0], y[1], y[2], dt); this.kareYaz(W, y, dt); this.hkS && this.kartKoy();
     if (mac.top.ağ && !this.ağV) { this.ağV = 1; this.ağU.value.set(mac.top.z, mac.top.y, Math.sign(mac.top.x) * .75, 0); } if (!mac.top.ağ) this.ağV = 0; this.ağU.value.w += dt;
     const s = this.tarM.uniforms.sov.value, golB = mac.faz == 'gol' && (mac.golTk == 0) == !!this.biz, g = mac.gerilim; const c = this.coşku || 0; /* beste çalarken tribün zıplar, atkı kaldırır */ s.x = lerp(s.x, golB ? .5 : .12 + g * .1 + c * .14, dt * 2); s.y = lerp(s.y, golB ? .5 : .16 + g * .25 + c * .16, dt * 2); s.z = lerp(s.z, golB ? 1.5 : mac.faz == 'gol' || this.zıp >= 0 ? .04 : .22 + g * .6 + c * .75, dt * 3); /* üçlü: 1-2-3'ten sonra herkes aynı anda zıplar */ s.w = golB || !(this.zıp >= 0) ? 0 : 1 + this.zıp;
     this.süsle(mac, dt, kip, golB); this.kamera(mac, dt, kip); this.işaretler(mac, işaret, tut); this.kar?.çiz(this.kam, kip); this.bas();
@@ -337,12 +338,18 @@ export class Sahne {
   cisimBaşla(x) { this.cisX = clamp(x, -26, 26); this.cisA = 0; this.cisim.at(this.cisX); this.kam.yeni = 1; }
 
   /* gol tekrarı: kayıttan, başka açıdan */
-  tekrarBaşla(mac, sn = 4.2) {
-    const K = this.kayıt, n = K.n; if (n < 25) return false; let son = n - 1, t = 0, u = 0; for (let j = n - 1; j > 0; j--) if (Math.abs(K.top(j, 0)) > SX && Math.abs(K.top(j - 1, 0)) <= SX) { son = j; break; }
-    let bit = son, i = son; while (bit < n - 1 && u < .9) u += K.dt(++bit); while (i > 0 && t < sn - .9) t += K.dt(i--); if (bit - i < 20) return false; this.tk = { n: i, bit, f: 0, Y: Math.sign(K.top(son, 0)) || 1 }; this.H.sıfırla(); return true;
+  /* kayıttaki son golün aralığı: [ilk an, son an, topun çizgiyi geçtiği an]. önce, sonra: golden kaç saniye öncesi ve sonrası */
+  golAralık(önce = 3.3, sonra = .9) {
+    const K = this.kayıt, n = K.n; if (n < 25) return null; let son = n - 1, t = 0, u = 0; for (let j = n - 1; j > 0; j--) if (Math.abs(K.top(j, 0)) > SX && Math.abs(K.top(j - 1, 0)) <= SX) { son = j; break; }
+    let bit = son, i = son; while (bit < n - 1 && u < sonra) u += K.dt(++bit); while (i > 0 && t < önce) t += K.dt(i--); return bit - i < 20 ? null : [i, bit, son];
+  }
+  tekrarBaşla() { const A = this.golAralık(); if (!A) return false; this.tk = { n: A[0], bit: A[1], f: 0, Y: Math.sign(this.kayıt.top(A[2], 0)) || 1 }; this.H.sıfırla(); return true; }
+  /* R_ kaydını K.n, K.f anından h saniye ilerletip çizer, topun yerini verir */
+  kesitÇiz(R_, K, h) {
+    U.zaman.value += h; K.f += h; while (K.n < K.bit - 1 && K.f > R_.dt(K.n + 1)) K.f -= R_.dt(++K.n); const W = this.H.W, y = this.topY; R_.ara(K.n, clamp(K.f / Math.max(1e-3, R_.dt(K.n + 1)), 0, 1), W, y); this.ağU.value.w += h; if (Math.abs(y[0]) > SX + .1 && Math.abs(y[2]) < KG && y[1] < KH && !K.ağ) { K.ağ = 1; this.ağU.value.set(y[2], y[1], Math.sign(y[0]) * .75, 0); }
+    this.kareYaz(W, y, h); this.işaretGizle(); return y;
   }
   tekrarÇiz(dt) {
-    const K = this.tk; if (!K) return false; const R_ = this.kayıt, h = dt * .62; U.zaman.value += h; K.f += h; while (K.n < K.bit - 1 && K.f > R_.dt(K.n + 1)) K.f -= R_.dt(++K.n); const W = this.H.W, y = this.topY; R_.ara(K.n, clamp(K.f / Math.max(1e-3, R_.dt(K.n + 1)), 0, 1), W, y); this.ağU.value.w += h; if (Math.abs(y[0]) > SX + .1 && Math.abs(y[2]) < KG && y[1] < KH && !K.ağ) { K.ağ = 1; this.ağU.value.set(y[2], y[1], Math.sign(y[0]) * .75, 0); }
-    this.kareYaz(W, y, h); this.işaretGizle(); const Y = K.Y, tx = y[0], tz = y[2], M = this.kam; K.cx ??= tx; K.cz ??= tz; const e = 1 - Math.exp(-dt * 4); K.cx += (tx - K.cx) * e; K.cz += (tz - K.cz) * e; const sg = (K.sg ??= -Math.sign(tz || 1)); M.x = Y * Math.min(SX + 4.5, Y * K.cx + (this.dik ? 15 : 24)); M.y = 3.3; M.z = sg * 8.5 + K.cz * .45; M.bx = K.cx; K.by = lerp(K.by ?? 1, .8 + y[1] * .3, e); M.by = K.by; M.bz = K.cz; const d = Math.hypot(M.x - M.bx, M.z - M.bz); M.fov = this.dik ? clamp(66 - d * .6, 46, 60) : clamp(46 - d * .5, 22, 44); M.yeni = 1; M.yakın = .3; M.kip = 'tk'; this.kamYaz(M); this.kar?.çiz(M, 'tk'); this.bas(); if (K.n >= K.bit - 1) { this.tk = null; this.H.sıfırla(); return false; } return true;
+    const K = this.tk; if (!K) return false; const y = this.kesitÇiz(this.kayıt, K, dt * .62), Y = K.Y, tx = y[0], tz = y[2], M = this.kam; K.cx ??= tx; K.cz ??= tz; const e = 1 - Math.exp(-dt * 4); K.cx += (tx - K.cx) * e; K.cz += (tz - K.cz) * e; const sg = (K.sg ??= -Math.sign(tz || 1)); M.x = Y * Math.min(SX + 4.5, Y * K.cx + (this.dik ? 15 : 24)); M.y = 3.3; M.z = sg * 8.5 + K.cz * .45; M.bx = K.cx; K.by = lerp(K.by ?? 1, .8 + y[1] * .3, e); M.by = K.by; M.bz = K.cz; const d = Math.hypot(M.x - M.bx, M.z - M.bz); M.fov = this.dik ? clamp(66 - d * .6, 46, 60) : clamp(46 - d * .5, 22, 44); M.yeni = 1; M.yakın = .3; M.kip = 'tk'; this.kamYaz(M); this.kar?.çiz(M, 'tk'); this.bas(); if (K.n >= K.bit - 1) { this.tk = null; this.H.sıfırla(); return false; } return true;
   }
 }

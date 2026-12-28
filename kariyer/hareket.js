@@ -99,6 +99,11 @@ export class Kayıt {
   yer(k) { return ((this.b + k) % KAP) * EN; }
   top(k, c) { return this.V[this.yer(k) + EN - 4 + c]; }
   dt(k) { return this.top(k, 3); }
+  /* i ile j arası ayrı bir kayda çıkarılır (saklanan gol). Saniyede 30 an yeter, bellek yarıya iner */
+  kes(i, j) {
+    const L = []; let t = 0; for (let k = i; k <= j; k++) { t += this.dt(k); if (k == i || k == j || t > .024) { L.push([k, t]); t = 0; } }
+    const Q = Object.create(Kayıt.prototype); Q.V = new Float32Array(L.length * EN); Q.n = L.length; Q.b = 0; L.forEach(([k, t], q) => { const y = this.yer(k); Q.V.set(this.V.subarray(y, y + EN), q * EN); Q.V[q * EN + EN - 1] = t; }); return Q;
+  }
   /* k ile k+1 arasında f kadar ilerideki an */
   ara(k, f, W, top) {
     const V = this.V, a = this.yer(k), b = this.yer(Math.min(this.n - 1, k + 1)), ge = V[b + EN - 1]; for (let n = 0; n < N_; n++) { const o = n * ALAN, i = a + o, j = b + o, at = Math.abs(V[i] - V[j]) + Math.abs(V[i + 1] - V[j + 1]) > 1.2; for (let c = 0; c < ALAN; c++) W[o + c] = c < 6 && !at ? lerp(V[i + c], V[j + c], f) : V[i + c]; W[o + AD] = V[i + AD] + (V[j + AD] - V[i + AD] - Math.round(V[j + AD] - V[i + AD])) * f; W[o + DT] = V[i + DU] == V[j + DU] && V[j + DT] >= V[i + DT] ? lerp(V[i + DT], V[j + DT], f) : V[i + DT] + ge * f; }

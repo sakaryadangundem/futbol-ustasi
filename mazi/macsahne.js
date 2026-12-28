@@ -37,7 +37,7 @@ export class MaziSahne extends Sahne{
  ışık(){const v=this.mv;setTime(v.k,{yön:v.yön,poz:v.poz,toz:false});/* projektör huzmeleri oyuncuların önünde tül gibi durmasın */const h=v.huz||1;HÜZ.kD.value*=h;HÜZ.kL.value*=h}
  /* parlama, köşe gölgesi, huzme: telefon zorlanırsa sırayla kapanır */
  etki(){post(!this.sadeE);this.ışık()}
- boy(){super.boy();this.etB()}
+ boy(w,h){super.boy(w,h);this.etB()}
  etB(w,h){if(!PS.comp)return;const v=R.getSize(new T.Vector2);PS.comp.setPixelRatio(w?1:R.getPixelRatio());PS.comp.setSize(w||v.x,h||v.y)}
  uyu(){super.uyu();this.etB(64,64)}
  hafifle(){super.hafifle();if(PS.gölge||PS.huzme){PS.gölge=PS.huzme=false;this.sadeE=1;this.etki()}}

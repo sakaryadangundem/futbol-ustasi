@@ -76,6 +76,11 @@ let yanD = 1; const vur = (t, g) => { const e = g * (.92 + Math.random() * .16);
 /* gol olunca tribün patlar. düzey: maçın ses ayarı */
 export function golÇal(düzey) { if (!golB || !c || c.state != 'running') return 0; golSus(.05); const s = c.createBufferSource(), g = c.createGain(); g.gain.value = Math.min(.9, GOL * Math.pow(düzey / DÜZEY, .8)); s.buffer = golB; s.connect(g).connect(gÇ); s.onended = () => g.disconnect(); s.start(); golK = { s, g }; S_.gol++; return golB.duration; }
 export function golSus(sn = .5) { if (!golK) return; const n = c.currentTime; golK.g.gain.setTargetAtTime(0, n, sn / 3); try { golK.s.stop(n + sn + .1); } catch { /* bitmiş */ } golK = null; }
+/* gol videosunun sesi: tribün videoya oyundakinden yüksek girer, hoparlörden her zamanki kadar duyulur. Ses kapalıysa ya da hiç açılmadıysa null */
+export function videoSesi(düzey) {
+  if (!golB || !c?.createMediaStreamDestination || c.state != 'running') return null; const d = c.createMediaStreamDestination(); let s = null;
+  return { iz: d.stream.getAudioTracks()[0], çal() { golSus(.05); s = c.createBufferSource(); s.buffer = golB; const v = c.createGain(), g = c.createGain(); v.gain.value = .8; g.gain.value = Math.min(.9, GOL * Math.pow(düzey / DÜZEY, .8)); s.connect(v).connect(d); s.connect(g).connect(gÇ); s.start(); }, bit() { try { s?.stop(); } catch { /* bitmiş */ } } };
+}
 export const S_ = { vuruş: 0, ıslık: 0, gol: 0, get c() { return c; }, get hazır() { return !!davul && !!ısl; }, get ıG() { return ıG; }, get dG() { return dG; }, kayıt: d => { çık.connect(d); bG.connect(d); dÇ.connect(d); gÇ.connect(d); }, başlar: () => başlar };
 export function katKur() {
   let rT = 0, hedef = 0, kay = null, dos = 0, bi = 0, ad = 0, soloT = 0, soloN = 0, ıv = 0, ıh = 0, tepe = 0, sz = 9, dv = 0; const ız = { v: 0, n: -1 }, dz = { v: 0, n: -1 };
