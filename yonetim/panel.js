@@ -1,9 +1,11 @@
 /* Dijital tribün yönetim paneli. Yetki burada değil veritabanı kurallarında: ../firebase/firestore.rules (yonetici, ekli).
-   Veri: koltuk/{blok} oturanlar (herkes okur), kisi/{uid} gerçek ziyaretçinin kaydı, ekli/{id} panelden eklenenler (yalnız yönetici) */
+   Veri: koltuk/{blok} oturanlar (herkes okur), kisi/{uid} gerçek ziyaretçinin kaydı, ekli/{id} panelden eklenenler (yalnız yönetici),
+   ani/{uid} onay bekleyen anılar, duvar/{son, 1, 2..} kabul edilenler (../mazi/anikayit.js) */
 import * as F from './fb.js';
 import {isimler} from './isim.js';
 import {TRİBÜN, belge, no, yer, yerAdı, boşYerler, bul} from './koltuk.js';
 import {adSüz} from './suzgec.js';
+import {aniPaneli} from '../mazi/anipanel.js';
 
 const $ = i => document.getElementById(i), tr = n => n.toLocaleString('tr'), küçük = a => a.toLocaleLowerCase('tr'), kat = (e, a, ...c) => { const x = Object.assign(document.createElement(e), a); x.append(...c.filter(c => c != null)); return x; };
 const O = window.ORTAK, app = F.initializeApp(O, 'yonetim'); /* ayrı ad: oyundaki koltuk hesabına karışmaz */
@@ -15,7 +17,7 @@ const K = b => F.doc(db, 'koltuk', b), alan = n => new F.FieldPath('k', n), BELG
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), bayt = s => new TextEncoder().encode(s);
 const anahtar = async s => hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bayt('futbol-ustasi/yonetim/1'), iterations: 6e5 }, await crypto.subtle.importKey('raw', bayt(s.normalize('NFC')), 'PBKDF2', false, ['deriveBits']), 256));
 const özet = async s => hex(await crypto.subtle.digest('SHA-256', bayt(s)));
-const HATA = { 'permission-denied': 'Bu iş için yetki yok. Çıkış yapıp yeniden gir.', 'resource-exhausted': 'Firebase\'in günlük ücretsiz sınırı doldu, yarın yeniden dene.' };
+const HATA = { 'permission-denied': 'Bu iş için yetki yok. Çıkış yapıp yeniden gir.', 'resource-exhausted': 'Firebase\'in günlük ücretsiz sınırı doldu, yarın yeniden dene.', 'değişti': 'Bu anı az önce geri çekildi ya da değişti, liste yenilendi.' };
 const hata = e => { console.warn(e); return HATA[e?.code] || 'Bağlantı kurulamadı, internetine bakıp yeniden dene.'; };
 const göster = (e, y) => { e.textContent = y || ''; e.hidden = !y; };
 
@@ -70,7 +72,7 @@ async function oku() {
     const ek = new Map(EK.flatMap(x => Object.entries(x.k).map(([n, a]) => [n, [a, x.id]])));
     L = k.docs.flatMap(d => Object.entries(d.data().k || {}).map(([n, a]) => { const e = ek.get(n); return { n, ad: String(a), y: yer(n), yad: yerAdı(yer(n)), ek: e && e[0] == a ? e[1] : '', kötü: kötüMü(String(a)), koc: KOC.test(yalın(String(a))) }; }));
     L.sort((a, b) => b.kötü - a.kötü || a.ad.localeCompare(b.ad, 'tr') || a.y - b.y); ENG = n.docs.map(d => ({ id: d.id, ad: d.data().e })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-    const var_ = new Set(L.map(x => x.n)); for (const s of seç) if (!var_.has(s)) seç.delete(s); çiz();
+    await aniOku(); const var_ = new Set(L.map(x => x.n)); for (const s of seç) if (!var_.has(s)) seç.delete(s); çiz();
   } finally { $('yenile').classList.remove('dön'); }
 }
 const görünen = () => { const a = yalın($('aS').value.trim()); return L.filter(x => (süz == 'hep' || süz == 'kötü' && x.kötü || süz == 'koc' && x.koc || süz == 'ek' && x.ek || süz == 'ziy' && !x.ek) && (!a || yalın(x.ad).includes(a) || yalın(x.yad).includes(a))); };
@@ -168,14 +170,37 @@ function ekliÇiz() {
 }
 async function sorKaldır(E) { const n = E.reduce((t, e) => t + Object.keys(e.k).length, 0); if (await sor(`Eklediğin ${tr(n)} kişi kaldırılsın mı?`, 'Gerçek ziyaretçilere dokunulmaz.', 'Kaldır')) iş(async () => { await topluKaldır(E); await oku(); ekleÇiz(); bildir(`Eklediğin ${tr(n)} kişi kaldırıldı`); }); }
 
+/* ---------- Anı duvarı ----------  Onaylanan anılar duvar/son belgesinde birikir, 40'ı geçince eski 20'si kendi sayfasına ayrılır: ziyaretçi duvarı tek okumayla görür */
+const DV = n => F.doc(db, 'duvar', n), AN = u => F.doc(db, 'ani', u), KÖTÜS = new RegExp('^(' + KÖTÜ.source + ')'), sözKötü = m => m.split(/[^\p{L}\p{N}]+/u).some(w => w && KÖTÜS.test(düz(w)));
+let AE = []; const sayfadan = f => async a => F.runTransaction(db, async t => { const s = await t.get(DV(a.s)), l = s.data()?.l || [], y = f([...l], a); if (y) t.set(DV(a.s), { ...s.data(), l: y }); });
+const aniK = {
+  async oku() {
+    const [b, w] = await Promise.all([F.getDocs(F.collection(db, 'ani')), F.getDocs(F.collection(db, 'duvar'))]), H = b.docs.map(d => ({ ...d.data(), id: d.id, t: d.data().t?.toMillis?.() || 0 })); AE = H.filter(a => a.e);
+    const S = w.docs.map(d => [d.id, d.data().l || []]).sort((a, b) => (b[0] == 'son' ? 1e9 : +b[0]) - (a[0] == 'son' ? 1e9 : +a[0])); return { bekleyen: H.filter(a => !a.e).sort((a, b) => a.t - b.t), duvar: S.flatMap(([s, l]) => l.map((a, i) => ({ ...a, s, i })).reverse()) };
+  },
+  async kabul(a) {
+    try { await F.runTransaction(db, async t => {
+      const s = await t.get(AN(a.id)), w = (await t.get(DV('son'))).data() || {}; if (!s.exists() || s.data().m !== a.m || s.data().ad !== a.ad) throw { code: 'değişti' };
+      let l = [...(w.l || []).filter(x => x.k != a.k), { k: a.k, m: a.m, ad: a.ad, t: a.t }], n = w.n || 0; if (l.length > 40) { t.set(DV(String(++n)), { l: l.slice(0, 20) }); l = l.slice(20); } t.set(DV('son'), { l, n }); t.delete(AN(a.id));
+    }); } catch (e) { if (e?.code == 'değişti') await ANP.oku(); throw e; }
+  },
+  sil: (a, engel) => engel ? F.setDoc(AN(a.id), { e: a.ad || 'İsimsiz', t: F.serverTimestamp() }) : F.deleteDoc(AN(a.id)),
+  kaldır: sayfadan((l, a) => l.filter(x => x.k != a.k)), geriKoy: sayfadan((l, a) => { if (l.some(x => x.k == a.k)) return null; l.splice(a.i, 0, { k: a.k, m: a.m, ad: a.ad, t: a.t }); return l; }),
+};
+const aniSay = () => { const n = ANP.V.bekleyen.length, r = $('aniR'); r.hidden = !n; r.textContent = n > 99 ? '99+' : n; };
+const ANP = aniPaneli($('aniL'), aniK, { iş: f => iş(f), şüpheli: sözKötü, bildir, değişti: () => { aniSay(); engelÇiz(); }, sor: a => sor('Bu anı silinsin mi?', a.m, 'Sil', ['Bir daha yazamasın', 'Aynı tarayıcıdan yeni anı gönderemez']) });
+/* veritabanında eski kurallar duruyorsa panelin geri kalanı çalışmaya devam eder */
+async function aniOku() { try { await ANP.oku(); $('aniKural').hidden = true; $('aniL').hidden = false; aniSay(); } catch (e) { if (e?.code != 'permission-denied') throw e; $('aniKural').hidden = false; $('aniL').hidden = true; } }
+$('aniKur').onclick = () => kapı('kurulum');
+
 /* ---------- Ayarlar ---------- */
-function engelÇiz() { $('nBoş').hidden = !!ENG.length; $('nL').replaceChildren(...ENG.map(x => kat('li', {}, kat('b', { textContent: x.ad }), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.runTransaction(db, async t => { t.update(F.doc(db, 'kisi', x.id), { e: F.deleteField() }); }); await oku(); bildir(`${x.ad} yeniden oturabilir`); }) })))); }
+function engelÇiz() { $('nBoş').hidden = !!(ENG.length + AE.length); $('nL').replaceChildren(...AE.map(x => kat('li', {}, kat('span', {}, kat('b', { textContent: x.e }), kat('small', { textContent: 'Anı yazamıyor' })), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.deleteDoc(AN(x.id)); await aniOku(); engelÇiz(); bildir(`${x.e} yeniden anı yazabilir`); }) }))), ...ENG.map(x => kat('li', {}, kat('b', { textContent: x.ad }), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.runTransaction(db, async t => { t.update(F.doc(db, 'kisi', x.id), { e: F.deleteField() }); }); await oku(); bildir(`${x.ad} yeniden oturabilir`); }) })))); }
 
 /* ---------- Ortak ---------- */
 let meşgul = 0, bT = 0;
 async function iş(f) { if (meşgul) return; meşgul = 1; document.body.style.cursor = 'progress'; const B = ['eBas', 'sSil'].map($), y = $('eBas').textContent; for (const b of B) b.disabled = true; if ($('eBas').offsetParent) $('eBas').textContent = 'Bekle…'; try { await f(); } catch (x) { $('eBas').textContent = y; bildir(x?.code == 'yer-yok' ? 'Bu tribünde o kadar boş koltuk yok.' : hata(x)); } finally { meşgul = 0; document.body.style.cursor = ''; for (const b of B) b.disabled = false; ekleÇiz(); } }
 function bildir(y, geri) { const b = $('bildir'), d = b.lastElementChild; clearTimeout(bT); b.firstElementChild.textContent = y; d.hidden = !geri; d.onclick = () => { b.hidden = true; iş(geri); }; b.hidden = false; bT = setTimeout(() => b.hidden = true, geri ? 12000 : 4500); }
-function sor(b, y, düğme, engel) { const d = $('onay'); $('oB').textContent = b; $('oY').textContent = y; $('oT').textContent = düğme; $('oE').hidden = !engel; $('oEn').checked = false; d.returnValue = ''; d.showModal(); return new Promise(r => { d.onclose = () => r(d.returnValue == 'evet' && { engel: !!engel && $('oEn').checked }); $('oT').onclick = () => d.close('evet'); $('oV').onclick = () => d.close(''); d.onclick = e => { if (e.target == d) d.close(''); }; }); }
+function sor(b, y, düğme, engel) { const d = $('onay'); $('oB').textContent = b; $('oY').textContent = y; $('oT').textContent = düğme; $('oE').hidden = !engel; { const [e1, e2] = Array.isArray(engel) ? engel : ['Bir daha oturamasın', 'Aynı tarayıcıdan yeniden koltuk alamaz']; $('oE').firstElementChild.replaceChildren(e1, kat('small', { textContent: e2 })); } $('oEn').checked = false; d.returnValue = ''; d.showModal(); return new Promise(r => { d.onclose = () => r(d.returnValue == 'evet' && { engel: !!engel && $('oEn').checked }); $('oT').onclick = () => d.close('evet'); $('oV').onclick = () => d.close(''); d.onclick = e => { if (e.target == d) d.close(''); }; }); }
 document.querySelector('#uyg>nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; for (const b of document.querySelectorAll('#uyg>nav button')) b.dataset.v == v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); for (const s of document.querySelectorAll('#uyg [data-s]')) s.hidden = s.dataset.s != v; if (v == 'ekle') ekleÇiz(); seçimÇiz(); scrollTo(0, 0); };
 $('yenile').onclick = () => iş(oku);
 let son = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('uyg').hidden && !meşgul && Date.now() - son > 6e4) { son = Date.now(); oku().catch(() => {}); } });

@@ -59,6 +59,26 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == u && kayit() && eskiBos() && !('e' in resource.data)
         && request.time > resource.data.t + duration.value(3, 's');
     }
+    /* ANI DUVARI (mazi/anikayit.js). ani/{uid} onay bekleyen anı: {m, ad, k, t}, yalnız yazanı ve yönetici okur; {e, t} ise yazanı engelli.
+       duvar/{son, 1, 2..} kabul edilenler: herkes okur, yalnız yönetim paneli yazar */
+    function aniTamam() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['m', 'ad', 'k', 't']) && d.t == request.time
+        && d.m is string && d.m.size() > 9 && d.m.size() < 281
+        && d.ad is string && d.ad.size() < 25 && d.k is string && d.k.matches('^[a-z0-9]{9}$');
+    }
+    match /ani/{u} {
+      allow read, write: if yonetici();
+      allow get: if request.auth != null && request.auth.uid == u;
+      allow create: if request.auth != null && request.auth.uid == u && aniTamam();
+      allow update: if request.auth != null && request.auth.uid == u && aniTamam() && !('e' in resource.data)
+        && request.time > resource.data.t + duration.value(10, 's');
+      allow delete: if request.auth != null && request.auth.uid == u && !('e' in resource.data);
+    }
+    match /duvar/{n} {
+      allow get: if true;
+      allow read, write: if yonetici();
+    }
     match /koltuk/{b} {
       allow read: if true;
       allow create, update: if request.auth != null && koltukTamam(b);
