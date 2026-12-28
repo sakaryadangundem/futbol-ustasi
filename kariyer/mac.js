@@ -606,7 +606,7 @@ export class Maç {
   /* yarım kalan maç: sayfa kapanırsa skor, dakika, kart ve enerjiyle sürer (penaltı serisi baştan atılır) */
   özet() { return { skor: this.skor, bölüm: this.bölüm, dk: +this.dk.toFixed(2), yön: this.yön, başla: this.başla, goller: this.goller, kart: this.kart, ist: this.ist, top: this.faz == 'gol' ? 1 - this.golTk : this.sahipT() == 1 ? 1 : 0, dev: this.faz == 'devre' ? 1 : 0, seri: this.seri ? 1 : 0, oy: this.o.map(L => L.map(p => [Math.round(p.en), p.sarı, p.dışarı ? 1 : 0])) }; }
   sürdür(q, oyunculu = true) {
-    for (const k of ['skor', 'bölüm', 'dk', 'yön', 'başla', 'goller', 'kart', 'ist']) this[k] = q[k]; if (this.bölüm > 2 && this.devreSn > 60) this.uzatma = 1; if (oyunculu) this.o.forEach((L, t) => L.forEach((p, i) => { const [en, s, d] = q.oy[t][i]; p.en = en; p.sarı = s; p.dışarı = !!d; }));
+    for (const k of ['skor', 'bölüm', 'dk', 'yön', 'başla', 'goller', 'kart', 'ist']) this[k] = q[k] ?? this[k]; if (this.bölüm > 2 && this.devreSn > 60) this.uzatma = 1; if (oyunculu) this.o.forEach((L, t) => L.forEach((p, i) => { const [en, s, d] = q.oy[t][i]; p.en = en; p.sarı = s; p.dışarı = !!d; }));
     if (this.aktif.dışarı) this.aktif = this.o[0].find(p => !p.dışarı && p.b != 'K'); this.olay.length = 0; if (q.seri) this.penBaşla(); else if (q.dev) { this.faz = 'devre'; this.sp = null; this.bildir('devre', { bölüm: this.bölüm }); } else this.santra(q.top);
   }
   devam() { if (this.faz != 'devre') return; this.bölüm++; this.dk = 0; this.sonAt = null; if (this.bölüm == 3 && this.devreSn > 60) this.uzatma = 1; this.yön = this.yön.map(y => -y); for (const p of this.hep) p.en = Math.min(100, p.en + 6); this.santra((this.bölüm % 2 ? 0 : 1) ^ this.başla); }

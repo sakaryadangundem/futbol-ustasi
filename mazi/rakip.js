@@ -2,6 +2,7 @@
    Sezonların sıralaması rsssf.org'dan (turkhist, tur98, tur99, tur00), maçların tarih ve skorları sporzip.com, tff.org, rsssf.org ve haberlerden.
    Renkler rsssf.org/colours'tan; Vanspor, PTT ve Petrol Ofisi'ninki tahmin. Güçler oyunun kendi tahmini. Kulüp logosu yok */
 import { rakipForma, rgb, uzak } from '../kariyer/forma.js';
+import { BUL } from './efsane.js';
 
 /* Kocaelispor'un renkleri bizimle aynı: beyaz, yeşil kuşaklı deplasman formasıyla çıkar.
    kod: [ad, kısa ad, renk 1, renk 2, desen (forma.js), maçtaki şort-çorap-kaleci (yoksa renklerden çıkar)] */
@@ -26,7 +27,7 @@ const SEZON = {
 };
 export const ONYIL = [[1970, '1970’ler'], [1980, '1980’ler'], [1990, '1990’lar']], sezonAd = y => `${y}-${String(y + 1).slice(2)}`, SEZONLAR = Object.keys(SEZON).map(Number);
 
-/* Tarihi maçlar, eskiden yeniye: [kimlik, takım, kupa, tarih, skor (biz-onlar), nerede (boşsa Sakarya), güç, ne oldu, gollerimiz]
+/* Tarihi maçlar, eskiden yeniye: [kimlik, takım, kupa, tarih, skor (biz-onlar), nerede (boşsa Sakarya), güç, ne oldu, final mi, maça özel an]
    kupa: L Süper Lig, K Türkiye Kupası, A Avrupa, 2 ve 3 alt ligler, P play-off, S Süper Kupa */
 const T = [
   ['koc-74', 'KOC', '2', '6 Ocak 1974', '1-0', '', 73, 'Kocaelispor ile ilk resmî maçımız.'],
@@ -48,17 +49,17 @@ const T = [
   ['tra-86', 'TRA', 'L', '11 Mayıs 1986', '4-3', 'Trabzon', 80, 'Yedi gollü deplasman galibiyeti.'],
   ['kon-86', 'KON', '2', '28 Eylül 1986', '1-0', '', 76, 'İki takım da sezonu 56 puanla bitirdi, averajla birinci olduk.'],
   ['fen-87', 'FEN', 'L', '27 Eylül 1987', '2-0', '', 82, 'Süper Lig’e döndüğümüz sezonda Fenerbahçe’yi iki golle yendik.'],
-  ['kon-88', 'KON', 'K', '1987-88', '4-0', '', 74, 'Kupayı kazandığımız sezonda Konyaspor’u eledik.'],
+  ['kon-88', 'KON', 'K', '10 Şubat 1988', '4-0', '', 74, 'Kupadaki ilk maçımız. Dört golü de 70. dakikadan sonra attık.'],
   ['tra-88', 'TRA', 'L', '14 Şubat 1988', '4-2', '', 81, 'Trabzonspor’a Sakarya’da dört gol attık.'],
   ['fen-88', 'FEN', 'K', '9 Mart 1988', '5-1', 'Kadıköy', 82, 'Son 16 turunun ilk maçında Fenerbahçe’yi kendi evinde yendik.'],
   ['beş-88', 'BEŞ', 'K', '30 Mart 1988', '4-0', '', 83, 'Çeyrek finalin ilk maçı. İkincisini de 1-0 kazandık.'],
   ['zon-88', 'ZON', 'K', '27 Nisan 1988', '5-0', 'Zonguldak', 76, 'Yarı finalin ilk maçı. Finalin kapısını açtı.'],
-  ['sam-88', 'SAM', 'K', '11 Mayıs 1988', '2-0', '', 79, 'Türkiye Kupası finalinin ilk maçı.', 'Oğuz Çetin, Sinan Turhan', 1],
+  ['sam-88', 'SAM', 'K', '11 Mayıs 1988', '2-0', '', 79, 'Türkiye Kupası finalinin ilk maçı.', 1],
   ['bur-88', 'BUR', 'L', '15 Mayıs 1988', '5-3', '', 80, 'Kupa finalinin iki maçı arasında oynandı.'],
-  ['sam-88b', 'SAM', 'K', '18 Mayıs 1988', '1-1', 'Samsun', 80, 'Türkiye Kupası’nı bu maçın sonunda kazandık.', 'Sinan Turhan', 1],
-  ['gal-88', 'GAL', 'S', '5 Haziran 1988', '0-2', '-', 84, 'Kupa şampiyonu olarak lig şampiyonuyla oynadık.', '', 1],
+  ['sam-88b', 'SAM', 'K', '18 Mayıs 1988', '1-1', 'Samsun', 80, 'Türkiye Kupası’nı bu maçın sonunda kazandık.', 1],
+  ['gal-88', 'GAL', 'S', '5 Haziran 1988', '0-2', '-', 84, 'Kupa şampiyonu olarak lig şampiyonuyla oynadık.', 1],
   ['bék-88', 'BÉK', 'A', 'Eylül 1988', '2-0', '', 77, 'Kupa Galipleri Kupası’nda ilk maçımız. Turu geçtik.'],
-  ['fra-88', 'FRA', 'A', '26 Ekim 1988', '1-3', 'Frankfurt', 85, 'Kupa Galipleri Kupası’nın ikinci turu, 28 bin kişinin önünde.', 'Kemal Yıldırım 85 (p)'],
+  ['fra-88', 'FRA', 'A', '26 Ekim 1988', '1-3', 'Frankfurt', 85, 'Kupa Galipleri Kupası’nın ikinci turu, 28 bin kişinin önünde.'],
   ['fra-88b', 'FRA', 'A', '9 Kasım 1988', '0-3', '', 85, 'Frankfurt’u Sakarya’da 12 bin kişiyle karşıladık, elendik.'],
   ['tra-89', 'TRA', 'L', '5 Şubat 1989', '1-0', '', 81, 'Trabzonspor’u Sakarya’da üst üste ikinci sezon yendik.'],
   ['gaz-99', 'GAZ', 'L', '7 Şubat 1999', '6-2', '', 80, 'Gaziantepspor ligi yedinci bitirdi, Sakarya’dan altı golle döndü.'],
@@ -66,18 +67,38 @@ const T = [
   ['koc-99', 'KOC', 'L', '26 Şubat 1999', '1-0', 'İzmit', 81, 'Galatasaray’ı yendikten dokuz gün sonra İzmit’te kazandık.'],
   ['fen-99', 'FEN', 'L', '20 Mart 1999', '2-1', '', 83, 'Fenerbahçe ligi üçüncü bitirdi, Sakarya’dan puansız döndü.'],
   ['ank-04', 'ANK', '1', '16 Mayıs 2004', '4-2', '', 77, 'Şampiyon olup Süper Lig’e döndüğümüz sezonun son maçı.'],
-  ['ang-05', 'ANG', 'L', '2 Nisan 2005', '7-2', 'Ankara', 78, 'Süper Lig’de en çok gol attığımız maç.', 'Makasi 3, 88. Aydın Çetin 16. Emre Toraman 24, 78. Ragıp Başdağ 56. Burak Akdiş 70'],
+  ['ang-05', 'ANG', 'L', '2 Nisan 2005', '7-2', 'Ankara', 78, 'Süper Lig’de en çok gol attığımız maç.'],
   ['koc-05', 'KOC', '1', '4 Eylül 2005', '3-0', 'İzmit', 77, 'Süper Lig’e çıktığımız sezonun ilk deplasmanı.'],
-  ['alt-06', 'ALT', 'P', '24 Mayıs 2006', '4-1', 'Ankara', 78, 'Play-off finali. Bu maçla Süper Lig’e çıktık.', '', 1],
-  ['fen-06', 'FEN', 'L', '27 Ağustos 2006', '2-1', '', 85, 'Fenerbahçe o sezon şampiyon oldu.', 'Okan Yılmaz 56, Musa Aydın 90+1'],
+  ['alt-06', 'ALT', 'P', '24 Mayıs 2006', '4-1', 'Ankara', 78, 'Play-off finali. Bu maçla Süper Lig’e çıktık.', 1],
+  ['fen-06', 'FEN', 'L', '27 Ağustos 2006', '2-1', '', 85, 'Fenerbahçe o sezon şampiyon oldu.'],
   ['tra-06', 'TRA', 'L', '4 Kasım 2006', '1-0', '', 82, 'Süper Lig’de Trabzonspor’u son yenişimiz.'],
   ['koc-07', 'KOC', '1', '25 Ağustos 2007', '4-1', '', 77, 'Sezonun ilk maçı.'],
-  ['koc-11', 'KOC', '2', '8 Mayıs 2011', '5-1', '', 75, 'Durum 4-1’di. 87. dakikada bir Kocaelisporlu, skor 41 plakayı andırmasın diye topu kendi kalesine attı.', 'Mesut 26, İlkay 47, Levent 69, Yasin Görkem 73, kendi kalesine 87', 0, 'kk41'],
-  ['ban-11', 'BAN', 'P', '22 Mayıs 2011', '5-1', 'Antalya', 74, 'Play-off finali. Bu maçla 1. Lig’e çıktık.', '', 1],
+  ['koc-11', 'KOC', '2', '8 Mayıs 2011', '5-1', '', 75, 'Durum 4-1’di. 87. dakikada bir Kocaelisporlu, skor 41 plakayı andırmasın diye topu kendi kalesine attı.', 0, 'kk41'],
+  ['ban-11', 'BAN', 'P', '22 Mayıs 2011', '5-1', 'Antalya', 74, 'Play-off finali. Bu maçla 1. Lig’e çıktık.', 1],
   ['146-16', '146', '3', '17 Eylül 2016', '1-0', '', 72, 'Eski statta oynadığımız son sezonlardan bir gece maçı.'],
-  ['dyb-17', 'DYB', 'P', '14 Mayıs 2017', '2-1', 'İstanbul', 73, 'Play-off finali. Uzatmada geri düştük, iki golle 2. Lig’e çıktık.', 'Coşkun Yılmaz 105, 111', 1],
+  ['dyb-17', 'DYB', 'P', '14 Mayıs 2017', '2-1', 'İstanbul', 73, 'Play-off finali. Uzatmada geri düştük, iki golle 2. Lig’e çıktık.', 1],
   ['güm-17', 'GÜM', '2', '27 Eylül 2017', '1-1', '', 73, 'Yeni stat 8 Ekim 2017’de açıldı. Ondan önce Sakarya’da oynadığımız son maç.'],
 ];
+/* gollerin dakikası (macanilari.com, TFF, DFB): bizimkiler adıyla, rakibinki eksiyle. Burada olmayan maçların dakikaları kaynaklarda bulunamadı */
+const GOL = {
+  'fen-81': '41 Yenal Kaçıra (p)|-55|-82', 'gal-81': '37 Aykut Yiğit', 'göz-81': '21 Turgay Poyraz|61 Turgay İnal|66 Kazım Korur|69 Turgay İnal', 'koc-82': '12 Bahri Kaya|-26|82 Tuna Güneysu', 'fen-82': '59 Yenal Kaçıra (p)', 'gal-82': '26 Ceyhun Güray',
+  'beş-83': '28 Oğuz Çetin|64 Ahmet Kılıç|69 Şenol Çorlu', 'koc-83': '2 Şenol Çorlu|15 Ahmet Kılıç|47 Ahmet Kılıç|-64', 'zon-83': '32 Şenol Çorlu|59 Şenol Çorlu|64 Tamer İlaçan|68 Şenol Çorlu (p)|-80|81 Aykut Yiğit',
+  'fen-84': '63 Nezihi Tosuncuk|84 Aykut Yiğit (p)', 'tra-84': '23 Ceyhun Güray|47 Aykut Yiğit', 'koc-85': '37 Aykut Yiğit (p)', 'gen-86': '3 Aykut Yiğit|-25|35 Aykut Yiğit|46 Mustafa Özbey|74 Oğuz Çetin|83 Sinan Turhan',
+  'esk-86': '15 Sinan Turhan|25 Aykut Yiğit (p)|28 Aykut Yiğit|40 Aykut Yiğit|-50|52 Mustafa Arabacıbaşı|-65|78 Aykut Kocaman', 'tra-86': '-14|33 Aykut Kocaman|44 Aykut Yiğit|-54|59 Aykut Yiğit (p)|-76|80 Aykut Yiğit',
+  'fen-87': '66 Serdar Şenkaya|72 Aykut Kocaman', 'kon-88': '70 Serdar Şenkaya|76 Ümit Gürsoy|85 Serdar Şenkaya|88 Oğuz Çetin', 'tra-88': '-14|38 Serdar Şenkaya (p)|51 Oğuz Çetin|66 Aykut Kocaman|67 Aykut Kocaman|-85',
+  'fen-88': '3 Serdar Şenkaya|9 Oğuz Çetin|25 Serdar Şenkaya|-41|67 Aykut Kocaman|71 Özcan Kızıltan', 'beş-88': '2 Kemal Yıldırım|52 Serdar Şenkaya|65 Kemal Yıldırım|87 Oğuz Çetin', 'zon-88': '8 Serdar Şenkaya (p)|53 Kemal Yıldırım|59 Aykut Kocaman|73 Sinan Turhan|88',
+  'sam-88': '31 Oğuz Çetin|62 Sinan Turhan', 'bur-88': '-13|14 Oğuz Çetin|44 Özcan Kızıltan|48 Sinan Turhan (p)|61 Erol Kolcu|-85|-88|89 Oğuz Çetin', 'sam-88b': '18 Sinan Turhan|-64', 'fra-88': '-9|-31|-43|85 Kemal Yıldırım (p)', 'tra-89': '72 Şenol Kaba',
+  'gaz-99': '8 Mehmet Ali Honca (p)|-11|18 Hüseyin Çimşir|25 Leonard Strizu|34 Yusuf Tokaç|47 Aygün Taşkıran|64 Timuçin Bayazıt|-80', 'koc-99': '62 Igor Nikolovski', 'fen-99': '26 Yusuf Tokaç|-37|85 Leonard Strizu',
+  'koc-11': '26 Mesut|47 İlkay|-50|69 Levent|73 Yasin Görkem|87 kendi kalesine',
+}, /* dakikaları eksik bilinenler: yalnız yazıda */ GOLY = { 'ang-05': 'Makasi 3, 88. Aydın Çetin 16. Emre Toraman 24, 78. Ragıp Başdağ 56. Burak Akdiş 70.', 'fen-06': 'Okan Yılmaz 56. Musa Aydın 90+1.', 'dyb-17': 'Coşkun Yılmaz 105, 111.' };
+/* yalnız yazıda geçen golcülerden efsaneler listesinde olanlar */ const ATAN = { 'ang-05': ['Saïd Makasi'] };
+const golOku = s => s.split('|').map(x => { const m = x.match(/^(-?)(\d+) ?(.*)$/); return { t: m[1] ? 1 : 0, dk: +m[2], ad: m[3] }; }), golYaz = L => { const M = new Map, adsız = L.filter(g => !g.t && !g.ad).map(g => ` ${g.dk}. dakikada bir gol daha.`).join(''); for (const { t, dk, ad } of L) if (!t && ad) { const p = ad.endsWith(' (p)'), n = p ? ad.slice(0, -4) : ad; M.set(n, [...(M.get(n) || []), dk + (p ? ' (p)' : '')]); } return [...M].map(([n, d]) => `${n[0].toLocaleUpperCase('tr') + n.slice(1)} ${d.join(', ')}.`).join(' ') + adsız; };
+/* "Sonunu oyna": maçın son bölümü. Dakikalar biliniyorsa son golden biraz önce, o anki gerçek skorla başlar; bilinmiyorsa skoru biz seçeriz (gerçek: false) */
+const ÖNCE = { 'koc-11': { bölüm: 2, dk: 73, skor: [4, 1], gerçek: true }, 'dyb-17': { bölüm: 4, dk: 106, skor: [1, 1], gerçek: true }, 'fen-06': { bölüm: 2, dk: 75, skor: [1, 1], gerçek: true } };
+function sonu(id, skor) {
+  if (ÖNCE[id]) return ÖNCE[id]; const [A, B] = skor.split('-').map(Number); if (!GOL[id]) return { bölüm: 2, dk: 75, skor: A > B ? [A - 1, B] : [A, B], gerçek: false };
+  const L = golOku(GOL[id]), s = Math.max(...L.map(g => g.dk)), dk = s < 59 ? 70 : Math.max(56, Math.min(75, s - 4)); return { bölüm: 2, dk, skor: [0, 1].map(t => L.filter(g => g.t == t && g.dk < dk).length), gerçek: true };
+}
 const KUPA = { L: 'Süper Lig', K: 'Türkiye Kupası', A: 'Kupa Galipleri Kupası', S: 'Süper Kupa', P: 'Play-off finali', 1: '1. Lig', 2: '2. Lig', 3: '3. Lig' };
 
 /* rakip: menünün ve maçın kullandığı biçim. id kayda yazılır: "S|1984|TRA" serbest maç, "T|koc-11" tarihi maç */
@@ -91,7 +112,10 @@ const önbellek = new Map;
 export function rakipOku(id) {
   if (typeof id != 'string') return; if (önbellek.has(id)) return önbellek.get(id); const [tür, a, b] = id.split('|'); let r;
   if (tür == 'S' && SEZON[a]) { const L = sıralama(a), i = L.indexOf(b); if (i >= 0 && b != 'SAK') r = { ...takım(b), sıra: i + 1, sezon: +a, g: Math.round(85 - i / (L.length - 1) * 11), diz: DİZ[(+a + i) % 4], alt: sezonAd(+a) + ' sezonu' }; }
-  else if (tür == 'T') { const m = T.find(m => m[0] == a); if (m) { const [, kod, k, tarih, skor, yer, g, ne, gol, final, özel] = m; r = { ...takım(kod), g, diz: DİZ[T.indexOf(m) % 4], tarihi: true, kupa: k, kupaAd: KUPA[k], tarih, yıl: +(k == 'K' && tarih == '1987-88' ? 1988 : tarih.slice(-4)), skor, yer, ne, gol: gol || '', final: !!final, özel, alt: tarih }; } }
-  if (r) { r.id = id; önbellek.set(id, r); } return r;
+  else if (tür == 'T') { const m = T.find(m => m[0] == a); if (m) { const [, kod, k, tarih, skor, yer, g, ne, final, özel] = m; r = { ...takım(kod), g, diz: DİZ[T.indexOf(m) % 4], tarihi: true, kupa: k, kupaAd: KUPA[k], tarih, yıl: +tarih.slice(-4), skor, yer, ne, gol: GOL[a] ? golYaz(golOku(GOL[a])) : GOLY[a] || '', son: sonu(a, skor), goller: GOL[a] ? golOku(GOL[a]) : [], final: !!final, özel, alt: tarih }; } }
+  if (r?.tarihi) r.atan = [...new Set([...r.goller.filter(g => !g.t).map(g => g.ad.replace(' (p)', '')), ...(ATAN[id.slice(2)] || [])])].filter(k => BUL.has(k)); if (r) { r.id = id; önbellek.set(id, r); } return r;
 }
 export const TARİHİ = T.map(m => rakipOku('T|' + m[0]));
+
+/* 1987-88 Türkiye Kupası'nda kupaya giden yol: gerçekte her tur iki maçtı (finalin ikisi de), oyunda tek maç. ilk, iki: gerçek sonuçlar, biz önce */
+export const YOL = [['T|kon-88', '3. tur', '4-0', '0-1'], ['T|fen-88', '4. tur', '5-1', '1-2'], ['T|beş-88', 'Çeyrek final', '4-0', '1-0'], ['T|zon-88', 'Yarı final', '5-0', '0-1'], ['T|sam-88', 'Final', '2-0', '1-1']].map(([id, tur, ilk, iki]) => ({ id, tur, ilk, iki, r: rakipOku(id) }));
