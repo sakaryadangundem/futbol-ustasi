@@ -1,10 +1,10 @@
 /* Dijital tribün yönetim paneli. Yetki burada değil veritabanı kurallarında: ../firebase/firestore.rules (yonetici, ekli).
    Veri: koltuk/{blok} oturanlar (herkes okur), kisi/{uid} gerçek ziyaretçinin kaydı, ekli/{id} panelden eklenenler (yalnız yönetici),
-   ani/{uid} onay bekleyen anılar, duvar/{son, 1, 2..} kabul edilenler (../mazi/anikayit.js) */
+   ani/{uid} onay bekleyen anılar, duvar/{son, 1, 2..} kabul edilenler (../mazi/anikayit.js), lig/{hepsi, sezon} Mazi ligi sıralaması, ligengel/{uid} listeye giremeyenler (../mazi/puankayit.js) */
 import * as F from './fb.js';
 import {isimler} from './isim.js';
 import {TRİBÜN, belge, no, yer, yerAdı, boşYerler, bul} from './koltuk.js';
-import {adSüz} from './suzgec.js';
+import {adSüz} from '../adsuz.js';
 import {aniPaneli} from '../mazi/anipanel.js';
 
 const $ = i => document.getElementById(i), tr = n => n.toLocaleString('tr'), küçük = a => a.toLocaleLowerCase('tr'), kat = (e, a, ...c) => { const x = Object.assign(document.createElement(e), a); x.append(...c.filter(c => c != null)); return x; };
@@ -72,7 +72,7 @@ async function oku() {
     const ek = new Map(EK.flatMap(x => Object.entries(x.k).map(([n, a]) => [n, [a, x.id]])));
     L = k.docs.flatMap(d => Object.entries(d.data().k || {}).map(([n, a]) => { const e = ek.get(n); return { n, ad: String(a), y: yer(n), yad: yerAdı(yer(n)), ek: e && e[0] == a ? e[1] : '', kötü: kötüMü(String(a)), koc: KOC.test(yalın(String(a))) }; }));
     L.sort((a, b) => b.kötü - a.kötü || a.ad.localeCompare(b.ad, 'tr') || a.y - b.y); ENG = n.docs.map(d => ({ id: d.id, ad: d.data().e })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-    await aniOku(); const var_ = new Set(L.map(x => x.n)); for (const s of seç) if (!var_.has(s)) seç.delete(s); çiz();
+    await aniOku(); await ligOku(); const var_ = new Set(L.map(x => x.n)); for (const s of seç) if (!var_.has(s)) seç.delete(s); çiz();
   } finally { $('yenile').classList.remove('dön'); }
 }
 const görünen = () => { const a = yalın($('aS').value.trim()); return L.filter(x => (süz == 'hep' || süz == 'kötü' && x.kötü || süz == 'koc' && x.koc || süz == 'ek' && x.ek || süz == 'ziy' && !x.ek) && (!a || yalın(x.ad).includes(a) || yalın(x.yad).includes(a))); };
@@ -193,8 +193,20 @@ const ANP = aniPaneli($('aniL'), aniK, { iş: f => iş(f), şüpheli: sözKötü
 async function aniOku() { try { await ANP.oku(); $('aniKural').hidden = true; $('aniL').hidden = false; aniSay(); } catch (e) { if (e?.code != 'permission-denied') throw e; $('aniKural').hidden = false; $('aniL').hidden = true; } }
 $('aniKur').onclick = () => kapı('kurulum');
 
+/* ---------- Mazi ligi sıralaması ----------  Satır hem bütün sezonların hem kendi sezonunun listesindedir, ikisinden birden kaldırılır */
+let LE = []; const LG = n => F.doc(db, 'lig', n), LEN = u => F.doc(db, 'ligengel', u);
+async function ligOku() {
+  let D; try { const [a, b] = await Promise.all([F.getDocs(F.collection(db, 'lig')), F.getDocs(F.collection(db, 'ligengel'))]); D = a.docs; LE = b.docs.map(d => ({ id: d.id, e: d.data().e })); }
+  catch (e) { if (e?.code != 'permission-denied') throw e; $('siL').replaceChildren(); $('siB').hidden = false; $('siB').textContent = 'Sıralama için veritabanı kurallarının yenisi gerekiyor. Ayarlar\'dan şifreni yeniden belirle, kuralları kopyalayıp Firebase\'e yapıştır.'; return; }
+  /* kişinin en iyi satırı görünür; ilk 100'e giremeyen yalnız sezon listesinde olabilir */
+  const M = new Map; for (const d of D) for (const [u, s] of Object.entries(d.data().k || {})) if (!M.has(u) || M.get(u).p < s.p) M.set(u, { ...s, u }); const S = [...M.values()].sort((a, b) => b.p - a.p || b.a - a.a); $('siB').hidden = !!S.length; $('siB').textContent = 'Listede kimse yok.';
+  $('siL').replaceChildren(...S.map(s => kat('li', { className: sözKötü(s.ad) ? 'kötü' : '' }, kat('em', { textContent: s.p }), kat('span', {}, kat('b', { textContent: s.ad }), kat('small', { textContent: `${s.y}-${String(s.y + 1).slice(2)}, ${s.g} galibiyet, ${s.b} beraberlik, ${s.m} yenilgi` })), kat('button', { className: 'yan', textContent: 'Kaldır', onclick: async () => {
+    const r = await sor(`${s.ad} listeden kaldırılsın mı?`, `${s.p} puanlık satırı silinir.`, 'Kaldır', ['Bir daha giremesin', 'Aynı tarayıcıdan sıralamaya yazılamaz']); if (!r) return;
+    iş(async () => { if (r.engel) await F.setDoc(LEN(s.u), { e: s.ad, t: F.serverTimestamp() }); await F.runTransaction(db, async t => { for (const d of D) if (d.data().k?.[s.u]) t.update(LG(d.id), alan(s.u), F.deleteField()); }); await ligOku(); engelÇiz(); bildir(`${s.ad} listeden kaldırıldı`); }); } }))));
+}
+
 /* ---------- Ayarlar ---------- */
-function engelÇiz() { $('nBoş').hidden = !!(ENG.length + AE.length); $('nL').replaceChildren(...AE.map(x => kat('li', {}, kat('span', {}, kat('b', { textContent: x.e }), kat('small', { textContent: 'Anı yazamıyor' })), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.deleteDoc(AN(x.id)); await aniOku(); engelÇiz(); bildir(`${x.e} yeniden anı yazabilir`); }) }))), ...ENG.map(x => kat('li', {}, kat('b', { textContent: x.ad }), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.runTransaction(db, async t => { t.update(F.doc(db, 'kisi', x.id), { e: F.deleteField() }); }); await oku(); bildir(`${x.ad} yeniden oturabilir`); }) })))); }
+function engelÇiz() { $('nBoş').hidden = !!(ENG.length + AE.length + LE.length); $('nL').replaceChildren(...LE.map(x => kat('li', {}, kat('span', {}, kat('b', { textContent: x.e }), kat('small', { textContent: 'Sıralamaya giremiyor' })), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.deleteDoc(LEN(x.id)); await ligOku(); engelÇiz(); bildir(`${x.e} yeniden sıralamaya girebilir`); }) }))), ...AE.map(x => kat('li', {}, kat('span', {}, kat('b', { textContent: x.e }), kat('small', { textContent: 'Anı yazamıyor' })), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.deleteDoc(AN(x.id)); await aniOku(); engelÇiz(); bildir(`${x.e} yeniden anı yazabilir`); }) }))), ...ENG.map(x => kat('li', {}, kat('b', { textContent: x.ad }), kat('button', { className: 'yan', textContent: 'Engeli kaldır', onclick: () => iş(async () => { await F.runTransaction(db, async t => { t.update(F.doc(db, 'kisi', x.id), { e: F.deleteField() }); }); await oku(); bildir(`${x.ad} yeniden oturabilir`); }) })))); }
 
 /* ---------- Ortak ---------- */
 let meşgul = 0, bT = 0;

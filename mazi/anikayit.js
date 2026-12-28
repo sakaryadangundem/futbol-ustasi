@@ -25,6 +25,8 @@ async function kimlik(yeni) {
 }
 const B = () => ({ authorization: 'Bearer ' + jet, 'content-type': 'application/json' }), çöz = v => 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? Date.parse(v.timestampValue) : v.arrayValue ? (v.arrayValue.values || []).map(çöz) : v.mapValue ? alan(v.mapValue.fields) : null, alan = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, çöz(v)]));
 const belge = async (yol, h) => { const y = await iste(FS + P + '/' + yol, h ? { headers: B() } : {}); return y && alan(y.fields); };
+/* sıralama (puankayit.js) aynı kimliği ve ağı kullanır */
+export const ağ = { iste, kimlik, belge, FS, P, B, uid: () => uid || oku(KİM)?.u || '' };
 
 /* ---------- Duvardakiler ---------- */
 const temiz = l => (Array.isArray(l) ? l : []).filter(a => a && typeof a.m == 'string').map(a => ({ k: String(a.k || ''), m: sade(a.m).slice(0, EN.m), ad: sade(a.ad).slice(0, EN.ad), t: +a.t || 0 })).reverse();

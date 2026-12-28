@@ -2,15 +2,17 @@
 import { el } from '../kariyer/el.js';
 import { ONYIL, SEZONLAR, sezonAd, sıralama, rakipOku } from './rakip.js';
 import { yeniLig, geçerli, haftalar, maçımız, maçlarımız, haftaBitir, tablo, sıramız, bitti, vardık, yerimiz, galPuan, takımlar } from './lig.js';
+import { sıralamaEkranı, ZOR } from './siralama.js';
+import { AZ_MAÇ } from './puankayit.js';
 
 export function ligEkranı(A) {
-  const { d, koy, çiz, git, kaydet, düğ, seg, bş, rkForma, BF, takımGüç, seçR, kupaKart } = A; let sekme = 'puan', tümü = false, sor = false, seç = null;
+  const { d, koy, çiz, git, kaydet, düğ, seg, bş, rkForma, BF, takımGüç, seçR, kupaKart } = A, SR = sıralamaEkranı({ ...A, ligVar: () => d.lig && !bitti(d.lig) }); let sekme = 'puan', tümü = false, sor = false, seç = null;
   if (!geçerli(d.lig)) d.lig = null; if (!d.lş || typeof d.lş != 'object') d.lş = {}; /* sezon -> en iyi derecemiz */
   const RK = (y, k) => rakipOku(`S|${y}|${k}`), ad = (y, k) => (k == 'SAK' ? 'Sakaryaspor' : RK(y, k).ad), fr = (y, k) => (k == 'SAK' ? BF() : rkForma(RK(y, k))), başlat = y => { d.lig = yeniLig(y); d.ls = y; sekme = 'puan'; tümü = sor = false; kaydet(); git('lig'); };
   const neydi = y => (vardık(y) ? `Gerçekte o sezonu ${yerimiz(y)}. bitirdik.` : `O sezon Süper Lig’de yoktuk. ${ad(y, sıralama(y).at(-1))} yerine sen giriyorsun.`);
-  /* haftayı bitirir; sezon da bittiyse dereceyi yazar */
-  const bitir = biz => { const l = d.lig; haftaBitir(l, takımGüç(), biz); if (bitti(l)) { sekme = 'puan'; const s = sıramız(l); d.lş[l.y] = Math.min(d.lş[l.y] || 99, s); } kaydet(); };
-  const geç = n => { while (n-- > 0 && !bitti(d.lig)) bitir(null); sor = false; çiz(1); };
+  /* haftayı bitirir; sezon da bittiyse dereceyi yazar. Kendi oynadığımız maç sayısı (oy) ve oynadığımız en düşük zorluk (z) sıralamaya gider */
+  const bitir = biz => { const l = d.lig; if (biz) { l.oy = (l.oy || 0) + 1; l.z = Math.min(l.z ?? 9, Math.max(0, ZOR.indexOf(d.zorluk))); } haftaBitir(l, takımGüç(), biz); if (bitti(l)) { sekme = 'puan'; const s = sıramız(l); d.lş[l.y] = Math.min(d.lş[l.y] || 99, s); } kaydet(); };
+  const geç = n => { while (n-- > 0 && !bitti(d.lig)) bitir(null); sor = false; çiz(!bitti(d.lig)); };
 
   /* sezon seçme: o sezonun takımları ve bizim gerçek yerimiz */
   function seçS() {
@@ -31,13 +33,13 @@ export function ligEkranı(A) {
       son ? el('section', { c: 'k bz iç kpŞ' }, el('i', { h: A.ik(sıra == 1 ? 'kupa' : 'puan') }), el('h2', {}, sıra == 1 ? 'Şampiyon Sakaryaspor!' : `Sezonu ${sıra}. bitirdin`), el('p', { c: 'öyk' }, `${T[sıra - 1].p} puan, ${T[sıra - 1].g} galibiyet, ${T[sıra - 1].b} beraberlik, ${T[sıra - 1].m} yenilgi. ${sıra == 1 ? '' : `Şampiyon ${ad(y, T[0].t)}. `}${vardık(y) ? `Gerçekte o sezonu ${yerimiz(y)}. bitirmiştik.` : ''}`))
         : m ? el('section', { c: 'k bz iç' }, bş('mac', `${l.h + 1}. hafta`, m.ev ? 'Sakarya’da' : 'Deplasman'), el('div', { c: 'karşı' }, el('div', { h: BF() + `<b>Sakaryaspor</b>` }), el('div', { c: 'skor kü' }, el('small', {}, l.h ? `${sıra}. sıradasın` : 'İlk maçın')), el('div', { h: rkForma(r) + `<b>${r.ad}</b>` })), l.h && öncekiler.length ? el('div', { c: 'lgG', 'aria-label': 'Son maçların' }, öncekiler.slice(-5).map(x => el('span', { c: x.s[0] > x.s[1] ? 'gl' : x.s[0] < x.s[1] ? 'mğ' : '', title: RK(y, x.kod).ad }, x.s.join('-')))) : el('p', { c: 'rkN' }, neydi(y)))
         : el('section', { c: 'k bz iç' }, bş('mac', `${l.h + 1}. hafta`), el('p', { c: 'öyk' }, 'Bu sezon takım sayısı tek olduğu için bu hafta maçın yok.')),
-      seg('Görünüm', [['puan', 'Puan durumu'], ['maç', 'Maçların']], sekme, v => { sekme = v; çiz(1); }), sekme == 'puan' ? puan : fikstür,
+      son ? SR.gönderK(l, T[sıra - 1]) : null, seg('Görünüm', [['puan', 'Puan durumu'], ['maç', 'Maçların']], sekme, v => { sekme = v; çiz(1); }), sekme == 'puan' ? puan : fikstür,
       son ? null : tümü ? el('section', { c: 'k iç' }, bş('uyari', 'Sezon sonuna geç'), el('p', { c: 'öyk' }, 'Kalan maçların hepsi hesapla oynanır, geri dönülmez.'), el('div', { c: 'yy' }, düğ('ana', 'hizli', 'Hepsini geç', () => { tümü = false; geç(99); }), düğ('iki', 'carpi', 'Vazgeç', () => { tümü = false; çiz(1); })))
-        : el('section', { c: 'k iç' }, el('p', { c: 'öyk' }, 'Bütün maçlar eski statta oynanır. Oynamak istemediğin haftayı geçebilirsin, sonucu kadronun gücüne göre çıkar.'), düğ('iki', 'hizli', 'Sezon sonuna geç', () => { tümü = true; çiz(1); document.querySelector('#kr main').scrollTo(0, 9e3); }))],
+        : el('section', { c: 'k iç' }, el('p', { c: 'öyk' }, 'Bütün maçlar eski statta oynanır. Oynamak istemediğin haftayı geçebilirsin, sonucu kadronun gücüne göre çıkar.'), el('p', { c: 'rkN' }, (l.oy || 0) < AZ_MAÇ ? `Sıralamaya girmek için ${AZ_MAÇ} maçı kendin oyna, şimdiye kadar ${l.oy || 0} oldu.` : 'Sıralamaya girmek için yeteri kadar maç oynadın.'), düğ('iki', 'hizli', 'Sezon sonuna geç', () => { tümü = true; çiz(1); document.querySelector('#kr main').scrollTo(0, 9e3); }))],
       son ? [düğ('ana', 'fikstur', 'Yeni sezon', () => git('ligler'))] : m ? [düğ('ana', 'oyna', 'Maça çık', () => seçR(r, 'kadro', 'lig')), düğ('iki', 'hizli', 'Geç', () => geç(1))] : düğ('ana', 'hizli', 'Haftayı geç', () => geç(1)));
     if (sekme == 'maç') { const ş = document.querySelector('#kr .lgM.şim'); if (ş && !son) ş.scrollIntoView({ block: 'center' }); }
   }
   /* ana ekrandaki kutu */
-  function kutu() { const l = d.lig, sür = l && !bitti(l), ş = Object.values(d.lş).filter(s => s == 1).length; return el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Mazi ligi'), el('p', {}, sür ? `${sezonAd(l.y)} sezonunun ${l.h + 1}. haftasındasın, ${sıramız(l)}. sıradasın.` : 'Bir sezon seç, efsane kadronla o yılların Süper Lig’ini baştan sona oyna, şampiyonluğa git.'), sür ? null : kupaKart(['S|1983|GAL', 'S|1983|FEN', 'S|1983|TRA', 'S|1983|BEŞ', 'S|1983|ANG', 'S|1983|BUR']), düğ('ana', 'puan', sür ? 'Sezonuna devam et' : 'Sezon seç', () => git(sür ? 'lig' : 'ligler')), ş ? el('p', { c: 'rkN m' }, `${ş} sezonda şampiyon oldun`) : null); }
-  return { ligler: seçS, lig: ligS, bitir, kutu, get sürüyor() { return d.lig && !bitti(d.lig); } };
+  function kutu() { const l = d.lig, sür = l && !bitti(l), ş = Object.values(d.lş).filter(s => s == 1).length; return el('section', { c: 'k bz iç yol' }, el('h2', {}, 'Mazi ligi'), el('p', {}, sür ? `${sezonAd(l.y)} sezonunun ${l.h + 1}. haftasındasın, ${sıramız(l)}. sıradasın.` : 'Bir sezon seç, efsane kadronla o yılların Süper Lig’ini baştan sona oyna, şampiyonluğa git.'), sür ? null : kupaKart(['S|1983|GAL', 'S|1983|FEN', 'S|1983|TRA', 'S|1983|BEŞ', 'S|1983|ANG', 'S|1983|BUR']), düğ('ana', 'puan', sür ? 'Sezonuna devam et' : 'Sezon seç', () => git(sür ? 'lig' : 'ligler')), düğ('iki', 'siralama', 'Sıralama', () => git('sırala')), ş ? el('p', { c: 'rkN m' }, `${ş} sezonda şampiyon oldun`) : null); }
+  return { ligler: seçS, lig: ligS, sırala: SR.sıralaS, bitir, kutu, get sürüyor() { return d.lig && !bitti(d.lig); } };
 }
