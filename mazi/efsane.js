@@ -89,7 +89,7 @@ export const RAKİP = [
   { ad: 'Beşiktaş', kısa: 'Beşiktaş', r1: '#f4f4f2', r2: '#15171a', desen: 1, f: ['#15171a', '#f4f4f2', '#e8d21f'], g: 82, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Sakarya’da 4-0 yendik' },
   { ad: 'Galatasaray', kısa: 'G.Saray', r1: '#f7b718', r2: '#b3202c', desen: 2, f: ['#ffffff', '#b3202c', '#38a7e8'], g: 84, diz: '3-5-2', y: 'T', yıl: 1988, not: 'O sezonun şampiyonu' },
   { ad: 'Trabzonspor', kısa: 'Trabzon', r1: '#7a1f3d', r2: '#2f8bd0', desen: 1, f: ['#7a1f3d', '#7a1f3d', '#e8d21f'], g: 83, diz: '4-3-3', y: 'T', yıl: 1984, not: 'O sezonun şampiyonu' },
-  { ad: 'Eintracht Frankfurt', kısa: 'Frankfurt', r1: '#c4161c', r2: '#15171a', desen: 1, f: ['#15171a', '#15171a', '#e8d21f'], g: 85, diz: '3-5-2', y: 'A', yıl: 1988, not: 'Avrupa’da elendik' },
+  { ad: 'Eintracht Frankfurt', kod: 'FRA', kısa: 'Frankfurt', r1: '#c4161c', r2: '#15171a', desen: 1, f: ['#15171a', '#15171a', '#e8d21f'], g: 85, diz: '3-5-2', y: 'A', yıl: 1988, not: 'Avrupa’da elendik' },
   { ad: 'Békéscsaba', kısa: 'Békés', r1: '#6a2c91', r2: '#ffffff', desen: 0, f: ['#ffffff', '#6a2c91', '#e8d21f'], g: 77, diz: '4-4-2', y: 'A', yıl: 1988, not: 'Sakarya’da 2-0 yendik' },
   { ad: 'Zonguldakspor', kısa: 'Zonguldak', r1: '#c8202a', r2: '#18306b', desen: 1, f: ['#18306b', '#c8202a', '#e8d21f'], g: 76, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Yarı finalde 5-0 yendik' },
   { ad: 'Konyaspor', kısa: 'Konya', r1: '#f3f3ef', r2: '#1d7a43', desen: 0, f: ['#1d7a43', '#f3f3ef', '#e8d21f'], g: 74, diz: '4-4-2', y: 'T', yıl: 1988, not: 'Kupada 4-0 yendik' },
