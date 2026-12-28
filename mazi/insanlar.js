@@ -16,7 +16,7 @@ const koy=(h,X,y,Z,s,c)=>{if(cl[h]>=PA[h][0].length/4)return;const q=cl[h]++*4,A
 const AĞ=[0,1,2,3,5,6,7,null,9,10,11,15],/* maraton kapılarının kuzey kanadı kapalı, güney yarısından geçilir */kapı=i=>{const u=sU(GEC[i]+(i<4?.95:0)),a=k=>konum(u,k).slice(0,2),o=[a(RC+3.2),a(RC+.4),a(RC-1.4)];if(AĞ[i]!=null){const k=KAP[AĞ[i]].u,n=Math.max(1,Math.round(Math.abs(k-u)*30));for(let j=0;j<=n;j++)o.push(konum(lerp(u,k,j/n),(RC+GI)/2+.2).slice(0,2));o.push(konum(k,GI-1.2).slice(0,2),konum(k,GI-4.5).slice(0,2))}else o.push(a(RC-4));return o},ters_=p=>[...p].reverse();
 /* yol tarafındaki şerit: ışık direklerinin ayakları ile küçük otobüsün arasından geçer */
 const ŞR=[[72,-58],[72.2,-45],[72.4,-37.5],[72,-31],[70.6,-18],[70.4,-4],[70.4,8],[72,17],[72.4,23],[71.5,30],[71.4,37],[70.2,44],[70,54],[69.6,62]],şerit=(z0,z1)=>{const l=ŞR.filter(q=>q[1]>Math.min(z0,z1)&&q[1]<Math.max(z0,z1));return z0<z1?l:ters_(l)};
-const GÜN_=[[77,156],[78,140],[76,122],[73,106],[70,92],[69,78]],KZY=[[72,-128],[73,-104],[72.8,-88],[72.3,-72]],BAT=[[-76,154],[-66,140],[-55.5,122],[-56.5,106]],ORT=[[-10,157],[-6,146],[24,146],[27,134],[26,118]];
+const GÜN_=[[77,156],[78,140],[76,122],[73,106],[70,92],[69,78]],KZY=[[72,-128],[73,-104],[71.8,-88],[72,-72]],BAT=[[-76,154],[-66,140],[-55.5,122],[-56.5,106]],ORT=[[-10,157],[-6,146],[24,146],[27,134],[26,118]];
 /* direklerin ve otobüsün yanında yol daralır */const dar=(x,z)=>x>69&&(Math.abs(z-23)<5||Math.abs(z+37.5)<5||z>28&&z<39)?.35:1;
 const YOLLAR=[];{const E=(p,n=1)=>YOLLAR.push([yolYap(p),n]);
  /* güneydoğudan gelenler */E([...GÜN_,[66,72],...kapı(5)],4);E([...GÜN_,...şerit(66,50),...kapı(4)],6);E([...GÜN_,...şerit(66,17),...kapı(3)],6);E([...GÜN_,...şerit(66,2),...kapı(2)],5);E([...GÜN_,...şerit(66,-22),...kapı(1)],2);
