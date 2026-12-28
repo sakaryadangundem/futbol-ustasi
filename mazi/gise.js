@@ -39,7 +39,7 @@ function gişeKur(){const{x,z,r}=GİŞE,{P,B,Ç,L,kutu,kişi}=yerel(x,z,r),w=2.7
  /* yan duvarda ikinci afiş ve arkada demir kapı */{const a=yerel(x,z,r+Math.PI/2);a.L(.1,1.6,w/2+.012,.6,.83,TB.afiş)}B(.5,1.02,-f-.01,.84,2.02,.04,sh(yeşilB,.7));
  /* saçağın altında çıplak ampul */Ç([.0,h,f+.24],[0,h-.16,f+.24],.008,demir);const l=P(0,h-.2,f+.24);bG.kutu(l.x,l.y,l.z,.07,.1,.07,col('#ffe3a6'));TEZGÂH.push({lamba:[l.x,l.y,l.z]});
  /* sıra demirleri: iki boru, aralarında kuyruk */const kuyD=(X,a,b)=>{for(const y of[.55,1])dG.boru(V(X,y,a),V(X,y,b),.024,yeşilB,6);const n=Math.round((b-a)/1.5);for(let i=0;i<=n;i++){const q=a+(b-a)*i/n;dG.boru(V(X,0,q),V(X,1.02,q),.028,yeşilB,6)}kutular.push([X,(a+b)/2,.05,(b-a)/2,0])};kuyD(73.45,45.1,50.9);kuyD(74.62,47.7,50.9);
- kişi(0,-.12+f-.75,0,4,'gişeci','gişeci',.1)}
+ kişi(0,-.12+f-.75,0,0,'gişeci','gişeci',.1)}
 /* ---------- Satıcılar ---------- */
 const teker=(P,u,v,q,k=koyuT,n=14)=>{for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,A=P(u,q+Math.sin(a)*q,v+Math.cos(a)*q),C=P(u,q+Math.sin(b)*q,v+Math.cos(b)*q);g.beam(A,C,.022,k);if(i%2)g.beam(P(u,q,v),A,.012,k)}};
 /* köfteci: iki tekerlekli tahta araba, cam bölme, ızgara, tente */

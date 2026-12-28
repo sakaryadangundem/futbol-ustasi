@@ -102,6 +102,7 @@ void body(inout vec3 p,inout vec3 n){float pose=mod(iB.w,10.),st=floor(iB.w*.1+.
  if(cek&&k<.5)p+=n*.006;if(cek&&k>2.5&&k<3.5)p+=n*.02*smoothstep(.83,.87,position.y);
  /* İspanyol paça */if(k>12.5&&k<13.5&&hs(r,8.)<.42){vec2 c=vec2(sign(position.x)*mix(.196,.156,clamp((position.y-.09)/.45,0.,1.)),.02);p.xz+=(p.xz-c)*.42*smoothstep(.42,.09,position.y);}
  /* kasket: berenin üstü yassı ve geniş, önü siperli */if(k>22.5&&k<23.5&&gY>.5){float a=smoothstep(1.69,1.73,position.y);p.xz=vec2(0.,.045)+(p.xz-vec2(0.,.045))*(1.+.26*a);p.y=mix(p.y,1.735+(p.y-1.735)*.5+.012*a-(p.z-.05)*.12,a);p.z+=.07*(1.-a)*smoothstep(.09,.15,position.z);p.y-=.004*(1.-a)*smoothstep(.09,.15,position.z);}
+ /* kasketin altında kafanın tepesi de yassılır, yoksa kumaştan dışarı çıkar */if(gY>.5&&(k>.5&&k<1.5||k>19.5&&k<22.5)){float a=smoothstep(1.69,1.73,position.y);p.y=mix(p.y,min(p.y,1.705+(p.y-1.735)*.42-(p.z-.05)*.12),a);}
  bool yok=k>19.5&&(k>23.5?(k<24.5?gS<19.5||gS>21.5:abs(gS-22.)>.4):abs(k-gS)>.4)||k>4.5&&k<5.5&&mod(floor(iD.w/16.),2.)<.5||k>6.5&&k<8.5;
  mat4 M=kem(aB.x,y)*aW.x;
 #ifndef AZ
