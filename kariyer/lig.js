@@ -212,7 +212,11 @@ export function tarih(d, h = d.hafta) { const n = Math.max(2, d.haftalar.length)
 export const maçTarihi = (d, s) => { const t = tarih(d); t.setDate(t.getDate() - (s.avr ? 4 : s.kupa ? 3 : 0)); return t; };
 export const kışMı = (d, h) => [11, 0, 1].includes(tarih(d, h).getMonth());
 /* kar yalnız aralık, ocak ve şubatta yağar; aynı maçta hep aynı hava. yağ: yağış, ört: başta yerdeki kar, dur: oyunun temizlik için durduğu dakika */
-export function karMı(d, s) { if (s.kar) return s.kar; if (d.aşama == 'po' || !kışMı(d)) return null; const r = zar(d.yıl * 971 + d.hafta * 57 + (s.kupa ? 13 : s.avr ? 29 : 0) + [...s.ev + s.dep].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); r(); if (r() > .45) return null; const a = r(); return a < .4 ? { yağ: 1, ört: .3, dur: 16 + (r() * 50 | 0) } : { yağ: .3 + a * .35, ört: .08 + r() * .12, dur: 0 }; }
+export function karMı(d, s) { if (s.kar) return s.kar; if (s.yağmur || d.aşama == 'po' || !kışMı(d)) return null; const r = zar(d.yıl * 971 + d.hafta * 57 + (s.kupa ? 13 : s.avr ? 29 : 0) + [...s.ev + s.dep].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); r(); if (r() > .45) return null; const a = r(); return a < .4 ? { yağ: 1, ört: .3, dur: 16 + (r() * 50 | 0) } : { yağ: .3 + a * .35, ört: .08 + r() * .12, dur: 0 }; }
+/* yağmur: kar yağmayan maçlarda, ayına göre; aynı maçta hep aynı hava. yağ: yağış 0-1, çamur: başta sahanın çamuru, art: maç boyunca eklenen */
+const YAĞIŞ = [.4, .38, .36, .32, .28, .14, .08, .1, .22, .32, .38, .42];
+export const HAVA = { yağmur: { yağ: .5, çamur: .14, art: .3 }, sağanak: { yağ: 1, çamur: .45, art: .5 } };
+export function yağmurMu(d, s) { if (s.yağmur) return HAVA[s.yağmur]; if (karMı(d, s)) return null; const r = zar(d.yıl * 613 + d.hafta * 89 + (s.kupa ? 17 : s.avr ? 37 : 0) + [...s.ev + s.dep].reduce((a, c) => a * 33 + c.charCodeAt(0) | 0, 11)); r(); if (r() > YAĞIŞ[maçTarihi(d, s).getMonth()]) return null; return HAVA[r() < .45 ? 'sağanak' : 'yağmur']; }
 /* VAR 1. Lig'de, Süper Lig'de ve kupada çeyrek finalden sonra var; 2. Lig'de yok */
 export const VARmı = (d, s) => s.vr ?? (s.avr ? true : s.kupa ? d.kupa.tur >= 3 : d.lig[0] != '2');
 

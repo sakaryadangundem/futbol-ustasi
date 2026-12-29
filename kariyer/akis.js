@@ -15,10 +15,12 @@ export function maçAkış(d, s, sk, bilgi, { fark, oynandı = false, büyük = 
   for (const o of cezalı) if (!o.ceza) olay('cezaBitti', { o }); for (const i of kır) if (d.kadro[i]) olay('cezaAldi', { o: d.kadro[i], n: 2 }); for (const i of new Set(bilgi.sarı)) if (d.kadro[i]?.ceza == 1 && !kır.has(i)) olay('cezaSari', { o: d.kadro[i] });
   const q = bilgi.sakat, o = q && d.kadro[q.k]; if (o && !o.sk) { sakatla(d, q.k, q.sk); olay(SKT[q.sk.t], { o, n: q.sk.h }); } return { art, söz, sakat: o || null };
 }
+/* taraftarın o maç için bildikleri (platform.js): fr: penaltılar dahil sonuç, by: önemli maç, gf: rakibin gücü eksi bizimki, lg: lig maçı, kp: kupa */
+const maçı = (m, lg) => ({ fr: Math.sign(m.fark), by: m.büyük ? 1 : 0, gf: Math.round(m.güçF || 0), lg: lg ? 1 : 0, kp: m.kupa ? 1 : 0 });
 /* hafta kapandı. m: haftaPara'nın maçı (boş haftada null); ek: { aşama, hafta: maçtan önceki hâl, tur: kupada geçtik mi, hakem: 'hata' | 'var', kar } */
 export function haftaAkış(d, m, ek = {}) {
   const olay = (a, v) => haberVer(d, a, v), r = zarla(d), eski = new Set(d.gelen), kasa = d.kasa, hb = haftaPara(d, m, { bilet: r => maçGeliri(d, m, r), sponsor: () => sponsor(d) }), kişi = id => d.kadro.find(o => o.id == id), gün = d.gün;
-  if (m) olay('macSonrasi'); if (ek.hakem) olay(ek.hakem == 'var' ? 'varKarar' : 'hakemHata'); if (ek.kar) olay('karDurdu');
+  if (m) olay('macSonrasi', maçı(m, ek.aşama == 'lig' && !m.kupa)); if (ek.hakem) olay(ek.hakem == 'var' ? 'varKarar' : 'hakemHata'); if (ek.kar) olay('karDurdu');
   /* transfer masası */
   for (const g of geriGelen(d, r)) { eski.add(g); if (!g.k) olay('teklifYukseldi', { o: kişi(g.id), t: g.t, x: g.x }); } for (const g of d.gelen) if (!eski.has(g)) olay(g.k ? 'teklifKira' : 'teklif', { o: kişi(g.id), t: g.t, x: g.x }); else if (g.h - gün == 1) olay('teklifSon', { o: kişi(g.id), t: g.t, x: g.x });
   for (const g of hb.geçti) if (kişi(g.id)) olay('teklifCekildi', { o: kişi(g.id), t: g.t }); for (const p of d.havuz) if (p.karşı && !p.hbr) { p.hbr = 1; olay('bizimKarsi', { o: p, t: p.t, x: p.karşı }); }
@@ -38,7 +40,7 @@ function önce(d, r, olay) { const s = sıradaki(d), rk = s && !s.bay ? (s.ev ==
 /* Hafta arasındaki Avrupa maçından sonra. Lig haftası ilerlemez: maaş, inşaat, teklif ve sakatlık süresi olduğu gibi kalır. m: haftaAkış'taki gibi; ek.av: avrBitir'in verdiği */
 export function araAkış(d, m, ek) {
   const olay = (a, v) => haberVer(d, a, v), r = zarla(d), kasa = d.kasa, v = d.avr, { tur, para: P } = ek.av; if (m.ev && !m.tarafsız) işlem(d, 'Bilet geliri (Avrupa)', maçGeliri(d, m, r)); for (const [y, x] of P) işlem(d, `${AVR[v.k].ad}, ${y}`, x * 1e6);
-  güvenMaç(d, m, m.güçF || 0); if (v.bitti == 'kazandı') güvenEkle(d, 15); olay('macSonrasi'); if (ek.hakem) olay(ek.hakem == 'var' ? 'varKarar' : 'hakemHata'); if (ek.kar) olay('karDurdu');
+  güvenMaç(d, m, m.güçF || 0); if (v.bitti == 'kazandı') güvenEkle(d, 15); olay('macSonrasi', maçı(m, false)); if (ek.hakem) olay(ek.hakem == 'var' ? 'varKarar' : 'hakemHata'); if (ek.kar) olay('karDurdu');
   if (v.bitti == 'kazandı') olay('avrupaSampiyon'); else if (tur) olay('avrupaTur'); else if (v.bitti) olay('avrupaElendik'); if (!v.bitti && v.faz != 'lig' && !v.n) olay('avrupaKura', { t: v.rk }); önce(d, r, olay); return { para: d.kasa - kasa, art: [] };
 }
 /* yeni sezona geçiş. Dönen: sezon başında okunacak satırlar; yönetim hocayı gönderdiyse null */

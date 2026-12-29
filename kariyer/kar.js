@@ -3,11 +3,11 @@
 import * as T from 'three';
 import { Geo, V, col, lerp, clamp } from './stat.js';
 
-/* çimin gölgelendiricisine eklenen kar: kar = (sahanın dışı, temizlenen yerin ucu, temizlenmiş yerde kalan, 0) */
-export const KARG = `uniform vec4 kar;float kh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+/* GURG: gölgelendiricide gürültü (kh, kn2). KARG: çimin gölgelendiricisine eklenen kar: kar = (sahanın dışı, temizlenen yerin ucu, temizlenmiş yerde kalan, 0) */
+export const GURG = `float kh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float kn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kh(i),kh(i+vec2(1.,0.)),f.x),mix(kh(i+vec2(0.,1.)),kh(i+vec2(1.,1.)),f.x),f.y);}
-vec4 karOrt(vec2 p,float l){float ln=floor((p.y+34.)/6.8),fr=kar.y-abs(ln-4.5)*1.1+(kn2(vec2(p.y*2.2,ln))-.5)*.9,tm=(1.-smoothstep(fr-.5,fr+.15,p.x))*step(abs(p.y),34.9)*step(abs(p.x),53.6),a=mix(kar.x,kar.z,tm),
-ns=kn2(p*.3)*.42+kn2(p*1.3+7.)*.33+kn2(p*5.1)*.25,t=mix(.86,.1,a),m=smoothstep(t-.13,t+.13,ns)*smoothstep(0.,.06,a);/* çizgiler süpürülür, seçilsin */m*=1.-l*mix(.5,.8,tm);float kb=smoothstep(.0,.5,fr-p.x)*0.+exp(-pow((p.x-fr-.5)/.5,2.))*step(abs(p.y),34.9)*step(-53.,p.x)*step(p.x,53.);
+`, KARG = 'uniform vec4 kar;' + GURG + `vec4 karOrt(vec2 p,float l){float ln=floor((p.y+34.)/6.8),fr=kar.y-abs(ln-4.5)*1.1+(kn2(vec2(p.y*2.2,ln))-.5)*.9,tm=(1.-smoothstep(fr-.5,fr+.15,p.x))*step(abs(p.y),34.9)*step(abs(p.x),53.6),a=mix(kar.x,kar.z,tm),
+ns=kn2(p*.3)*.42+kn2(p*1.3+7.)*.33+kn2(p*5.1)*.25,t=mix(.86,.1,a),m=smoothstep(t-.13,t+.13,ns)*smoothstep(0.,.06,a);/* çizgiler süpürülür, seçilsin */m*=1.-l*mix(.5,.8,tm);float kb=smoothstep(.0,.5,fr-p.x)*0.+exp(-pow(abs(p.x-fr-.5)/.5,2.))*step(abs(p.y),34.9)*step(-53.,p.x)*step(p.x,53.);
 return vec4(vec3(.60,.655,.715)*(.86+.28*ns+.22*kb),max(m,min(1.,kb)*step(.1,kar.x-kar.z)));}
 `;
 const TR_ = 5, İŞÇİ = 10;

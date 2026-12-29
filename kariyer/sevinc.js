@@ -108,6 +108,9 @@ Alkış turu|alkış 3.4|dur:alkışÜ 4.2
 Tatanga boynuzu|sevK 1.8|boğa:boynuz 5.8|t
 Boğa koşusu|boynuz 2.6|boğa:boynuz 2.6,zıp:yum2 2.4
 `;
-export const SEVİNÇ = LİSTE.trim().split('\n').map(s => { const [ad, k, p, t] = s.split('|'), [kol, sn] = k.split(' '); let b = +sn; return { ad, toplu: t == 't', koş: { kol, sn: b }, P: p.split(',').map(x => { const [gk, sn, v] = x.split(' '), [g, kl] = gk.split(':'), q = { g, k: kl, b, sn: +sn, v: +v || 0 }; b += q.sn; return q; }), son: b }; });
+const satırOku = s => { const [ad, k, p, t] = s.split('|'), [kol, sn] = k.split(' '); let b = +sn; return { ad, toplu: t == 't', koş: { kol, sn: b }, P: p.split(',').map(x => { const [gk, sn, v] = x.split(' '), [g, kl] = gk.split(':'), q = { g, k: kl, b, sn: +sn, v: +v || 0 }; b += q.sn; return q; }), son: b }; };
+export const SEVİNÇ = LİSTE.trim().split('\n').map(satırOku);
+/* kupa töreni: ilki kaptan, sonra takım. Gol sevincine karışmasın diye ayrı liste */
+export const TÖREN = ['Kupa|kupa 0|dur:kupa 99', 'Takım 1|alkış 0|dur:alkış 2.3,zıp:yum2 99', 'Takım 2|alkış 0|rahat:alkış 2.4,zıp:sevK 99', 'Takım 3|alkış 0|dur:alkış 2.2,dur:alkışÜ 99', 'Takım 4|alkış 0|rahat:alkış 2.3,zıp:yumT 99', /* veda: son üçlüde takım tribünle birlikte zıplar */ 'Veda 1|alkış 0|rahat:alkış 15.6,zıp:yum2 19,dur:alkışÜ 99', 'Veda 2|alkış 0|dur:alkış 15.6,zıp:sevK 19,dur:alkış 99', 'Veda 3|alkış 0|rahat:alkışÜ 15.6,zıp:yumT 19,dur:alkışÜ 99'].map(satırOku);
 /* t anında ne yapılıyor: -1 koşu, sonra parça numarası */
 export const sevinçAn = (S, t) => { if (t < S.koş.sn) return -1; for (let i = 0; i < S.P.length; i++) if (t < S.P[i].b + S.P[i].sn) return i; return S.P.length - 1; };

@@ -59,6 +59,50 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == u && kayit() && eskiBos() && !('e' in resource.data)
         && request.time > resource.data.t + duration.value(3, 's');
     }
+    /* ANI DUVARI (mazi/anikayit.js). ani/{uid} onay bekleyen anı: {m, ad, k, t}, yalnız yazanı ve yönetici okur; {e, t} ise yazanı engelli.
+       duvar/{son, 1, 2..} kabul edilenler: herkes okur, yalnız yönetim paneli yazar */
+    function aniTamam() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['m', 'ad', 'k', 't']) && d.t == request.time
+        && d.m is string && d.m.size() > 9 && d.m.size() < 281
+        && d.ad is string && d.ad.size() < 25 && d.k is string && d.k.matches('^[a-z0-9]{9}$');
+    }
+    match /ani/{u} {
+      allow read, write: if yonetici();
+      allow get: if request.auth != null && request.auth.uid == u;
+      allow create: if request.auth != null && request.auth.uid == u && aniTamam();
+      allow update: if request.auth != null && request.auth.uid == u && aniTamam() && !('e' in resource.data)
+        && request.time > resource.data.t + duration.value(10, 's');
+      allow delete: if request.auth != null && request.auth.uid == u && !('e' in resource.data);
+    }
+    match /duvar/{n} {
+      allow get: if true;
+      allow read, write: if yonetici();
+    }
+    /* MAZİ LİGİ SIRALAMASI (mazi/puankayit.js). lig/{hepsi, sezon}: {k: {uid: satır}, x: yerini bırakan}. Herkes okur; kişi yalnız kendi satırını yazar ve yalnız yükseltir.
+       Liste 100 satır; doluyken yalnız kendinden az puanlı birinin yerini alır. ligengel/{uid}: listeye giremeyenler, yalnız yönetici yazar */
+    function satirTamam(s, n) {
+      return s.keys().hasOnly(['ad', 'y', 'p', 'g', 'b', 'm', 'a', 'o', 'z', 't']) && s.t == request.time && adTamam(s.ad)
+        && s.y is int && s.y > 1950 && s.y < 2020 && (n == 'hepsi' || n == string(s.y))
+        && s.g is int && s.g >= 0 && s.b is int && s.b >= 0 && s.m is int && s.m >= 0 && s.g + s.b + s.m > 25 && s.g + s.b + s.m < 43
+        && s.p == s.g * 3 + s.b && s.a is int && s.a > -400 && s.a < 600 && s.o is int && s.o > 9 && s.o <= s.g + s.b + s.m && s.z is int && s.z >= 0 && s.z < 4;
+    }
+    function ligTamam(n) {
+      let d = request.resource.data;
+      let u = request.auth.uid;
+      let e = resource == null ? {} : resource.data.k;
+      return n.matches('^(hepsi|[0-9]{4})$') && d.keys().hasOnly(['k', 'x']) && d.k is map && d.x is string && u in d.k && satirTamam(d.k[u], n)
+        && d.k.diff(e).affectedKeys().hasOnly([u, d.x]) && (!(u in e) || d.k[u].p >= e[u].p)
+        && (d.x == '' ? d.k.size() <= 100 : !(d.x in d.k) && d.x in e && e.size() >= 100 && e[d.x].p < d.k[u].p);
+    }
+    match /lig/{n} {
+      allow get: if true;
+      allow create, update: if request.auth != null && ligTamam(n) && !exists(/databases/$(db)/documents/ligengel/$(request.auth.uid));
+      allow read, write: if yonetici();
+    }
+    match /ligengel/{u} {
+      allow read, write: if yonetici();
+    }
     match /koltuk/{b} {
       allow read: if true;
       allow create, update: if request.auth != null && koltukTamam(b);

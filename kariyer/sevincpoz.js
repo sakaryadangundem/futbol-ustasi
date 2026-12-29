@@ -59,8 +59,11 @@ const G = {
 
 /* kollar: t saniye -> [sol, sağ] */
 const L_ = SAR[0], R_ = SAR[1], bel_ = [{ h: [.21, 1.05, .045], d: [1, .1, -.35], y: [-.75, -.55, .35], a: [-.55, 0, -.8], k: 34 }, { h: [-.21, 1.05, .045], d: [-1, .1, -.35], y: [.75, -.55, .35], a: [.55, 0, -.8], k: 34 }];
+/* tören: kaptan kupayı önce göğsünde tutar, 2.2. saniyede kaldırır. Kupanın yeri de buradan okunur (mazi/toren.js) */
+export const kupaEl = t => { const u = yum(t, 2.2, 2.95); return { u, y: lerp(1.2, 1.93, u) + .035 * w(t, 1.9) * u, z: lerp(.36, .13, u) }; };
 const kol = (h, d, y, a, k = 18) => ({ h, d, y, a, k }), sağ = (h, d, y, a, k) => ay(kol(h, d, y, a, k)), YUMR = 78;
 const K = {
+  kupa: t => { const { u, y, z } = kupaEl(t); return cift(kol([.17, y, z], [.8, lerp(-.8, -.1, u), -.3], [-.15, .9, .25], [-.9, 0, lerp(-.3, .3, u)], 62)); },
   sus: t => [bel_[0], kol([-.03, 1.5, .175], [-.7, -.7, .1], [.12, 1, -.05], [.35, 0, -1], 40)], serbest: () => cift(kol([.42, .98, .1], [.7, -.3, -.8], [.35, -.9, .2], [-.6, 0, .6], 16)), yür: (t, ad) => yür(ad).el,
   sevK: t => cift(kol([.68, 1.58 + .03 * w(t, 2.4), .02], [.3, -.9, -.3], [.8, .5, .1], [0, -.4, 1], 10)), kanat: t => cift(kol([.76, 1.46, .02], [.2, -.9, -.4], [1, .05, 0], [0, -1, 0], 6)), kanatÇ: t => { const s = w(t, .8); return cift(kol([.7 - .05 * Math.abs(s), 1.48 + .26 * s, .02], [.2, -.7, -.5], [.9, .4 * s, 0], [0, -1, .2], 8)); },
   değirmen: t => [0, 1].map(i => { const a = TAU * (t * 1.2 + i * .5), q = kol([.36, 1.44 + .52 * Math.sin(a), .1 + .46 * Math.cos(a)], [.8, -.2, -.6], [.1, Math.sin(a), Math.cos(a)], [-1, 0, 0], 20); return i ? ay(q) : q; }),
