@@ -259,9 +259,11 @@ const gu = (s, t) => (t != BİZ && s.güçR ? s.güçR : güçOku(d, t));
 const sevinçAl = () => { if (!d.sevS?.length) d.sevS = SEVİNÇ.map((_, i) => i).sort(() => Math.random() - .5); return d.sevS.pop(); };
 const TAHTAZ = { çaylak: -3, amatör: -1.4, pro: .4, yıldız: 1.4, dünya: 2.4, efsane: 3.4, usta: 4.4 }; /* tahtada zorluk, rakibin gücüne eklenir */
 let tahtaP = null; const tahtaYükle = () => (tahtaP ??= import('./tahtaekran.js').catch(e => { tahtaP = null; throw e; }));
+let tahtaY = false; /* tahta inerken ikinci dokunuş ikinci bir maç açmasın */
 async function hızlıGeç(s, Y = null) {
+  if (tahtaY) return;
   /* ses motoru dokunuşun içinde açılır (iPhone kuralı) */ const sesli = d.ses !== false && !geçici; if (sesli) katAç();
-  let E; try { E = await tahtaYükle(); } catch (e) { console.error(e); const ö = el('div', { c: 'örtü' }, el('section', { c: 'k' }, el('h2', {}, 'Maç açılamadı'), el('p', {}, 'İnternetini kontrol edip bir daha dene.'), el('button', { c: 'ana', onclick: () => { ö.remove(); çiz(); } }, 'Tamam'))); kr.hidden = false; kr.append(ö); return; }
+  tahtaY = true; let E; try { E = await tahtaYükle(); } catch (e) { console.error(e); const ö = el('div', { c: 'örtü' }, el('section', { c: 'k' }, el('h2', {}, 'Maç açılamadı'), el('p', {}, 'İnternetini kontrol edip bir daha dene.'), el('button', { c: 'ana', onclick: () => { ö.remove(); çiz(); } }, 'Tamam'))); kr.hidden = false; kr.append(ö); return; } finally { tahtaY = false; }
   const yk = Y && yarımKadro(Y), A = maçAyarı(s), bizEv = s.ev == BİZ, rk = bizEv ? s.dep : s.ev, h = d.hafta, lig = d.aşama == 'lig' && !s.kupa && !s.avr, no = maçNo(s), kim = { onbir: [...d.onbir], id: d.onbir.map(k => d.kadro[k].id), diz: d.diz, oyun: d.oyun }, r = zarla(d), k_ = (k, m) => { const o = d.kadro[k]; return { k, no: o.no, kısa: o.kısa, yaş: o.yaş, g: maçGüç(d, o, m), en: o.en }; };
   /* öteki maçlar baştan oynanır, golleri dakikasında düşer */
   const ö = !lig ? null : Y?.ö || d.haftalar[h].map(([e, k]) => { if (e == BİZ || k == BİZ) return null; const sk = hızlıMaç(güçOku(d, e), güçOku(d, k), r); return { s: sk, G: sk.flatMap((n, i) => Array.from({ length: n }, () => [1 + (r() * 90 | 0), i])).sort((a, b) => a[0] - b[0]) }; }), sıraM = lig ? d.haftalar[h].map((_, j) => j).filter(j => ö[j]) : [];
