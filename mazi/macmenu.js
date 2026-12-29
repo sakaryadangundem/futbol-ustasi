@@ -18,12 +18,13 @@ import { antrenmanS, maçSeg } from '../kariyer/antrenman.js';
 
 /* ---------- Kayıt ---------- */
 const KAYIT = 'futbolustasi-efsane', YARIM = 'futbolustasi-efsane-mac', oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, yaz = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
-const İLK = { diz: '4-2-3-1', onbir: ['Engin İpekoğlu', 'Recep Çetin', 'Nezihi Tosuncuk', 'Turan Sofuoğlu', 'Turgay Poyraz', 'Erol Kolcu', 'Oğuz Çetin', 'Franco Cángele', 'Tuncay Şanlı', 'Aykut Yiğit', 'Aykut Kocaman'], yedek: ['Sinan Turhan', 'Dušan Pešić', 'Şenol Çorlu', 'Serdar Şenkaya', 'Blerim Mula', 'İlker Yağcıoğlu', 'Richard Kingson'] };
+const İLK = { diz: '4-2-3-1', onbir: ['Engin İpekoğlu', 'Recep Çetin', 'Nezihi Tosuncuk', 'Turan Sofuoğlu', 'Turgay Poyraz', 'Erol Kolcu', 'Oğuz Çetin', 'Franco Cángele', 'Tuncay Şanlı', 'Aykut Yiğit', 'Aykut Kocaman'], yedek: ['Sinan Turhan', 'Dušan Pešić', 'Şenol Çorlu', 'Serdar Şenkaya', 'Fuat Koçer', 'İlker Yağcıoğlu', 'Richard Kingson'] }, AÇIKB = ['Blerim Mula']; /* ilk kadroda olmayıp kartı yine baştan açık olan */
 const d = { vakit: 'gündüz', zorluk: 'pro', süre: 2, yan: true, ses: true, sezon: 1983, son: {}, ...İLK, ...oku(KAYIT) }, kaydet = () => yaz(KAYIT, d);
 if (!DİZİLİŞ[d.diz] || new Set([...d.onbir, ...d.yedek]).size != 18 || [...d.onbir, ...d.yedek].some(k => !BUL.has(k))) Object.assign(d, İLK);
 if (!SEZONLAR.includes(d.sezon)) d.sezon = 1983;
+/* yedeklerine hiç dokunmamış olan eski kayda da Fuat Koçer bir kez girer */ if (!d.fk) { d.fk = 1; if (d.yedek.join() == İLK.yedek.join().replace('Fuat Koçer', 'Blerim Mula') && !d.onbir.includes('Fuat Koçer')) d.yedek = [...İLK.yedek]; kaydet(); }
 /* efsane kartları: ilk kadro açık gelir, ötekiler maç kazandıkça açılır. Yalnız kartı açık olan kadroya girer */
-d.kart = [...new Set([...(Array.isArray(d.kart) ? d.kart.filter(k => BUL.has(k)) : []), ...İLK.onbir, ...İLK.yedek, ...d.onbir, ...d.yedek])];
+d.kart = [...new Set([...(Array.isArray(d.kart) ? d.kart.filter(k => BUL.has(k)) : []), ...İLK.onbir, ...İLK.yedek, ...AÇIKB, ...d.onbir, ...d.yedek])];
 const açık = k => d.kart.includes(k), AÇIK = () => EFSANE.filter(o => açık(o.id));
 /* kupa yolu: i kazanılan tur, son her turun sonucu, el elendiğimiz maç, ş kaç kupa kazanıldı */
 if (!d.ky || !(d.ky.i >= 0 && d.ky.i <= YOL.length) || !Array.isArray(d.ky.son)) d.ky = { i: 0, son: [], el: null, ş: 0 };

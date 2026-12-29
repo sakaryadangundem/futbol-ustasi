@@ -1,5 +1,5 @@
 /* Efsane maçının oyuncuları. Rakipler rakip.js'de.
-   Oyuncular: kullanıcıyla kesinleşen 71 kişilik liste (27-28 Aralık 2026). Mevki, yıl, maç ve gol sayıları kaynaklardan; güçler oyunun kendi tahmini.
+   Oyuncular: kullanıcıyla kesinleşen 72 kişilik liste (27-29 Aralık 2026). Mevki, yıl, maç ve gol sayıları kaynaklardan; güçler oyunun kendi tahmini.
    [ad, kısa ad, mevkiler (ilki asıl), güç, dönem (6: 1965-80, 8: 1980'ler, 9: 1990'lar, 0: 2000'ler), bilgi] */
 const L = [
   ['Engin İpekoğlu', 'İpekoğlu', 'KL', 82, '8', '1983-89, 1988 kupa şampiyonu'],
@@ -25,6 +25,7 @@ const L = [
   ['Turgay Poyraz', 'Poyraz', 'SLB', 77, '8', '1981-88, 1988 finalinde ilk 11'],
   ['José Clayton', 'Clayton', 'SLB', 77, '0', 'Tunus, 2006-07, 26 maç'],
   ['Ceyhun Güray', 'Güray', 'STP', 77, '8', '1983-86, libero'],
+  ['Fuat Koçer', 'Koçer', 'STP', 77, '0', '2003-05, altyapıdan, genç milli'],
   ['Selçuk Yiğitlik', 'Yiğitlik', 'SLB', 76, '8', '1987-89, 1988 finalinde ilk 11'],
   ['Şaban Yıldırım', 'Ş. Yıldırım', 'SLB', 76, '90', '1990-92 ve 2000-01, lakabı Çapa'],
   ['Süleyman Bölükbaşı', 'Bölükbaşı', 'STP', 76, '68', '1976-81'],

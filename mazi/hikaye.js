@@ -24,6 +24,7 @@ export const HİKAYE = {
   'Turgay Poyraz': 'Takımda iki Turgay vardı, o küçüğüydü. Göztepe’yi 4-0 yendiğimiz 1981’deki maçın ilk golünü attı. Yedi yıl sonra kupa finalinde yine sahadaydı.',
   'José Clayton': 'Tunuslu sol bek. 2006-07 sezonunda Süper Lig’de 26 maç oynadı.',
   'Ceyhun Güray': 'Kocaelispor’dan gelen libero. 30 Aralık 1984’te Trabzon’da son şampiyonu 2-0 yenerken ilk golü o attı.',
+  'Fuat Koçer': 'Adapazarı doğumlu. Kulübün futbol okulundan yetişti, genç milli takımda oynadı. Ocak 2004’te profesyonel oldu, o sezon Süper Lig’e çıkan kadrodaydı. Sakatlık yüzünden futbolu erken bıraktı.',
   'Selçuk Yiğitlik': 'Sol bek. 18 Mayıs 1988’de Samsun’da oynanan ve kupayı getiren finalin ilk on birindeydi.',
   'Şaban Yıldırım': 'Lakabı Çapa. 1990’ların başında ve 2000-01’de sol bekte oynadı. Sonra hoca olarak döndü ve Sakaryaspor’u şampiyon yaptı.',
   'Süleyman Bölükbaşı': '1976’dan 1981’e kadar oynayan stoper. Son sezonunda Süper Lig’e çıktık.',
