@@ -1,7 +1,7 @@
 /* Eski stat: tribünler, çatı, dış cephe, saha, kuzey açık tribün, ışık direkleri */
 import * as T from 'three';
 import {TAU,V,lerp,clamp,PH,HAFİF,MAÇ,FONT,DAR,rnd,tohum,Geo,col,sh,K_,std,grain,mat,canvasTex,tekrar,leke,benek,noiseT,scene,add} from './temel.js';
-import {L,Z0,LS,KI,KD,RT,RC,RF,N,YB,YS,YT,RI,CI,CD,KN,KB,KDER,KY,KYS,KT,KDU,KTY,GI,GD,V0,V1,TZ,UST,rDuvar,rTaban,rİç,dep,rSıra,ySıra,kz,kb,uz,konum,KAP,kapY,MER,KMER,S1,S2,SS,sU,uS,GEC,GY,DY,BACA,İKİ,BN,BAS} from './olcu.js';
+import {L,Z0,LS,KI,KD,RT,RC,RF,N,YB,YS,YT,RI,CI,CD,KN,KB,KDER,KY,KYS,KT,KDU,KTY,GI,GD,V0,V1,TZ,UST,rDuvar,rTaban,rİç,dep,rSıra,ySıra,kz,kb,uz,konum,KAP,kapY,DVK,dvR,dvY,MER,KMER,S1,S2,SS,sU,uS,GEC,GY,DY,BACA,İKİ,BN,BAS} from './olcu.js';
 import {pankartKur} from './pankart.js';
 tohum(54);
 export const nk=(u,r,y)=>{const p=konum(u,r);return V(p[0],y,p[1])},yön=u=>{const p=konum(u,50);return Math.atan2(-p[3],p[2])};
@@ -51,12 +51,11 @@ for(let i=0;i<N;i++){const kes=KAP.filter(k=>i<V1&&(k.t||i>=V0)).map(k=>{const h
 /* ön koridor */{const kes=KAP.filter(k=>k.t).map(k=>{const h=kapY(k,53);return[k.u-h,k.u+h]});süpür(P.beton,böl(0,UST,2,5),[[u=>rDuvar(u)-.12,.035],[u=>rTaban(u),.035]],sh(cB,.95),{});
  /* alçak yeşil duvar */for(const[a,b]of parça(kes))süpür(P.boya,böl(a,b,2,3.5),[[u=>rDuvar(u)-.12,0],[u=>rDuvar(u)-.12,.92],[u=>rDuvar(u)+.12,.92],[u=>rDuvar(u)+.12,0]],(u,j)=>j==2?yB:sh(yD,.9+rnd()*.2));for(const[a,b]of kes)for(const u of[a,b]){const A=nk(u,rDuvar(u)-.12,0),B=nk(u,rDuvar(u)+.12,0);levha(P.boya,A,B,0,.92,yD)}
  süpür(P.boya,böl(3,3.99999,2,3),[[46.78,0],[46.78,.92],[47.02,.92],[47.02,0]],(u,j)=>j==2?yB:sh(yD,.85+rnd()*.25))}
-/* ağızlar: yan duvarlar, taban, basamaklar, üst korkuluk */
-for(const k of KAP){const h=kapY(k,53),r0=k.t?rTaban(k.u):rSıra(k.u,V0),r1=rSıra(k.u,V1),yü=r=>YB+Math.max(0,(r-rTaban(k.u)))/dep(k.u)*YS+(k.t?.75:.95),d=.09/uz(k.u,53),n=7;
- for(const s of[-1,1]){const u=k.u+s*h;for(let i=0;i<n;i++){const a=lerp(r0-.12,r1+.12,i/n),b=lerp(r0-.12,r1+.12,(i+1)/n),q=K(sarıB,gölgeK(k.u,a)),A=v=>nk(v,a,.03),B=v=>nk(v,b,.03),At=v=>nk(v,a,yü(a)),Bt=v=>nk(v,b,yü(b));for(const v of[u-d,u+d])P.boya.quad(A(v),B(v),Bt(v),At(v),q);P.boya.quad(At(u-d),Bt(u-d),Bt(u+d),At(u+d),sh(q,1.1))}levha(P.boya,nk(u-d,r0-.12,0),nk(u+d,r0-.12,0),0,yü(r0),sarıB)}
- const us=[k.u-h,k.u,k.u+h],H=k.t?2.5:2.35;süpür(P.boya,us,[[r1-.04,H],[r1-.04,ySıra(V1)+.95],[r1+.14,ySıra(V1)+.95],[r1+.14,ySıra(V1)]],K(sarıB,.72));süpür(P.boya,us,[[r1-.05,H-.02],[r1+.4,H-.02]],K(sarıB,.4));
- süpür(P.beton,us,[[k.t?rDuvar(k.u)-.12:r0,.045],[r1,.045],[GI,.045]],sh(cB,.72));if(!k.t)for(let i=0;i<4;i++){const y=.045+.244*(i+1),r=r0+1.12-i*.28;süpür(P.beton,us,[[r,y-.244],[r,y],[r-.28,y],[r-.28,.04]],sh(cB,.8))}
- /* boru korkuluk */for(const s of[-1,1]){const u=k.u+s*h;P.demir.boru(nk(u,r0,yü(r0)+.35),nk(u,r1,yü(r1)+.35),.03,sarı,6);for(let i=0;i<=3;i++){const r=lerp(r0,r1,i/3);P.demir.boru(nk(u,r,yü(r)),nk(u,r,yü(r)+.35),.025,sarı,5)}}P.demir.boru(nk(k.u-h,r1,yü(r1)+.35),nk(k.u+h,r1,yü(r1)+.35),.03,sarı,6)}
+/* ağızlar: yan duvarlar, arka duvar, taban, basamaklar. Korkuluk yok, duvarın üstünde yürünür */
+for(const k of KAP){const h=kapY(k,53),r1=rSıra(k.u,V1),[r0,ra,rb]=dvR(k),yT=dvY(k,rb),d=DVK/uz(k.u,53),n=7,üst=r=>sh(K(sarıB,gölgeK(k.u,r)),1.1);
+ for(const s of[-1,1]){const u=k.u+s*h,R=[];for(let i=0;i<=n;i++)R.push(lerp(r0-.12,ra,i/n));R.push(rb);for(let i=0;i<=n;i++){const a=R[i],b=R[i+1],q=K(sarıB,gölgeK(k.u,a)),A=v=>nk(v,a,.03),B=v=>nk(v,b,.03),At=v=>nk(v,a,dvY(k,a)),Bt=v=>nk(v,b,dvY(k,b));for(const v of[u-d,u+d])P.boya.quad(A(v),B(v),Bt(v),At(v),q);P.boya.quad(At(u-d),Bt(u-d),Bt(u+d),At(u+d),sh(q,1.1))}levha(P.boya,nk(u-d,r0-.12,0),nk(u+d,r0-.12,0),0,dvY(k,r0-.12),sarıB);levha(P.boya,nk(u+d,rb,0),nk(u-d,rb,0),ySıra(V1),yT,K(sarıB,.72))}
+ const iç=[k.u-h+d,k.u,k.u+h-d],us=[k.u-h,k.u,k.u+h],H=k.t?2.5:2.35;süpür(P.boya,iç,[[ra,H],[ra,yT],[rb,yT],[rb,ySıra(V1)]],(u,j)=>j==2?üst(rb):K(sarıB,.72));süpür(P.boya,iç,[[ra-.01,H-.02],[r1+.4,H-.02]],K(sarıB,.4));
+ süpür(P.beton,us,[[k.t?rDuvar(k.u)-.12:r0,.045],[r1,.045],[GI,.045]],sh(cB,.72));if(!k.t)for(let i=0;i<4;i++){const y=.045+.244*(i+1),r=r0+1.12-i*.28;süpür(P.beton,us,[[r,y-.244],[r,y],[r-.28,y],[r-.28,.04]],sh(cB,.8))}}
 /* merdiven basamakları */
 {const ks=col('#a0968a');for(const m of MER)for(let i=0;i<N;i++){if(KAP.some(k=>k.t&&Math.abs(m-k.u)*uz(m,53)<k.w/2+.4&&i<V1))continue;const r=rSıra(m,i),d=dep(m),q=K(ks,gölgeK(m,r)*.96),c=konum(m,r-d*.17);P.beton.kutu(c[0],(i?ySıra(i):0)+YS/4,c[1],d*.34,YS/2+.02,1.1,q,yön(m));if(!i){P.beton.kutu(...(([x,z])=>[x,.23,z])(konum(m,r-.16)),.32,.46,1.1,q,yön(m));P.beton.kutu(...(([x,z])=>[x,.12,z])(konum(m,r-.46)),.32,.24,1.1,q,yön(m))}}}
 /* ---------- Kuzey açık tribün ---------- */
