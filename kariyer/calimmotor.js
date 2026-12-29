@@ -27,7 +27,7 @@ function açıl(m, p, q) { const a = q.a + (m.r() - .5) * 1.1, v = 5.5 + m.r() *
 /* topu öne, yana ya da havaya atma: oyuncu arkasından koşup yetişecek hızda */
 function at(m, p, q) {
   const h = q.h, S = h.s, top = m.top, top0 = top.y; let a = q.a0 - (S.yönlü ? q.aç : (S.aç || 0) * q.s) * D, bk = null; q.bıraktı = true;
-  /* çubuk aynı yöne yakın tutuluyorsa top oraya gider */ const g = m.çG; if (g && !S.yönlü && !S.aç && Math.hypot(g.x, g.z) > .5) { const f = açıF(Math.atan2(g.z, g.x) - a); if (Math.abs(f) < .8) a += f; }
+  /* çubuk aynı yöne yakın tutuluyorsa top oraya gider */ const g = p.t ? null : m.çG; if (g && !S.yönlü && !S.aç && Math.hypot(g.x, g.z) > .5) { const f = açıF(Math.atan2(g.z, g.x) - a); if (Math.abs(f) < .8) a += f; }
   if (S.bacak) { let b = 9; for (const r of m.o[1 - p.t]) { if (r.dışarı || r.b == 'K') continue; const dx = r.x - p.x, dz = r.z - p.z, d = Math.hypot(dx, dz); if (d < 3.6 && d < b && (dx * Math.cos(a) + dz * Math.sin(a)) / d > .7) { b = d; bk = r; } } if (bk) { a = Math.atan2(bk.z + bk.vz * .15 - top.z, bk.x + bk.vx * .15 - top.x); bk.cd = Math.max(bk.cd, .85); } }
   const hz = p.hız * (h.ç?.v || 1) * .95, v0 = Math.hypot(p.vx, p.vz), c = Math.cos(a), i = Math.sin(a); let sn = S.sn, d;
   if (S.uç) { sn = (S.vy + Math.sqrt(S.vy * S.vy + 2 * G * Math.max(0, top0 - .35))) / G; } d = hz * sn - Math.min(2.6, (hz - v0) ** 2 / 25) + (S.uç ? .1 : .5);
@@ -40,7 +40,7 @@ function kandır(m, p, q, bk) {
   const h = q.h, c = Math.cos(q.a0), i = Math.sin(q.a0), T = (m.çTek ??= {}), e = T[h.id], tek = e ? Math.max(0, e.n - (m.t - e.t) / 25) : 0; T[h.id] = { n: tek + 1, t: m.t }; let n = 0;
   if (h.e > 0) for (const r of m.o[1 - p.t]) {
     if (r.dışarı || r.b == 'K' || !'nctv'.includes(r.dr)) continue; const dx = r.x - p.x, dz = r.z - p.z, d = Math.hypot(dx, dz); if (d > (m.ant ? 5 : 3.8) || d > 1.6 && (dx * c + dz * i) / d < -.25) continue;
-    const zr = p.t == 0 && m.insan ? m.Z.kap - .9 : 0, ya = (r.vx * -dx + r.vz * -dz) / (d || 1), uy = d < .8 ? .7 : d < 2.5 ? 1 : 1 - (d - 2.5) * .5; let ş = (h.e + (p.be - r.be) * .45 - tek * .2 - zr * .22 + (ya > 2.5 ? .08 : 0)) * uy; if (r == bk) ş += .3; if (m.ant) ş = ş * 1.5 + .2; /* antrenmanda savunmacı kolay aldanır */ const u = m.r(); if (u >= sınır(ş, .04, .93)) continue;
+    const zr = p.t == 0 && m.insan ? m.Z.kap - .9 : 0, ya = (r.vx * -dx + r.vz * -dz) / (d || 1), uy = d < .8 ? .7 : d < 2.5 ? 1 : 1 - (d - 2.5) * .5; let ş = (h.e + (p.be - r.be) * .45 - tek * .2 - zr * .22 + (ya > 2.5 ? .08 : 0)) * uy; if (r == bk) ş += .3; if (p.t && r == m.aktif) ş *= .6; /* kullanıcının oyuncusu daha zor aldanır */ if (m.ant) ş = ş * 1.5 + .2; /* antrenmanda savunmacı kolay aldanır */ const u = m.r(); if (u >= sınır(ş, .04, .93)) continue;
     let ux = 0, uz_ = 0; if (h.al == 'ileri') { const l = Math.hypot(r.vx, r.vz); if (l > 1) { ux = r.vx / l; uz_ = r.vz / l; } else { ux = c; uz_ = i; } } else if (typeof h.al == 'number' && h.al) { const y = h.al * q.s; ux = i * y; uz_ = -c * y; }
     n++; if (h.zor > 2 && u < ş * .1) { r.dr = 'd'; r.dt = 0; r.cd = 1.5; continue; } r.dr = 'u'; r.dt = 0; r.us = .48 + (ş - u) * .5 + (h.zor - 1) * .035; r.ux = ux; r.uz = uz_; r.cd = r.us + .12; r.ha = null; r.va = ux * r.yz - uz_ * r.yx >= 0 ? 1 : -1; if (!ux && !uz_) r.va = m.r() < .5 ? 1 : -1;
   }

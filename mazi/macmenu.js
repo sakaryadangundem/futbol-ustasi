@@ -204,7 +204,7 @@ async function maçaÇık(y = null, çalım = null) {
   const no = nolar(d.diz), rNo = nolar(rk.diz), kad = { rk: rk.id, kip, diz: d.diz, onbir: [...d.onbir], yedek: [...d.yedek], vakit: vakitN() }, yNo = k => 12 + kad.yedek.indexOf(k), girdi = new Set, K = rk.bugün ? bugünKadro(rk.g, rk.diz) : kadroKur(rk.g - .6, zar(karma(rk.id))), RO = onBir(K, rk.diz), bizR = ['#0c8a45', '#121715'];
   const oyuncu = (k, m, no) => ({ no, m, g: güç(BUL.get(k), m), k, en: 100 }), [şort, çorap, kaleci] = rk.f;
   /* koreografi finalde her zaman, öteki maçların üçte birinde */ const koreo = y || çalım || kip == 'son' ? null : rk.final || Math.random() < .34 || window.KOREO_HEP ? (Math.random() * 1e6) | 0 : null;
-  /* maçın sonu yavaş akar: kalan dakikalar seçilen süreye göre 75, 110 ya da 150 saniye sürer */ const sn = !çalım && kip == 'son' && rk.son, devre = çalım ? 1e7 : sn ? [75, 110, 150][d.süre - 1] * 45 / ((sn.bölüm > 2 ? 120 : 90) - sn.dk) : d.süre * 60 * .85;
+  /* maçın sonu yavaş akar: kalan dakikalar seçilen süreye göre 75, 110 ya da 150 saniye sürer */ const sn = !çalım && kip == 'son' && rk.son, devre = çalım ? 1e7 : sn ? [75, 110, 150][d.süre - 1] * 45 / ((sn.bölüm > 2 ? 120 : 90) - sn.dk) : d.süre * 60;
   maçta = true; kr.hidden = true;
   E.maçEkranı({
     sahne: async c => { c.id = 'c'; const { MaziSahne } = await import('./macsahne.js'); return new MaziSahne(); },
