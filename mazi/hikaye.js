@@ -6,7 +6,7 @@ export const HİKAYE = {
   'Eser Özaltındere': '1984’te Galatasaray’dan geldi. Tek sezonda 20 maç oynadı. O sezon şampiyon Fenerbahçe’yi Sakarya’da 2-0 yendik.',
   'Richard Kingson': 'Türkiye’de Faruk Gürsoy adıyla da bilinen Ganalı kaleci. 1998-99 sezonunda 21 maçta kalemizi korudu.',
   'Fuat Güngör': 'Fenerbahçe’den geldi. 1980-81’de şampiyon olup Süper Lig’e çıkarken dokuz maçı gol yemeden bitirdi.',
-  'Neco Martínez': 'Kolombiyalı kaleci. 2006’da geldi, Süper Lig’den düştükten sonra da kaldı ve 43 maç oynadı.',
+  'Neco Martínez': 'Kolombiyalı kaleci. 2006’da geldi, Süper Lig’den düştükten sonra da kaldı ve 43 maç oynadı. Geldiği yıl milli takımıyla Polonya’ya gol atmıştı.',
   'Neşet Muharremoğlu': '1986’dan 1989’a kadar kadrodaydı. Kupayı kazandığımız sezonda Engin İpekoğlu’nun arkasında bekledi, Frankfurt deplasmanında da yedekteydi.',
   'Omar Diallo': 'Senegalli kaleci. Süper Lig’e döndüğümüz 2004-05 sezonunda dokuz maç oynadı.',
   'Fikret Aldinç': 'İlk kaptanımız ve ilk hocamız. Kaleciydi, ama kulübün ilk resmî golünü de o attı: 1965’te penaltının başına geçti ve ağlara gönderdi.',
