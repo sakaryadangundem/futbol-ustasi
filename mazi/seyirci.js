@@ -1,12 +1,12 @@
 /* Eski statta seyirci, yalnız efsane maçında: betonda ayakta duranlar, tribünden atılmış kâğıtlar. Hareketi maç motoru (kariyer/sahne.js) yönetir: sov ve zaman oradaki ile aynı anlamda */
 import * as T from 'three';
 import {scene,HAFİF} from './temel.js';
-import {konum,KAP,MER,KMER,uz,dep,rSıra,ySıra,KB,KDER,KY,KYS,KN,N,BAS,BKZ} from './olcu.js';
+import {konum,KAP,MER,KMER,uz,ara,dep,rSıra,ySıra,KB,KDER,KY,KYS,KN,N,BAS,BKZ} from './olcu.js';
 import {GÜN,günGL} from './isik.js';
 let th=11;const rn=()=>(th=th*16807%2147483647)/2147483647;
 const U={at:{value:null},...GÜN,amb:{value:new T.Color(1,1,1)},gu:{value:new T.Color(0,0,0)},sov:{value:new T.Vector4(.12,.18,.22,0)},lamba:{value:0},/* bu kadar yakındaki kartlar çizilmez: gezide yerlerini gerçek gövde alır (insanlar.js) */yak:{value:0}};
 /* merdivenlerin ve kapı ağızlarının önü boş kalır */
-const boş=(u,r,i,ü)=>{const d=v=>Math.abs(u-v)*uz(u,r);return(ü?MER:KMER).some(m=>d(m)<.42)&&rn()<.75||ü&&KAP.some(q=>(q.t?i<=8:i>=2&&i<=8)&&d(q.u)<q.w/2+.35)};
+const boş=(u,r,i,ü)=>{const d=v=>Math.abs(u-v)*uz(u,r);return(ü?MER:KMER).some(m=>d(m)<.42)&&rn()<.75||ü&&KAP.some(q=>(q.t?i<=8:i>=2&&i<=8)&&ara(u,q.u,r)<q.w/2+.35)};
 /* 80'lerin tribünü: yeşil siyahın yanında beyaz gömlek, krem, gri, lacivert */
 const ÜST=[[.95,.94,.9],[.86,.8,.66],[.5,.56,.62],[.16,.22,.36],[.5,.2,.14],[.8,.8,.82],[.42,.34,.24]].map(c=>c.map(v=>v**2.2));
 /* at: taraftar.webp dokusu. Dönen liste bayrak ve meşale yerleri için: [x, y, z, dışa bakan yön, sıra, u] */
